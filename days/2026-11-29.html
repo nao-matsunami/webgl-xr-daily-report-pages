@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>再投影とレイマーチを、記憶が流れる光の地形へ | 2026-11-29</title>
+  <style>
+    :root {
+      --bg0: #07111a;
+      --bg1: #102338;
+      --panel: rgba(9, 20, 31, 0.84);
+      --panel-2: rgba(255, 255, 255, 0.04);
+      --line: rgba(126, 228, 255, 0.12);
+      --text: #ebf8ff;
+      --muted: #9ab6c8;
+      --accent: #7ce4ff;
+      --accent2: #ffd868;
+      --shadow: rgba(0, 0, 0, 0.32);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Avenir Next", "Hiragino Sans", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 16% 18%, rgba(124, 228, 255, 0.16), transparent 24%),
+        radial-gradient(circle at 84% 10%, rgba(255, 216, 104, 0.12), transparent 20%),
+        linear-gradient(180deg, var(--bg1), var(--bg0));
+    }
+
+    .shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    .hero,
+    .detail-block,
+    .preview,
+    .day-nav {
+      border-radius: 24px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: 0 18px 42px var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .hero {
+      padding: 28px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      line-height: 1.15;
+    }
+
+    .hero p,
+    .detail-block p,
+    .detail-block li {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .en-copy,
+    .heading-pair-secondary,
+    .hero-subtitle {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .heading-pair {
+      display: grid;
+      gap: 4px;
+    }
+
+    .hero-subtitle {
+      margin: 0 0 12px;
+      font-size: 1rem;
+    }
+
+    .date {
+      margin: 0 0 10px;
+      color: var(--accent2);
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .actions,
+    .day-nav {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .actions {
+      margin-top: 18px;
+    }
+
+    .primary,
+    .secondary-link,
+    .day-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 14px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .primary {
+      background: linear-gradient(135deg, var(--accent), #8effc8);
+      color: #062334;
+    }
+
+    .secondary-link,
+    .day-link {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .day-nav {
+      justify-content: space-between;
+      margin-top: 18px;
+      padding: 18px;
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+    .stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .detail-block {
+      padding: 22px;
+    }
+
+    .detail-block h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    .link-list {
+      display: grid;
+      gap: 8px;
+      padding-left: 18px;
+      margin: 12px 0 0;
+    }
+
+    .link-list a {
+      color: var(--accent);
+    }
+
+    .sample-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .sample-item {
+      padding: 16px;
+      border-radius: 18px;
+      background: var(--panel-2);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .sample-item-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sample-item h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .sample-item p {
+      margin: 0;
+    }
+
+    .preview {
+      padding: 18px;
+      position: sticky;
+      top: 20px;
+      height: fit-content;
+    }
+
+    .preview h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    iframe {
+      width: 100%;
+      height: 520px;
+      border: 0;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.25);
+    }
+
+    @media (max-width: 960px) {
+      .content {
+        grid-template-columns: 1fr;
+      }
+
+      .preview {
+        position: static;
+      }
+
+      iframe {
+        height: 420px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <p class="date">2026.11.29</p>
+      <h1>再投影とレイマーチを、記憶が流れる光の地形へ</h1>
+      <p class="hero-subtitle">Turn reprojection and ray marching into a luminous landscape of flowing memory</p>
+      <p>three.js のSSR/SSS共通レイマーチ、GPUメモリの階層表示、TRAA履歴の継続を確認。PlayCanvasの再投影ターゲット再利用とも接続し、現在と履歴が同じ光路を辿るWebGL試作と、寿命を明示する派生試作を実装した。</p>
+      <p class="en-copy">We connect three.js shared SSR/SSS ray marching, GPU-memory inspection and TRAA history with PlayCanvas reprojection-target reuse, then implement a WebGL light-path study and a lifecycle-focused derivative.</p>
+      <div class="actions">
+        <a class="primary" href="../outputs/2026-11-29_reprojection_pulse_garden.html">代表サンプルを開く / Open sample</a>
+        <a class="secondary-link" href="../index.html">一覧へ戻る / Back to archive</a>
+      </div>
+    </section>
+
+    <nav class="day-nav" aria-label="日付移動">
+      <a class="day-link" href="../days/2026-11-28.html">← 2026.11.28</a>
+      <span class="day-link">最新日 / Latest</span>
+    </nav>
+
+    <section class="content">
+      <div class="stack">
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">この日のサンプル</span><span class="heading-pair-secondary">Samples for this day</span></span></h2>
+          <div class="sample-list">
+            
+        <article class="sample-item">
+          <div class="sample-item-head">
+            <div>
+              <h3>Reprojection Pulse Garden</h3>
+              <p></p>
+            </div>
+            <a class="secondary-link" href="../outputs/2026-11-29_reprojection_pulse_garden.html">開く / Open</a>
+          </div>
+        </article>
+      
+        <article class="sample-item">
+          <div class="sample-item-head">
+            <div>
+              <h3>Raymarch Memory River</h3>
+              <p></p>
+            </div>
+            <a class="secondary-link" href="../outputs/2026-11-29_raymarch_memory_river.html">開く / Open</a>
+          </div>
+        </article>
+      
+          </div>
+        </section>
+        
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">今日の重要トピック</span><span class="heading-pair-secondary">Key topics today</span></span></h2>
+          <p>1) three.js #35737 はSSRNodeとSSSNodeのlinear ray marchをtraceLinear()へ共有し、重複を減らし高速化する提案。反射と半透明を別々の飾りでなく、同じ“光が進んだ距離”として演出できる。2) #35720 のInspector GPU memory階層表示は、11/27以降のhistory/FBO/texture寿命を作品の実装上も追跡する入口になる。3) #35716の動くsurfaceのTRAA history、#35699のBRDF内SSRは継続中。4) PlayCanvas #10161 はreprojectTextureのrender target/pass再利用で、再投影を毎フレームの捨てバッファにしない方向を示す。</p>
+          <p class="en-copy">three.js proposes shared linear ray marching for SSR and SSS, GPU-memory hierarchy inspection, and continues its moving-surface TRAA and BRDF-resolved SSR work. PlayCanvas #10161 reuses render targets/passes in reprojection. Together they frame light travel and resource lifetime as one production concern.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://github.com/mrdoob/three.js/pulls" target="_blank" rel="noreferrer">three.js PR list</a></li>
+          
+            <li><a href="https://github.com/playcanvas/engine/pull/10161" target="_blank" rel="noreferrer">PlayCanvas PR #10161</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">注目事例と何が面白いか</span><span class="heading-pair-secondary">Notable example and why it matters</span></span></h2>
+          <p>Afterlightはdrag、pulse、音、PNG保存、共有リンク、reduced motionの初期pauseを一つの“遊べる宇宙”にまとめる。複雑な描画機構を前面に出すのでなく、操作→余韻→持ち帰りの連続をつくる設計が重要。今回のray marchを技術デモで終えず、clickで渡る暖色のcrossingを置いたのは、この持ち帰れる行為を小さく移植するため。</p>
+          <p class="en-copy">Afterlight unifies drag, pulses, sound, PNG export, shared links and reduced-motion pause into a playable universe. Its lesson is the continuity from action to afterglow to portability; the main study turns clicks into warm crossings for the same reason.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://dbaney.com/afterlight/" target="_blank" rel="noreferrer">Afterlight</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">表現・インタラクションのアイデア</span><span class="heading-pair-secondary">Expression and interaction idea</span></span></h2>
+          <p>本命“Raymarch Memory River”は、SSR/SSSの共通走査という話を、currentとhistoryが同じ曲がる川を流れる光粒へ翻訳する。dragで川を曲げ、clickで暖色の渡し場を置く。派生“Reprojection Pulse Garden”は、pointer速度が上がると保持率を落とし、click pulseだけを短く残す。次に足すなら、SSR/SSSの実depthまたはthicknessから川幅を変え、URLへseedと操作列を保存する。</p>
+          <p class="en-copy">Raymarch Memory River translates shared SSR/SSS marching into current and history lights following one bending river. Reprojection Pulse Garden lowers persistence with pointer speed. Next use real depth/thickness to set river width and preserve seed/actions in the URL.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="outputs/2026-11-29_raymarch_memory_river.html" target="_blank" rel="noreferrer">Main sample</a></li>
+          
+            <li><a href="outputs/2026-11-29_reprojection_pulse_garden.html" target="_blank" rel="noreferrer">Derived sample</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">制作に使えそうな技術メモ</span><span class="heading-pair-secondary">Production note</span></span></h2>
+          <p>SSRとSSSでstep・depth test・binary refineを共有するなら、材質ごとに異なるのはradiance積算と終了条件だけに絞ると検証しやすい。再投影はtarget/passをプールし、解像度・format・camera stateのkeyが変わった時だけ再確保する。WebGL2 fallbackではfragment shader＋ping-pong FBO、WebGPUではcomputeに寄せる。ただしPlayCanvasのcomputeはWebGPU専用なのでdevice.supportsComputeを確認して分岐する。ShaderMaterialはgamma/tone map/fogを自前で明示する。</p>
+          <p class="en-copy">When sharing SSR/SSS steps, depth tests and binary refinement, keep only radiance accumulation and termination material-specific. Pool targets/passes by resolution, format and camera-state keys. Use fragment/ping-pong FBOs for WebGL2, compute for WebGPU after supportsCompute; PlayCanvas ShaderMaterial also needs explicit gamma, tone mapping and fog.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://developer.playcanvas.com/user-manual/graphics/shaders/compute-shaders/" target="_blank" rel="noreferrer">PlayCanvas compute support</a></li>
+          
+            <li><a href="https://developer.playcanvas.com/user-manual/engine/migrations/" target="_blank" rel="noreferrer">PlayCanvas migrations</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">明日以降ウォッチする対象</span><span class="heading-pair-secondary">Watch next</span></span></h2>
+          <p>#35737でtraceLinear()にどのdepth/roughness/thickness入力が残るか、#35720がFBO・history textureのcreatorをどこまで見せるか、#35716/#35699の最終APIを追う。PlayCanvasは#10161のpool keyとasync compile/mipmap cacheとの接続、BabylonはWebGPU/WebGLの後方互換releaseを確認する。作品側はAfterlightの共有stateとreduced-motionを日次sampleへ入れる。</p>
+          <p class="en-copy">Watch which inputs survive in #35737 traceLinear(), how #35720 exposes history/FBO creators, and final #35716/#35699 APIs. Track PlayCanvas pooling with async compilation/mipmap caches and Babylon compatibility; bring Afterlight sharing and reduced-motion patterns into the studies.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://github.com/mrdoob/three.js/pulls" target="_blank" rel="noreferrer">three.js PRs</a></li>
+          
+            <li><a href="https://github.com/BabylonJS/Babylon.js/releases" target="_blank" rel="noreferrer">Babylon releases</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">試すならこれ</span><span class="heading-pair-secondary">If you try one thing</span></span></h2>
+          <p>本命を開き、ゆっくりdragして川を曲げてから3回clickし、現在の青と過去の暖色crossingが同じ方向性を保つかを見る。成功条件は“過去の光”が単なる残像でなく、今の操作と同じ地形を通った記憶に読めること。次の30分では11/27の二枚FBOへ、riverのbendをvelocity reprojected UVとして移植する。</p>
+          <p class="en-copy">Open the main study, bend its river slowly and click three times. Success is reading warm crossings as memory travelling the same terrain as the present, not generic trails. Next port the bend to velocity-reprojected UVs in the 11/27 two-FBO study.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="outputs/2026-11-29_raymarch_memory_river.html" target="_blank" rel="noreferrer">Open main prototype</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">進行マップ</span><span class="heading-pair-secondary">Progress map</span></span></h2>
+          <p>ネタ収集: three.js #35737/#35720/#35716/#35699、PlayCanvas #10161と公式shader docs、Babylon release、Afterlightを確認。アイデア検討: depth・reflection・history・lifetimeを“光路とバッファ寿命”に接続。サンプル実装: raw WebGL本命とCanvas派生。結果の検証: 構文、gallery/day再生成、Pages publish。継続=実depth/velocity再投影とURL score。新規=SSR/SSSの共通光路を音へ。寝かせる=本番BVH GI、XR multiview、重いasset streaming。短期=二枚FBO、中長期=WebXR gaze/MediaPipe/Web Audioを同じscoreへ。</p>
+          <p class="en-copy">Collect current engine/creator evidence; connect depth, reflection, history and lifetime through light paths and buffer lifecycle; implement WebGL main plus Canvas derivative; verify and publish. Continue real depth/velocity reprojection and URL score; defer production BVH GI, XR multiview and heavy streaming.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">俯瞰メモ</span><span class="heading-pair-secondary">Bird's-eye memo</span></span></h2>
+          <p>最近の流れは、品質改善のためのreprojection・ray march・GPU resource管理を、記憶の信頼性と忘却を扱う演出へ反転すること。共通ray marchは見た目の統一、target再利用は時間の連続、memory inspectorは制作者への説明責任になる。低confidenceを短い高域pulse、高confidenceを長い低域の流れへ対応させれば、最適化の条件がそのまま作品のリズムになる。</p>
+          <p class="en-copy">The trend reverses reprojection, ray marching and GPU resource management from quality tactics into staging of reliable memory and forgetting. Shared marching unifies appearance, target reuse supports continuity and inspection enables accountability. Map low confidence to short high-frequency pulses and high confidence to long low-frequency flow so optimization becomes rhythm.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">今日のミニ試作候補</span><span class="heading-pair-secondary">Today's mini prototype candidate</span></span></h2>
+          <p>本命 [`outputs/2026-11-29_raymarch_memory_river.html`](../outputs/2026-11-29_raymarch_memory_river.html) はraw WebGL fragment shaderで、曲がる光路、流れるcurrent/history粒子、10個までのclick crossingを描く。次は実depth/thicknessと二枚FBOを足す。派生 [`outputs/2026-11-29_reprojection_pulse_garden.html`](../outputs/2026-11-29_reprojection_pulse_garden.html) はpointer速度で保持率を下げるCanvas study。次はAudio oscillatorのgainを保持率へ結ぶ。</p>
+          <p class="en-copy">The raw-WebGL main draws a bending light path, moving current/history particles and up to ten click crossings; next add real depth/thickness and two FBOs. The Canvas derivative reduces persistence by pointer speed; next map it to oscillator gain.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="outputs/2026-11-29_raymarch_memory_river.html" target="_blank" rel="noreferrer">Main prototype</a></li>
+          
+            <li><a href="outputs/2026-11-29_reprojection_pulse_garden.html" target="_blank" rel="noreferrer">Derived prototype</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">サンプルデータの可能性と組み合わせ考察</span><span class="heading-pair-secondary">Possibilities for the sample data and combinations</span></span></h2>
+          <p>river bend、pointer速度、crossingの位置/時刻、保持率は、観客が光路をどこで変え、どの記憶を残したかの譜面になる。Web Audio analyserの帯域を流速、カメラ/MediaPipeのhand velocityを保持率、WebXR gazeをcrossingとして同じstateへ入れられる。会場の人流や気象データで川幅を変え、URLにseedと操作列を保存すれば、Web展示、投影、映像書き出し、ブランドサイトを一つの“再演可能な光路”として接続できる。</p>
+          <p class="en-copy">River bend, pointer velocity, crossing location/time and persistence form a score of where visitors redirect light and retain memory. Feed audio bands into flow, camera/hand velocity into persistence and XR gaze into crossings; pair venue/weather data with width and persist seed/actions for a replayable light path across web, projection, video and brand work.</p>
+          
+        </section>
+      
+        
+              <section class="detail-block">
+                <h2><span class="heading-pair"><span class="heading-pair-primary">参考リンク</span><span class="heading-pair-secondary">Reference links</span></span></h2>
+                
+    <ul class="link-list">
+      
+            <li><a href="https://github.com/mrdoob/three.js/pull/35737" target="_blank" rel="noreferrer">three.js SSRNode/SSSNode shared linear ray march PR #35737</a></li>
+          
+            <li><a href="https://github.com/mrdoob/three.js/pulls" target="_blank" rel="noreferrer">three.js open pull requests</a></li>
+          
+            <li><a href="https://github.com/playcanvas/engine/pull/10161" target="_blank" rel="noreferrer">PlayCanvas reprojectTexture target/pass reuse PR #10161</a></li>
+          
+            <li><a href="https://developer.playcanvas.com/user-manual/graphics/shaders/compute-shaders/" target="_blank" rel="noreferrer">PlayCanvas Compute Shaders guide</a></li>
+          
+            <li><a href="https://developer.playcanvas.com/user-manual/engine/migrations/" target="_blank" rel="noreferrer">PlayCanvas shader migration guide</a></li>
+          
+            <li><a href="https://github.com/BabylonJS/Babylon.js/releases" target="_blank" rel="noreferrer">Babylon.js releases</a></li>
+          
+            <li><a href="https://dbaney.com/afterlight/" target="_blank" rel="noreferrer">Afterlight playable WebGL / Web Audio artwork</a></li>
+          
+            <li><a href="outputs/2026-11-29_raymarch_memory_river.html" target="_blank" rel="noreferrer">Main prototype: Raymarch Memory River</a></li>
+          
+            <li><a href="outputs/2026-11-29_reprojection_pulse_garden.html" target="_blank" rel="noreferrer">Derived prototype: Reprojection Pulse Garden</a></li>
+          
+    </ul>
+  
+              </section>
+            
+      </div>
+
+      <aside class="preview">
+        <h2><span class="heading-pair"><span class="heading-pair-primary">サンプルプレビュー</span><span class="heading-pair-secondary">Sample preview</span></span></h2>
+        <iframe src="../outputs/2026-11-29_reprojection_pulse_garden.html" loading="lazy" title="Reprojection Pulse Garden"></iframe>
+      </aside>
+    </section>
+  </main>
+</body>
+</html>
