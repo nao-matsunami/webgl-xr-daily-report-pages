@@ -1,0 +1,177 @@
+{
+  "date": "2026-11-30",
+  "headline": "再投影の確信度を、触れて織る光の記憶へ",
+  "headlineEn": "Turn reprojection confidence into a tactile loom of light memory",
+  "summary": "three.js の reprojectedBeauty() 提案と compute 内 varying 評価、PlayCanvas の再投影ターゲット再利用を確認。実FBO ping-pong で current/history と確信度を混ぜる本命と、同一値を複数の時間層へ配る派生を実装した。",
+  "summaryEn": "We examine three.js reprojectedBeauty() and compute varying evaluation alongside PlayCanvas target reuse, then build a real ping-pong FBO confidence loom plus a time-layered derivative.",
+  "links": [
+    {
+      "label": "three.js open pull requests (Nov 30)",
+      "url": "https://github.com/mrdoob/three.js/pulls"
+    },
+    {
+      "label": "three.js reprojectedBeauty() PR #35745",
+      "url": "https://github.com/mrdoob/three.js/pull/35745"
+    },
+    {
+      "label": "three.js varying nodes in compute PR #35735",
+      "url": "https://github.com/mrdoob/three.js/pull/35735"
+    },
+    {
+      "label": "PlayCanvas reprojectTexture reuse PR #10161",
+      "url": "https://github.com/playcanvas/engine/pull/10161"
+    },
+    {
+      "label": "PlayCanvas open pull requests",
+      "url": "https://github.com/playcanvas/engine/pulls"
+    },
+    {
+      "label": "Babylon.js releases",
+      "url": "https://github.com/BabylonJS/Babylon.js/releases"
+    },
+    {
+      "label": "Artifact Shelf: single-file interactive WebGL works",
+      "url": "https://dogum.github.io/artifact-shelf/"
+    },
+    {
+      "label": "Afterlight playable WebGL/Web Audio artwork",
+      "url": "https://dbaney.com/afterlight/"
+    },
+    {
+      "label": "Main prototype: Reprojected Beauty Loom",
+      "url": "outputs/2026-11-30_reprojected_beauty_loom.html"
+    },
+    {
+      "label": "Derived prototype: Compute Varying Score",
+      "url": "outputs/2026-11-30_compute_varying_score.html"
+    }
+  ],
+  "sections": [
+    {
+      "title": "今日の重要トピック",
+      "titleEn": "Key topics today",
+      "body": "1) three.js #35745 は `reprojectedBeauty()` をTSLへ足す提案で、11/23〜29のdepth/velocity/history案を一段具体化する入口。2) #35735 はcomputeにvertex stageがないことを前提に、varying() をその場で評価できるようにする。空・MaterialX・粒子の同じ記述を描画と計算へ再利用しやすくなる。3) PlayCanvas #10161 は環境再投影でtexture/faceごとにRenderTargetとpassをWeakMapで再利用し、捨てバッファを減らす。4) PlayCanvas #10175 はsprite frame変更時にcustom materialを保持する修正で、演出用spriteの材質を壊さない小さいが重要な継続性。5) Babylon.js はrelease feedを継続監視し、WebGL/WebGPU二系統で同じhistory表現を保つ基準にする。",
+      "bodyEn": "three.js proposes reprojectedBeauty() and direct varying evaluation in compute; PlayCanvas reuses reprojection resources and preserves custom sprite material. These make history both an image-quality operation and a durable expressive state.",
+      "links": [
+        {
+          "label": "three.js PR list",
+          "url": "https://github.com/mrdoob/three.js/pulls"
+        },
+        {
+          "label": "PlayCanvas PR #10161",
+          "url": "https://github.com/playcanvas/engine/pull/10161"
+        }
+      ]
+    },
+    {
+      "title": "注目事例と何が面白いか",
+      "titleEn": "Notable example and why it matters",
+      "body": "Artifact Shelfは、Landfallのようなseed付きWebGL世界、GPU simulation、webcam toyを一枚の小さな作品として公開する。機構を“画質比較”に閉じず、操作・説明・再演・共有を同じ画面へ置く設計が参考になる。Afterlightもdrag/pulse/sound/PNG/共有URLを一続きにしている。今回のFBO試作でもclickを“warm stitch”にし、再投影を鑑賞者の痕跡へ翻訳した。",
+      "bodyEn": "Artifact Shelf and Afterlight frame compact graphics systems as playable, explainable and shareable works. The FBO study translates this into warm click stitches, rather than treating reprojection as an invisible benchmark.",
+      "links": [
+        {
+          "label": "Artifact Shelf",
+          "url": "https://dogum.github.io/artifact-shelf/"
+        },
+        {
+          "label": "Afterlight",
+          "url": "https://dbaney.com/afterlight/"
+        }
+      ]
+    },
+    {
+      "title": "表現・インタラクションのアイデア",
+      "titleEn": "Expression and interaction idea",
+      "body": "本命“Reprojected Beauty Loom”は、WebGL2のRGBA16F textureを二枚ping-pongし、pointer速度と擬似depth差からconfidenceを作り、historyをwarpして残す。青=current、橙=history、白=安定した重なり。clickは暖色の縫い目になる。派生“Compute Varying Score”は、一本のpointer streamを19の遅延laneへ複製し、computeでvaryingを直接評価する発想を視覚化する。次に足すなら、URLへseed/操作列を保存し、観客の一筆を再演可能にする。",
+      "bodyEn": "The WebGL2 main uses two RGBA16F ping-pong textures, velocity/depth-like confidence and warped history. The Canvas derivative visualizes one stream evaluated across delayed lanes. Next persist seed and gestures in the URL.",
+      "links": [
+        {
+          "label": "Main sample",
+          "url": "outputs/2026-11-30_reprojected_beauty_loom.html"
+        },
+        {
+          "label": "Derived sample",
+          "url": "outputs/2026-11-30_compute_varying_score.html"
+        }
+      ]
+    },
+    {
+      "title": "制作に使えそうな技術メモ",
+      "titleEn": "Production note",
+      "body": "再投影の最小構成は color history、motion vector、depth/normal差のreject、history weight の四点。まずはRGBA16F ping-pongで同じtextureをread/writeしないことを守り、confidenceでweightを下げる。解像度変更時だけFBOを再生成する。PlayCanvasのようにtexture＋faceをkeyにRenderTarget/passをcacheし、destroy時に弱参照を落とす。three.js WebGPU/TSLでは `varying()` がcomputeで直接評価される提案だが、WebGL fallbackはfragment-ping-pongを残す。",
+      "bodyEn": "A minimal reprojection needs color history, motion, depth/normal rejection and weight. Keep read/write textures separate, recreate only on resize, cache resource pairs, and retain fragment ping-pong as the WebGL fallback for TSL compute work.",
+      "links": [
+        {
+          "label": "PlayCanvas resource reuse detail",
+          "url": "https://github.com/playcanvas/engine/pull/10161"
+        },
+        {
+          "label": "three.js compute varying detail",
+          "url": "https://github.com/mrdoob/three.js/pull/35735"
+        }
+      ]
+    },
+    {
+      "title": "明日以降ウォッチする対象",
+      "titleEn": "Watch next",
+      "body": "#35745のAPIとvelocity/depth入力、#35735のr188採用状況、#35716 moving-surface TRAAとの接続を追う。PlayCanvasは#10161がmerge後にどのrender pathへ広がるか、#10175のsprite material保持がatlas/animationでどう検証されるかを見る。Babylon.jsはrelease上のWebGPU復旧とrender target系を監視する。作品面ではArtifact Shelfのseed・説明・軽量配布を、当プロジェクトのURL scoreへ取り込む。",
+      "bodyEn": "Track final APIs for #35745, #35735 and moving-surface TRAA; watch PlayCanvas resource reuse and material preservation after merge, Babylon WebGPU/RT changes, and compact seed/share patterns from Artifact Shelf.",
+      "links": [
+        {
+          "label": "three.js PRs",
+          "url": "https://github.com/mrdoob/three.js/pulls"
+        },
+        {
+          "label": "Babylon releases",
+          "url": "https://github.com/BabylonJS/Babylon.js/releases"
+        }
+      ]
+    },
+    {
+      "title": "試すならこれ",
+      "titleEn": "If you try one thing",
+      "body": "本命を開き、画面をゆっくりdragしてから急に方向を変える。速度が低い区間では過去の線が現行surfaceに添い、急な移動ではconfidenceが落ちて古い記憶がほどけるかを見る。3回clickして、暖色のstitchが“場所の記憶”として残るなら成功。次の30分は、この擬似depthを実scene depth差へ置き換える。",
+      "bodyEn": "Drag slowly then reverse direction. History should follow on steady motion and unwind under low confidence; three click stitches should read as place-memory. Next replace pseudo depth with actual scene depth.",
+      "links": [
+        {
+          "label": "Open main prototype",
+          "url": "outputs/2026-11-30_reprojected_beauty_loom.html"
+        }
+      ]
+    },
+    {
+      "title": "進行マップ",
+      "titleEn": "Progress map",
+      "body": "ネタ収集: three.js #35745/#35735、PlayCanvas #10161/#10175、Babylon release、Artifact Shelf/Afterlight。アイデア検討: 再投影のrejectを“忘却”、cacheを“舞台の持続”、varyingを“同じ譜面の別時間層”と読む。サンプル実装: 二枚FBOの本命とCanvas派生。結果の検証: inline JS構文、gallery/day再生成、Pages publish。継続=本物のdepth/motion/URL score。新規=compute共有graphを音と粒子へ。寝かせる=本番BVH GI、XR multiview、重いasset streaming。短期=WebGL2 confidence mask、中長期=WebXR gaze/MediaPipe/Web Audio。",
+      "bodyEn": "Collect current engine and artist evidence; explore reprojection as forgetting, caching as persistence and varyings as time layers; implement and verify two studies. Continue real depth/motion and URL score; defer heavy BVH, multiview and streaming."
+    },
+    {
+      "title": "俯瞰メモ",
+      "titleEn": "Bird's-eye memo",
+      "body": "11/23から続くdepth→history→confidence→ray marchの線は、今日のreprojectedBeautyで“何を信じて残すか”へ収束している。同時にPlayCanvasのWeakMap reuseは、表現が重くなるほどバッファの生死も演出設計に含めるべきことを示す。組み合わせ候補は、低confidenceを高域ノイズ/短い粒子、高confidenceを低域ドローン/太い光路へ対応させること。育てる価値が高いのは、観客のgestureが画質判定と音楽の両方を変える共有score。",
+      "bodyEn": "The depth→history→confidence→ray-march thread now asks what is trusted enough to keep. Resource lifetime becomes part of staging. Map confidence to both visual bandwidth and audio rhythm, with a shared gesture score as the high-value long-term theme."
+    },
+    {
+      "title": "今日のミニ試作候補",
+      "titleEn": "Today's mini prototype candidate",
+      "body": "本命 [`outputs/2026-11-30_reprojected_beauty_loom.html`](../outputs/2026-11-30_reprojected_beauty_loom.html) は実際に二枚のRGBA16F FBOを往復し、pointer速度とsurface差でhistory gainを変えるWebGL2最小実装。次はscene depthと実motion vectorを加える。派生 [`outputs/2026-11-30_compute_varying_score.html`](../outputs/2026-11-30_compute_varying_score.html) は同じ入力を遅延laneへ配るCanvas study。次はWeb Audioの各帯域をlaneへ割り当てる。",
+      "bodyEn": "The main is a real two-RGBA16F-FBO WebGL2 study, changing history gain by pointer motion and surface difference; next add scene depth and motion vectors. The derivative distributes one input over delayed lanes; next map audio bands to lanes.",
+      "links": [
+        {
+          "label": "Main prototype",
+          "url": "outputs/2026-11-30_reprojected_beauty_loom.html"
+        },
+        {
+          "label": "Derived prototype",
+          "url": "outputs/2026-11-30_compute_varying_score.html"
+        }
+      ]
+    },
+    {
+      "title": "サンプルデータの可能性と組み合わせ考察",
+      "titleEn": "Possibilities for the sample data and combinations",
+      "body": "pointer position/velocity、confidence、stitchの位置と時刻、history textureのエネルギーは、観客が何を残し何を消したかを表す時系列データになる。Web Audio analyserは帯域ごとにconfidenceとlaneの揺れへ、MediaPipe hand velocityはmotion vectorへ、WebXR gazeはstitchへ接続できる。会場の照度・人流・天気をreject thresholdにして、ライブ展示・サイト・映像出力を同じURL共有scoreから再演すれば、レンダリング最適化が参加型データ可視化へ変わる。",
+      "bodyEn": "Pointer motion, confidence, stitch events and texture energy form a record of retained and discarded gestures. Feed audio, hand velocity, XR gaze and venue data into the shared score to turn graphics optimization into participatory visualization."
+    }
+  ]
+}
