@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>深度の拒否判定を、観客が奏でる記憶の合唱へ | 2026-12-01</title>
+  <style>
+    :root {
+      --bg0: #07111a;
+      --bg1: #102338;
+      --panel: rgba(9, 20, 31, 0.84);
+      --panel-2: rgba(255, 255, 255, 0.04);
+      --line: rgba(126, 228, 255, 0.12);
+      --text: #ebf8ff;
+      --muted: #9ab6c8;
+      --accent: #7ce4ff;
+      --accent2: #ffd868;
+      --shadow: rgba(0, 0, 0, 0.32);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Avenir Next", "Hiragino Sans", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 16% 18%, rgba(124, 228, 255, 0.16), transparent 24%),
+        radial-gradient(circle at 84% 10%, rgba(255, 216, 104, 0.12), transparent 20%),
+        linear-gradient(180deg, var(--bg1), var(--bg0));
+    }
+
+    .shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    .hero,
+    .detail-block,
+    .preview,
+    .day-nav {
+      border-radius: 24px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: 0 18px 42px var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .hero {
+      padding: 28px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      line-height: 1.15;
+    }
+
+    .hero p,
+    .detail-block p,
+    .detail-block li {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .en-copy,
+    .heading-pair-secondary,
+    .hero-subtitle {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .heading-pair {
+      display: grid;
+      gap: 4px;
+    }
+
+    .hero-subtitle {
+      margin: 0 0 12px;
+      font-size: 1rem;
+    }
+
+    .date {
+      margin: 0 0 10px;
+      color: var(--accent2);
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .actions,
+    .day-nav {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .actions {
+      margin-top: 18px;
+    }
+
+    .primary,
+    .secondary-link,
+    .day-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 14px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .primary {
+      background: linear-gradient(135deg, var(--accent), #8effc8);
+      color: #062334;
+    }
+
+    .secondary-link,
+    .day-link {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .day-nav {
+      justify-content: space-between;
+      margin-top: 18px;
+      padding: 18px;
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+    .stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .detail-block {
+      padding: 22px;
+    }
+
+    .detail-block h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    .link-list {
+      display: grid;
+      gap: 8px;
+      padding-left: 18px;
+      margin: 12px 0 0;
+    }
+
+    .link-list a {
+      color: var(--accent);
+    }
+
+    .sample-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .sample-item {
+      padding: 16px;
+      border-radius: 18px;
+      background: var(--panel-2);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .sample-item-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sample-item h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .sample-item p {
+      margin: 0;
+    }
+
+    .preview {
+      padding: 18px;
+      position: sticky;
+      top: 20px;
+      height: fit-content;
+    }
+
+    .preview h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    iframe {
+      width: 100%;
+      height: 520px;
+      border: 0;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.25);
+    }
+
+    @media (max-width: 960px) {
+      .content {
+        grid-template-columns: 1fr;
+      }
+
+      .preview {
+        position: static;
+      }
+
+      iframe {
+        height: 420px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <p class="date">2026.12.01</p>
+      <h1>深度の拒否判定を、観客が奏でる記憶の合唱へ</h1>
+      <p class="hero-subtitle">Turn depth rejection into a choir of audience-played memory</p>
+      <p>three.js の再投影・compute varying、PlayCanvas のWebGPU computeと再投影リソース再利用を追い、履歴の採否を色と音の構造にする2本の最小試作を作成した。</p>
+      <p class="en-copy">We track three.js reprojection and compute varyings plus PlayCanvas WebGPU compute and resource reuse, then build two minimal studies that turn history acceptance into color and sound structure.</p>
+      <div class="actions">
+        <a class="primary" href="../outputs/2026-12-01_shared_score_lanterns.html">代表サンプルを開く / Open sample</a>
+        <a class="secondary-link" href="../index.html">一覧へ戻る / Back to archive</a>
+      </div>
+    </section>
+
+    <nav class="day-nav" aria-label="日付移動">
+      <a class="day-link" href="../days/2026-11-30.html">← 2026.11.30</a>
+      <span class="day-link">最新日 / Latest</span>
+    </nav>
+
+    <section class="content">
+      <div class="stack">
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">この日のサンプル</span><span class="heading-pair-secondary">Samples for this day</span></span></h2>
+          <div class="sample-list">
+            
+        <article class="sample-item">
+          <div class="sample-item-head">
+            <div>
+              <h3>Shared Score Lanterns</h3>
+              <p></p>
+            </div>
+            <a class="secondary-link" href="../outputs/2026-12-01_shared_score_lanterns.html">開く / Open</a>
+          </div>
+        </article>
+      
+        <article class="sample-item">
+          <div class="sample-item-head">
+            <div>
+              <h3>Depth Rejection Choir</h3>
+              <p></p>
+            </div>
+            <a class="secondary-link" href="../outputs/2026-12-01_depth_rejection_choir.html">開く / Open</a>
+          </div>
+        </article>
+      
+          </div>
+        </section>
+        
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">今日の重要トピック</span><span class="heading-pair-secondary">Key topics today</span></span></h2>
+          <p>1) three.js #35745 の `reprojectedBeauty()` は、11月末から続く色履歴・motion・depth判定を一つの入口へ寄せる提案。2) #35735 はcompute内で `varying()` を直接評価する方向で、描画と計算の同じ場の値を共有しやすくする。3) PlayCanvas #10161 は再投影時のRenderTarget/passを再利用し、履歴表現でのバッファ寿命を実務課題として露出させた。4) PlayCanvas公式compute guideは、computeがWebGPU限定であり、粒子・画像処理・手続き生成向けだと明示する。5) Babylon.jsのrelease feedはWebGL/WebGPU二系統の互換性観測点として継続する。</p>
+          <p class="en-copy">three.js advances reprojected beauty and compute varyings while PlayCanvas documents WebGPU-only compute and reuses reprojection resources. Babylon remains the cross-backend compatibility watchpoint.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://github.com/mrdoob/three.js/pull/35745" target="_blank" rel="noreferrer">three.js #35745</a></li>
+          
+            <li><a href="https://developer.playcanvas.com/user-manual/graphics/shaders/compute-shaders/" target="_blank" rel="noreferrer">PlayCanvas compute guide</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">注目事例と何が面白いか</span><span class="heading-pair-secondary">Notable example and why it matters</span></span></h2>
+          <p>Afterlightはdrag、pulse、音、PNG保存、共有URLを一つの“光の楽器”にまとめる。レンダリング技術を見せるのではなく、鑑賞者の操作を作品の記譜に変える設計が重要だ。Akshay PachouriのLabは各WebGL/GLSL効果を、仕組み・コスト・実案件への移し方まで併記する。今日の試作も、depth rejectを単なる不具合ではなくマゼンタの“忘却”として読めるようにした。</p>
+          <p class="en-copy">Afterlight makes drag, pulse, sound, saving and sharing one light instrument. Akshay Pachouri’s lab pairs effects with cost and adaptation notes. Today’s study makes rejection visible as magenta forgetting rather than an invisible artifact.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://dbaney.com/afterlight/" target="_blank" rel="noreferrer">Afterlight</a></li>
+          
+            <li><a href="https://www.akshaypachouri.com/lab/" target="_blank" rel="noreferrer">Creative Coding Lab</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">表現・インタラクションのアイデア</span><span class="heading-pair-secondary">Expression and interaction idea</span></span></h2>
+          <p>本命“Depth Rejection Choir”はWebGL2のRGBA16F二枚FBOを往復し、pointerが深度波を曲げる。深度差または速度が大きい履歴はマゼンタで拒否、安定した履歴は橙で残り、現行はシアン。clickは暖色のmemory bellを置く。派生“Shared Score Lanterns”は一本のgestureを6本の遅延レーンへ配り、Mキーでクリックに音を足す。次に足すなら、同じscoreをURLに記録して再演する。</p>
+          <p class="en-copy">The WebGL2 main uses two RGBA16F FBOs: depth/velocity rejection is magenta, accepted history amber, current cyan. The derivative fans one gesture into six delayed lanes with optional sound. Next persist the score in the URL.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="outputs/2026-12-01_depth_rejection_choir.html" target="_blank" rel="noreferrer">Main sample</a></li>
+          
+            <li><a href="outputs/2026-12-01_shared_score_lanterns.html" target="_blank" rel="noreferrer">Derived sample</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">制作に使えそうな技術メモ</span><span class="heading-pair-secondary">Production note</span></span></h2>
+          <p>再投影の最小単位は、別read/write texture、motion、depth/normal差によるreject、history weight。まずWebGL2 fallbackでは二枚FBOを守り、resize時だけ再確保する。WebGPUへ進むときは `device.supportsCompute` を確認し、compute非対応ではfragment ping-pongに戻す。RenderTarget/passはPlayCanvas #10161のようにtexture/face単位でcacheし、シーン破棄と同時に寿命を終える。</p>
+          <p class="en-copy">Keep separate read/write textures, motion, depth/normal rejection and history weight. Reallocate only on resize; gate WebGPU compute with support checks and retain fragment ping-pong fallback. Cache target/pass pairs with scene lifetime.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://github.com/playcanvas/engine/pull/10161" target="_blank" rel="noreferrer">PlayCanvas #10161</a></li>
+          
+            <li><a href="https://developer.playcanvas.com/user-manual/graphics/shaders/compute-shaders/" target="_blank" rel="noreferrer">PlayCanvas support checks</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">明日以降ウォッチする対象</span><span class="heading-pair-secondary">Watch next</span></span></h2>
+          <p>three.js #35745のAPI形状、#35735とmoving-surface TRAAの接続、SSR/BRDF内解決の採用状況を追う。PlayCanvasではreprojectTextureのreuse範囲とcompute capabilityの実装更新、Babylon.jsではrender target/WebGPU復旧を確認する。作品側ではAfterlightの共有URLのように、seed・配色・gesture列を小さく持つ方式を研究する。</p>
+          <p class="en-copy">Watch three.js API shape and TRAA/SSR connections, PlayCanvas reuse and capability updates, Babylon render-target/WebGPU recovery, and compact URL scores in playable artworks.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://github.com/mrdoob/three.js/pulls" target="_blank" rel="noreferrer">three.js open PRs</a></li>
+          
+            <li><a href="https://github.com/BabylonJS/Babylon.js/releases" target="_blank" rel="noreferrer">Babylon releases</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">試すならこれ</span><span class="heading-pair-secondary">If you try one thing</span></span></h2>
+          <p>まず本命を開き、ゆっくり曲線を描いてから急に逆方向へ動かす。橙の履歴が定常移動では残り、急変時にマゼンタへ遷移するかを見る。3回clickしてベルの配置が場所の記憶として読めれば成功。30分の次手は、擬似depthをscene depth textureと実motion vectorに差し替えること。</p>
+          <p class="en-copy">Draw a slow curve then reverse. Amber history should persist on steady motion and turn magenta on abrupt change. Add three bells; next replace procedural depth with scene depth and motion vectors.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="outputs/2026-12-01_depth_rejection_choir.html" target="_blank" rel="noreferrer">Open main prototype</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">進行マップ</span><span class="heading-pair-secondary">Progress map</span></span></h2>
+          <p>ネタ収集: three.js/PlayCanvas/Babylonの一次情報と作品事例。アイデア検討: reject=忘却、accepted history=残響、cache=舞台の持続と読む。サンプル実装: FBO本命と時間レーン派生。結果の検証: script構文、gallery/day再生成、Pages publish。継続案件=実depth/motion・URL score・音。新規案件=同一scoreをcompute/particleへ。寝かせる案件=本番BVH GI、XR multiview、重いasset streaming。短期はconfidence mask、中長期はWebXR gaze/MediaPipe/Web Audio。</p>
+          <p class="en-copy">Collect primary engine and artwork evidence; explore rejection as forgetting and cache as persistence; implement two studies and verify generated pages/publish. Continue real depth/motion, URL score and sound; defer BVH, multiview and streaming.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">俯瞰メモ</span><span class="heading-pair-secondary">Bird's-eye memo</span></span></h2>
+          <p>11/23からのdepth→history→confidence→ray march→reprojected beautyという線は、“残す根拠”を画質だけでなく演出へ渡す段階に来た。エンジン側のresource reuseは、表現が増えるほどメモリ寿命も構図の一部になることを示す。低confidenceを細い高域粒子、安定historyを低域ドローンと太い光路へ対応させると、同じ判定値が視覚と音を横断する。育てる価値が高いのは共有可能な観客score。</p>
+          <p class="en-copy">The depth→history→confidence→ray-march→beauty arc now turns reasons for keeping pixels into staging. Resource lifetime becomes compositional. Use one confidence value across fine particles, drones and broad light paths; a shareable audience score is the high-value theme.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">今日のミニ試作候補</span><span class="heading-pair-secondary">Today's mini prototype candidate</span></span></h2>
+          <p>本命 [Depth Rejection Choir](../outputs/2026-12-01_depth_rejection_choir.html) は、二枚RGBA16F FBOを用い、pointerの深度波・速度で履歴を採否する実装。次は実scene depth/motionとconfidenceのAudio mappingを加える。派生 [Shared Score Lanterns](../outputs/2026-12-01_shared_score_lanterns.html) は、一筆を6本の時間差レーンと任意のクリック音へ配る軽量検証。次はseed/gesture列をURLへ保存する。</p>
+          <p class="en-copy">The main is a two-RGBA16F-FBO study which accepts/rejects history via a pointer depth wave and velocity; next add real scene depth/motion and audio mapping. The derivative distributes a gesture to six time lanes; next persist seed and gestures in a URL.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="outputs/2026-12-01_depth_rejection_choir.html" target="_blank" rel="noreferrer">Main prototype</a></li>
+          
+            <li><a href="outputs/2026-12-01_shared_score_lanterns.html" target="_blank" rel="noreferrer">Derived prototype</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">サンプルデータの可能性と組み合わせ考察</span><span class="heading-pair-secondary">Possibilities for the sample data and combinations</span></span></h2>
+          <p>pointer位置・速度、reject率、bellの座標と時刻、各laneの遅延は、観客が何を残し何を忘れたかの時系列データになる。Web Audio analyserは帯域をlaneやhistory weightへ、MediaPipeの手速度はmotionへ、WebXR gazeはbellへ接続できる。会場の人流、天気、照度をthresholdへ混ぜれば、同じURL scoreからWeb、展示、映像出力を再演する参加型のデータ表現になる。</p>
+          <p class="en-copy">Pointer position/velocity, rejection rate, bell events and lane delays record retention and forgetting. Combine audio analysis, hand speed, XR gaze and venue data to replay one shared score across web, installation and video.</p>
+          
+        </section>
+      
+        
+              <section class="detail-block">
+                <h2><span class="heading-pair"><span class="heading-pair-primary">参考リンク</span><span class="heading-pair-secondary">Reference links</span></span></h2>
+                
+    <ul class="link-list">
+      
+            <li><a href="https://github.com/mrdoob/three.js/pull/35745" target="_blank" rel="noreferrer">three.js reprojectedBeauty() PR #35745</a></li>
+          
+            <li><a href="https://github.com/mrdoob/three.js/pull/35735" target="_blank" rel="noreferrer">three.js compute varying PR #35735</a></li>
+          
+            <li><a href="https://github.com/playcanvas/engine/pull/10161" target="_blank" rel="noreferrer">PlayCanvas reprojectTexture reuse PR #10161</a></li>
+          
+            <li><a href="https://developer.playcanvas.com/user-manual/graphics/shaders/compute-shaders/" target="_blank" rel="noreferrer">PlayCanvas Compute Shaders guide</a></li>
+          
+            <li><a href="https://github.com/BabylonJS/Babylon.js/releases" target="_blank" rel="noreferrer">Babylon.js releases</a></li>
+          
+            <li><a href="https://dbaney.com/afterlight/" target="_blank" rel="noreferrer">Afterlight, a playable WebGL/Web Audio artwork</a></li>
+          
+            <li><a href="https://www.akshaypachouri.com/lab/" target="_blank" rel="noreferrer">Akshay Pachouri Creative Coding Lab</a></li>
+          
+            <li><a href="outputs/2026-12-01_depth_rejection_choir.html" target="_blank" rel="noreferrer">Main prototype: Depth Rejection Choir</a></li>
+          
+            <li><a href="outputs/2026-12-01_shared_score_lanterns.html" target="_blank" rel="noreferrer">Derived prototype: Shared Score Lanterns</a></li>
+          
+    </ul>
+  
+              </section>
+            
+      </div>
+
+      <aside class="preview">
+        <h2><span class="heading-pair"><span class="heading-pair-primary">サンプルプレビュー</span><span class="heading-pair-secondary">Sample preview</span></span></h2>
+        <iframe src="../outputs/2026-12-01_shared_score_lanterns.html" loading="lazy" title="Shared Score Lanterns"></iframe>
+      </aside>
+    </section>
+  </main>
+</body>
+</html>

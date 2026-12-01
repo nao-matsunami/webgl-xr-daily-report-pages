@@ -1,0 +1,173 @@
+{
+  "date": "2026-12-01",
+  "headline": "深度の拒否判定を、観客が奏でる記憶の合唱へ",
+  "headlineEn": "Turn depth rejection into a choir of audience-played memory",
+  "summary": "three.js の再投影・compute varying、PlayCanvas のWebGPU computeと再投影リソース再利用を追い、履歴の採否を色と音の構造にする2本の最小試作を作成した。",
+  "summaryEn": "We track three.js reprojection and compute varyings plus PlayCanvas WebGPU compute and resource reuse, then build two minimal studies that turn history acceptance into color and sound structure.",
+  "links": [
+    {
+      "label": "three.js reprojectedBeauty() PR #35745",
+      "url": "https://github.com/mrdoob/three.js/pull/35745"
+    },
+    {
+      "label": "three.js compute varying PR #35735",
+      "url": "https://github.com/mrdoob/three.js/pull/35735"
+    },
+    {
+      "label": "PlayCanvas reprojectTexture reuse PR #10161",
+      "url": "https://github.com/playcanvas/engine/pull/10161"
+    },
+    {
+      "label": "PlayCanvas Compute Shaders guide",
+      "url": "https://developer.playcanvas.com/user-manual/graphics/shaders/compute-shaders/"
+    },
+    {
+      "label": "Babylon.js releases",
+      "url": "https://github.com/BabylonJS/Babylon.js/releases"
+    },
+    {
+      "label": "Afterlight, a playable WebGL/Web Audio artwork",
+      "url": "https://dbaney.com/afterlight/"
+    },
+    {
+      "label": "Akshay Pachouri Creative Coding Lab",
+      "url": "https://www.akshaypachouri.com/lab/"
+    },
+    {
+      "label": "Main prototype: Depth Rejection Choir",
+      "url": "outputs/2026-12-01_depth_rejection_choir.html"
+    },
+    {
+      "label": "Derived prototype: Shared Score Lanterns",
+      "url": "outputs/2026-12-01_shared_score_lanterns.html"
+    }
+  ],
+  "sections": [
+    {
+      "title": "今日の重要トピック",
+      "titleEn": "Key topics today",
+      "body": "1) three.js #35745 の `reprojectedBeauty()` は、11月末から続く色履歴・motion・depth判定を一つの入口へ寄せる提案。2) #35735 はcompute内で `varying()` を直接評価する方向で、描画と計算の同じ場の値を共有しやすくする。3) PlayCanvas #10161 は再投影時のRenderTarget/passを再利用し、履歴表現でのバッファ寿命を実務課題として露出させた。4) PlayCanvas公式compute guideは、computeがWebGPU限定であり、粒子・画像処理・手続き生成向けだと明示する。5) Babylon.jsのrelease feedはWebGL/WebGPU二系統の互換性観測点として継続する。",
+      "bodyEn": "three.js advances reprojected beauty and compute varyings while PlayCanvas documents WebGPU-only compute and reuses reprojection resources. Babylon remains the cross-backend compatibility watchpoint.",
+      "links": [
+        {
+          "label": "three.js #35745",
+          "url": "https://github.com/mrdoob/three.js/pull/35745"
+        },
+        {
+          "label": "PlayCanvas compute guide",
+          "url": "https://developer.playcanvas.com/user-manual/graphics/shaders/compute-shaders/"
+        }
+      ]
+    },
+    {
+      "title": "注目事例と何が面白いか",
+      "titleEn": "Notable example and why it matters",
+      "body": "Afterlightはdrag、pulse、音、PNG保存、共有URLを一つの“光の楽器”にまとめる。レンダリング技術を見せるのではなく、鑑賞者の操作を作品の記譜に変える設計が重要だ。Akshay PachouriのLabは各WebGL/GLSL効果を、仕組み・コスト・実案件への移し方まで併記する。今日の試作も、depth rejectを単なる不具合ではなくマゼンタの“忘却”として読めるようにした。",
+      "bodyEn": "Afterlight makes drag, pulse, sound, saving and sharing one light instrument. Akshay Pachouri’s lab pairs effects with cost and adaptation notes. Today’s study makes rejection visible as magenta forgetting rather than an invisible artifact.",
+      "links": [
+        {
+          "label": "Afterlight",
+          "url": "https://dbaney.com/afterlight/"
+        },
+        {
+          "label": "Creative Coding Lab",
+          "url": "https://www.akshaypachouri.com/lab/"
+        }
+      ]
+    },
+    {
+      "title": "表現・インタラクションのアイデア",
+      "titleEn": "Expression and interaction idea",
+      "body": "本命“Depth Rejection Choir”はWebGL2のRGBA16F二枚FBOを往復し、pointerが深度波を曲げる。深度差または速度が大きい履歴はマゼンタで拒否、安定した履歴は橙で残り、現行はシアン。clickは暖色のmemory bellを置く。派生“Shared Score Lanterns”は一本のgestureを6本の遅延レーンへ配り、Mキーでクリックに音を足す。次に足すなら、同じscoreをURLに記録して再演する。",
+      "bodyEn": "The WebGL2 main uses two RGBA16F FBOs: depth/velocity rejection is magenta, accepted history amber, current cyan. The derivative fans one gesture into six delayed lanes with optional sound. Next persist the score in the URL.",
+      "links": [
+        {
+          "label": "Main sample",
+          "url": "outputs/2026-12-01_depth_rejection_choir.html"
+        },
+        {
+          "label": "Derived sample",
+          "url": "outputs/2026-12-01_shared_score_lanterns.html"
+        }
+      ]
+    },
+    {
+      "title": "制作に使えそうな技術メモ",
+      "titleEn": "Production note",
+      "body": "再投影の最小単位は、別read/write texture、motion、depth/normal差によるreject、history weight。まずWebGL2 fallbackでは二枚FBOを守り、resize時だけ再確保する。WebGPUへ進むときは `device.supportsCompute` を確認し、compute非対応ではfragment ping-pongに戻す。RenderTarget/passはPlayCanvas #10161のようにtexture/face単位でcacheし、シーン破棄と同時に寿命を終える。",
+      "bodyEn": "Keep separate read/write textures, motion, depth/normal rejection and history weight. Reallocate only on resize; gate WebGPU compute with support checks and retain fragment ping-pong fallback. Cache target/pass pairs with scene lifetime.",
+      "links": [
+        {
+          "label": "PlayCanvas #10161",
+          "url": "https://github.com/playcanvas/engine/pull/10161"
+        },
+        {
+          "label": "PlayCanvas support checks",
+          "url": "https://developer.playcanvas.com/user-manual/graphics/shaders/compute-shaders/"
+        }
+      ]
+    },
+    {
+      "title": "明日以降ウォッチする対象",
+      "titleEn": "Watch next",
+      "body": "three.js #35745のAPI形状、#35735とmoving-surface TRAAの接続、SSR/BRDF内解決の採用状況を追う。PlayCanvasではreprojectTextureのreuse範囲とcompute capabilityの実装更新、Babylon.jsではrender target/WebGPU復旧を確認する。作品側ではAfterlightの共有URLのように、seed・配色・gesture列を小さく持つ方式を研究する。",
+      "bodyEn": "Watch three.js API shape and TRAA/SSR connections, PlayCanvas reuse and capability updates, Babylon render-target/WebGPU recovery, and compact URL scores in playable artworks.",
+      "links": [
+        {
+          "label": "three.js open PRs",
+          "url": "https://github.com/mrdoob/three.js/pulls"
+        },
+        {
+          "label": "Babylon releases",
+          "url": "https://github.com/BabylonJS/Babylon.js/releases"
+        }
+      ]
+    },
+    {
+      "title": "試すならこれ",
+      "titleEn": "If you try one thing",
+      "body": "まず本命を開き、ゆっくり曲線を描いてから急に逆方向へ動かす。橙の履歴が定常移動では残り、急変時にマゼンタへ遷移するかを見る。3回clickしてベルの配置が場所の記憶として読めれば成功。30分の次手は、擬似depthをscene depth textureと実motion vectorに差し替えること。",
+      "bodyEn": "Draw a slow curve then reverse. Amber history should persist on steady motion and turn magenta on abrupt change. Add three bells; next replace procedural depth with scene depth and motion vectors.",
+      "links": [
+        {
+          "label": "Open main prototype",
+          "url": "outputs/2026-12-01_depth_rejection_choir.html"
+        }
+      ]
+    },
+    {
+      "title": "進行マップ",
+      "titleEn": "Progress map",
+      "body": "ネタ収集: three.js/PlayCanvas/Babylonの一次情報と作品事例。アイデア検討: reject=忘却、accepted history=残響、cache=舞台の持続と読む。サンプル実装: FBO本命と時間レーン派生。結果の検証: script構文、gallery/day再生成、Pages publish。継続案件=実depth/motion・URL score・音。新規案件=同一scoreをcompute/particleへ。寝かせる案件=本番BVH GI、XR multiview、重いasset streaming。短期はconfidence mask、中長期はWebXR gaze/MediaPipe/Web Audio。",
+      "bodyEn": "Collect primary engine and artwork evidence; explore rejection as forgetting and cache as persistence; implement two studies and verify generated pages/publish. Continue real depth/motion, URL score and sound; defer BVH, multiview and streaming."
+    },
+    {
+      "title": "俯瞰メモ",
+      "titleEn": "Bird's-eye memo",
+      "body": "11/23からのdepth→history→confidence→ray march→reprojected beautyという線は、“残す根拠”を画質だけでなく演出へ渡す段階に来た。エンジン側のresource reuseは、表現が増えるほどメモリ寿命も構図の一部になることを示す。低confidenceを細い高域粒子、安定historyを低域ドローンと太い光路へ対応させると、同じ判定値が視覚と音を横断する。育てる価値が高いのは共有可能な観客score。",
+      "bodyEn": "The depth→history→confidence→ray-march→beauty arc now turns reasons for keeping pixels into staging. Resource lifetime becomes compositional. Use one confidence value across fine particles, drones and broad light paths; a shareable audience score is the high-value theme."
+    },
+    {
+      "title": "今日のミニ試作候補",
+      "titleEn": "Today's mini prototype candidate",
+      "body": "本命 [Depth Rejection Choir](../outputs/2026-12-01_depth_rejection_choir.html) は、二枚RGBA16F FBOを用い、pointerの深度波・速度で履歴を採否する実装。次は実scene depth/motionとconfidenceのAudio mappingを加える。派生 [Shared Score Lanterns](../outputs/2026-12-01_shared_score_lanterns.html) は、一筆を6本の時間差レーンと任意のクリック音へ配る軽量検証。次はseed/gesture列をURLへ保存する。",
+      "bodyEn": "The main is a two-RGBA16F-FBO study which accepts/rejects history via a pointer depth wave and velocity; next add real scene depth/motion and audio mapping. The derivative distributes a gesture to six time lanes; next persist seed and gestures in a URL.",
+      "links": [
+        {
+          "label": "Main prototype",
+          "url": "outputs/2026-12-01_depth_rejection_choir.html"
+        },
+        {
+          "label": "Derived prototype",
+          "url": "outputs/2026-12-01_shared_score_lanterns.html"
+        }
+      ]
+    },
+    {
+      "title": "サンプルデータの可能性と組み合わせ考察",
+      "titleEn": "Possibilities for the sample data and combinations",
+      "body": "pointer位置・速度、reject率、bellの座標と時刻、各laneの遅延は、観客が何を残し何を忘れたかの時系列データになる。Web Audio analyserは帯域をlaneやhistory weightへ、MediaPipeの手速度はmotionへ、WebXR gazeはbellへ接続できる。会場の人流、天気、照度をthresholdへ混ぜれば、同じURL scoreからWeb、展示、映像出力を再演する参加型のデータ表現になる。",
+      "bodyEn": "Pointer position/velocity, rejection rate, bell events and lane delays record retention and forgetting. Combine audio analysis, hand speed, XR gaze and venue data to replay one shared score across web, installation and video."
+    }
+  ]
+}
