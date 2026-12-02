@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>履歴の採否を、動きの息継ぎと共有できる光譜へ | 2026-12-02</title>
+  <style>
+    :root {
+      --bg0: #07111a;
+      --bg1: #102338;
+      --panel: rgba(9, 20, 31, 0.84);
+      --panel-2: rgba(255, 255, 255, 0.04);
+      --line: rgba(126, 228, 255, 0.12);
+      --text: #ebf8ff;
+      --muted: #9ab6c8;
+      --accent: #7ce4ff;
+      --accent2: #ffd868;
+      --shadow: rgba(0, 0, 0, 0.32);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Avenir Next", "Hiragino Sans", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 16% 18%, rgba(124, 228, 255, 0.16), transparent 24%),
+        radial-gradient(circle at 84% 10%, rgba(255, 216, 104, 0.12), transparent 20%),
+        linear-gradient(180deg, var(--bg1), var(--bg0));
+    }
+
+    .shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    .hero,
+    .detail-block,
+    .preview,
+    .day-nav {
+      border-radius: 24px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: 0 18px 42px var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .hero {
+      padding: 28px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      line-height: 1.15;
+    }
+
+    .hero p,
+    .detail-block p,
+    .detail-block li {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .en-copy,
+    .heading-pair-secondary,
+    .hero-subtitle {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .heading-pair {
+      display: grid;
+      gap: 4px;
+    }
+
+    .hero-subtitle {
+      margin: 0 0 12px;
+      font-size: 1rem;
+    }
+
+    .date {
+      margin: 0 0 10px;
+      color: var(--accent2);
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .actions,
+    .day-nav {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .actions {
+      margin-top: 18px;
+    }
+
+    .primary,
+    .secondary-link,
+    .day-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 14px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .primary {
+      background: linear-gradient(135deg, var(--accent), #8effc8);
+      color: #062334;
+    }
+
+    .secondary-link,
+    .day-link {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .day-nav {
+      justify-content: space-between;
+      margin-top: 18px;
+      padding: 18px;
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+    .stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .detail-block {
+      padding: 22px;
+    }
+
+    .detail-block h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    .link-list {
+      display: grid;
+      gap: 8px;
+      padding-left: 18px;
+      margin: 12px 0 0;
+    }
+
+    .link-list a {
+      color: var(--accent);
+    }
+
+    .sample-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .sample-item {
+      padding: 16px;
+      border-radius: 18px;
+      background: var(--panel-2);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .sample-item-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sample-item h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .sample-item p {
+      margin: 0;
+    }
+
+    .preview {
+      padding: 18px;
+      position: sticky;
+      top: 20px;
+      height: fit-content;
+    }
+
+    .preview h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    iframe {
+      width: 100%;
+      height: 520px;
+      border: 0;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.25);
+    }
+
+    @media (max-width: 960px) {
+      .content {
+        grid-template-columns: 1fr;
+      }
+
+      .preview {
+        position: static;
+      }
+
+      iframe {
+        height: 420px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <p class="date">2026.12.02</p>
+      <h1>履歴の採否を、動きの息継ぎと共有できる光譜へ</h1>
+      <p class="hero-subtitle">Turn history acceptance into motion breathing and a shareable light score</p>
+      <p>three.jsの移動面TRAA・BRDF内SSR、Babylon.js 9.38.0、PlayCanvasのスプライト材質保持を追い、動きで履歴を呼吸させるWebGL2試作と、ジェスチャーをURLへ持ち運ぶ派生試作を実装した。</p>
+      <p class="en-copy">We follow moving-surface TRAA, BRDF-resolved SSR, Babylon.js 9.38.0 and PlayCanvas sprite-material retention, then implement a WebGL2 motion-breath study and a URL-portable gesture score.</p>
+      <div class="actions">
+        <a class="primary" href="../outputs/2026-12-02_url_score_afterimage.html">代表サンプルを開く / Open sample</a>
+        <a class="secondary-link" href="../index.html">一覧へ戻る / Back to archive</a>
+      </div>
+    </section>
+
+    <nav class="day-nav" aria-label="日付移動">
+      <a class="day-link" href="../days/2026-12-01.html">← 2026.12.01</a>
+      <span class="day-link">最新日 / Latest</span>
+    </nav>
+
+    <section class="content">
+      <div class="stack">
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">この日のサンプル</span><span class="heading-pair-secondary">Samples for this day</span></span></h2>
+          <div class="sample-list">
+            
+        <article class="sample-item">
+          <div class="sample-item-head">
+            <div>
+              <h3>URL Score Afterimage</h3>
+              <p></p>
+            </div>
+            <a class="secondary-link" href="../outputs/2026-12-02_url_score_afterimage.html">開く / Open</a>
+          </div>
+        </article>
+      
+        <article class="sample-item">
+          <div class="sample-item-head">
+            <div>
+              <h3>Motion Breath Weave</h3>
+              <p></p>
+            </div>
+            <a class="secondary-link" href="../outputs/2026-12-02_motion_breath_weave.html">開く / Open</a>
+          </div>
+        </article>
+      
+          </div>
+        </section>
+        
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">今日の重要トピック</span><span class="heading-pair-secondary">Key topics today</span></span></h2>
+          <p>1) three.js #35716 は移動面でもTRAAの履歴を残す提案で、時間的AAの“残す条件”を前面化する。2) #35699 はSSRを画面への後足しでなく材質BRDF内で解決するドラフトで、反射を照明と同じ語彙へ戻す。3) #35717 はstatic object/bundleとtexture disposeの寿命問題を扱う。4) PlayCanvas #10175 はatlas frame変更時にもcustom sprite materialを維持する。5) Babylon.js 9.38.0 は11月26日公開の最新リリースとして、WebGL/WebGPU横断の観測点にする。</p>
+          <p class="en-copy">three.js foregrounds temporal-history rules, BRDF-resolved SSR and texture lifetime; PlayCanvas preserves custom sprite materials; Babylon 9.38.0 remains the cross-backend watchpoint.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://github.com/mrdoob/three.js/pull/35716" target="_blank" rel="noreferrer">TRAA #35716</a></li>
+          
+            <li><a href="https://github.com/BabylonJS/Babylon.js/releases/tag/9.38.0" target="_blank" rel="noreferrer">Babylon 9.38.0</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">注目事例と何が面白いか</span><span class="heading-pair-secondary">Notable example and why it matters</span></span></h2>
+          <p>Shader ParkはJavaScript記法から手続き的な2D/3Dシェーダーを触れる形にし、ray marchingやSDFを作品の素材へ近づける。エンジン側の履歴保存・材質保持と組み合わせると、複雑な時間処理を“消え方を演奏する物質”として見せられる。今日の2本は、残響を抽象エフェクトでなく、手の速度と再演可能な操作列として設計した。</p>
+          <p class="en-copy">Shader Park makes procedural shader material tactile. Combined with engine-side history and material retention, time processing can become a material whose fading is performed.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://shaderpark.com/" target="_blank" rel="noreferrer">Shader Park</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">表現・インタラクションのアイデア</span><span class="heading-pair-secondary">Expression and interaction idea</span></span></h2>
+          <p>本命Motion Breath WeaveはWebGL2のRGBA16F ping-pong FBOで、ゆっくり動くpointerには橙の履歴を残し、急な反転ではマゼンタの“吐息”に変える。clickは暖色の呼吸点を留める。派生URL Score Afterimageは一筆を6本の遅延レーンに投影し、Sで操作列をURL化する。次に足すなら、同じURLを来場者ごとの音色・投影面へ分岐する。</p>
+          <p class="en-copy">The main WebGL2 study retains amber history for slow gestures and exhales sharp reversals as magenta; clicks pin warm breath points. The derivative serializes a six-lane afterimage score into the URL.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="outputs/2026-12-02_motion_breath_weave.html" target="_blank" rel="noreferrer">Main sample</a></li>
+          
+            <li><a href="outputs/2026-12-02_url_score_afterimage.html" target="_blank" rel="noreferrer">Derived sample</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">制作に使えそうな技術メモ</span><span class="heading-pair-secondary">Production note</span></span></h2>
+          <p>WebGL2ではhistory read/writeを必ず分離し、RGBA16F+LINEARが使えない端末はRGBA8へ落とす。重みは速度だけでなくdepth/normal差・露出差で0へ寄せる。#35699型の反射ではSSRを合成済み色へ足さず、roughness/Fresnelの材質段で混ぜる。PlayCanvasのatlas更新ではmaterialを再生成せず参照を保ち、WebGPU computeは公式のdevice support checkの後に選び、fragment ping-pongのfallbackを残す。</p>
+          <p class="en-copy">Keep read/write history separate; fall back from RGBA16F when required. Gate weight with velocity, depth, normal and exposure. Blend SSR in material BRDF, retain atlas material references, and keep a fragment fallback for WebGPU compute.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://github.com/mrdoob/three.js/pull/35699" target="_blank" rel="noreferrer">SSR #35699</a></li>
+          
+            <li><a href="https://developer.playcanvas.com/user-manual/graphics/shaders/compute-shaders/" target="_blank" rel="noreferrer">PlayCanvas compute guide</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">明日以降ウォッチする対象</span><span class="heading-pair-secondary">Watch next</span></span></h2>
+          <p>three.js #35716/#35699/#35717の採用状況、TRAAとreprojectedBeautyのAPI接続、PlayCanvas #10175のsprite/atlas実装、Babylon.jsの9.38.x追補を追う。作品側はURLでseed・gesture・パレットを再演する作品と、Web Audio/WebXR gazeを同じscoreへ接続する小さな事例を探す。</p>
+          <p class="en-copy">Watch adoption of the three.js PRs, their relation to reprojected beauty, PlayCanvas atlas behavior, Babylon 9.38.x follow-ups, and compact shareable scores wired to audio and XR gaze.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://github.com/mrdoob/three.js/pulls" target="_blank" rel="noreferrer">three.js pull requests</a></li>
+          
+            <li><a href="https://github.com/BabylonJS/Babylon.js/releases" target="_blank" rel="noreferrer">Babylon releases</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">試すならこれ</span><span class="heading-pair-secondary">If you try one thing</span></span></h2>
+          <p>まず本命で緩い曲線を描き、直後に急反転する。定常部分で橙の線が重なり、反転時はマゼンタが見えるなら、履歴の採否が演出として読めている。次の30分は、pointer由来の擬似速度をsceneのmotion vectorへ、丸い距離をdepth texture差へ差し替える。</p>
+          <p class="en-copy">Draw a slow curve then reverse. Amber should accumulate on steady motion and magenta should appear at the reversal. Next replace pointer velocity and circular depth with actual motion/depth textures.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="outputs/2026-12-02_motion_breath_weave.html" target="_blank" rel="noreferrer">Open main prototype</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">進行マップ</span><span class="heading-pair-secondary">Progress map</span></span></h2>
+          <p>ネタ収集: three.js/PlayCanvas/Babylonの一次情報とShader Park。アイデア検討: history accept=吸気、reject=呼気、URL score=再演可能な譜面。サンプル実装: WebGL2 FBO本命、URL派生。結果の検証: script構文・gallery生成・Pages publish。継続案件=実depth/motion、confidenceと音、URL score。新規案件=BRDF反射を同じ譜面へ。寝かせる案件=BVH GI、XR multiview、重量asset streaming。短期はhistory weightの可視化、中長期は共有された観客譜。</p>
+          <p class="en-copy">Collect primary engine and creator evidence; frame acceptance as inhale, rejection as exhale, and URL state as a replayable score; implement and validate two studies. Continue real depth/motion, confidence audio and URLs; defer BVH, multiview and heavy streaming.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">俯瞰メモ</span><span class="heading-pair-secondary">Bird's-eye memo</span></span></h2>
+          <p>11/23からのdepth→confidence→reprojection→URL scoreという流れは、レンダラーの内部判定を観客の操作履歴に変える方向へ収束している。最新のTRAA・SSR・resource lifetimeは別々の技術課題に見えるが、どの情報をいつまで信じるかという共通問題である。低confidenceを高域の粒子、保持時間を低域の音、BRDF反射を空間の返答に対応させると、一つの判定が映像・音・共有を貫く。育てる価値が最も高いのは、URLで持ち運べる観客scoreだ。</p>
+          <p class="en-copy">The depth→confidence→reprojection→URL-score arc turns renderer decisions into audience history. TRAA, SSR and resource lifetime all ask what information to trust and for how long. A portable audience score remains the strongest long-term theme.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">今日のミニ試作候補</span><span class="heading-pair-secondary">Today's mini prototype candidate</span></span></h2>
+          <p>本命 [Motion Breath Weave](../outputs/2026-12-02_motion_breath_weave.html) は、実際に二枚のRGBA16F FBOを往復するWebGL2最小実装。何が動くか: pointer速度により履歴の橙/マゼンタが切り替わり、clickが息継ぎを留める。次: scene depth/motionと音へ接続。派生 [URL Score Afterimage](../outputs/2026-12-02_url_score_afterimage.html) は6レーンの残像とSキーのURL保存。次: gesture列をWeb Audio/MediaPipe/WebXRへ渡す。</p>
+          <p class="en-copy">Motion Breath Weave is a true two-RGBA16F-FBO WebGL2 study: speed changes amber/magenta history and clicks pin breaths; next add scene depth/motion/audio. URL Score Afterimage has six afterimage lanes and S-key URL state; next feed it to Audio, MediaPipe and WebXR.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="outputs/2026-12-02_motion_breath_weave.html" target="_blank" rel="noreferrer">Main prototype</a></li>
+          
+            <li><a href="outputs/2026-12-02_url_score_afterimage.html" target="_blank" rel="noreferrer">Derived prototype</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">サンプルデータの可能性と組み合わせ考察</span><span class="heading-pair-secondary">Possibilities for the sample data and combinations</span></span></h2>
+          <p>本命からはpointer座標・速度・confidence・rejectの時刻・click位置が、派生からはgesture列とlane遅延が取れる。これをURLの軽いscoreとして保存すれば、展示ではプロジェクションの光路、WebではWeb Audio analyser、カメラではMediaPipeの手速度、XRではgaze/dwellへ同じ形式で接続できる。複数人のscoreを重ね、反射BRDFを会場照度やブランド色で変えると、個人の操作が場所固有の光景へ育つ。</p>
+          <p class="en-copy">Pointer position, velocity, confidence, rejection times, click points and lane delay are reusable score data. The same compact URL format can drive installation light, Web Audio, MediaPipe hand velocity and XR gaze; layered scores can become venue- or brand-specific scenes.</p>
+          
+        </section>
+      
+        
+              <section class="detail-block">
+                <h2><span class="heading-pair"><span class="heading-pair-primary">参考リンク</span><span class="heading-pair-secondary">Reference links</span></span></h2>
+                
+    <ul class="link-list">
+      
+            <li><a href="https://github.com/mrdoob/three.js/pull/35716" target="_blank" rel="noreferrer">three.js TRAANode moving-surface history PR #35716</a></li>
+          
+            <li><a href="https://github.com/mrdoob/three.js/pull/35699" target="_blank" rel="noreferrer">three.js BRDF-resolved SSR PR #35699</a></li>
+          
+            <li><a href="https://github.com/mrdoob/three.js/pull/35717" target="_blank" rel="noreferrer">three.js static texture lifetime PR #35717</a></li>
+          
+            <li><a href="https://github.com/playcanvas/engine/pull/10175" target="_blank" rel="noreferrer">PlayCanvas custom sprite material PR #10175</a></li>
+          
+            <li><a href="https://developer.playcanvas.com/user-manual/graphics/shaders/compute-shaders/" target="_blank" rel="noreferrer">PlayCanvas compute shaders guide</a></li>
+          
+            <li><a href="https://github.com/BabylonJS/Babylon.js/releases/tag/9.38.0" target="_blank" rel="noreferrer">Babylon.js 9.38.0 release</a></li>
+          
+            <li><a href="https://shaderpark.com/" target="_blank" rel="noreferrer">Shader Park</a></li>
+          
+            <li><a href="outputs/2026-12-02_motion_breath_weave.html" target="_blank" rel="noreferrer">Main prototype: Motion Breath Weave</a></li>
+          
+            <li><a href="outputs/2026-12-02_url_score_afterimage.html" target="_blank" rel="noreferrer">Derived prototype: URL Score Afterimage</a></li>
+          
+    </ul>
+  
+              </section>
+            
+      </div>
+
+      <aside class="preview">
+        <h2><span class="heading-pair"><span class="heading-pair-primary">サンプルプレビュー</span><span class="heading-pair-secondary">Sample preview</span></span></h2>
+        <iframe src="../outputs/2026-12-02_url_score_afterimage.html" loading="lazy" title="URL Score Afterimage"></iframe>
+      </aside>
+    </section>
+  </main>
+</body>
+</html>

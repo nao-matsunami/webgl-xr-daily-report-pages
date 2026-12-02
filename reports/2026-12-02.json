@@ -1,0 +1,169 @@
+{
+  "date": "2026-12-02",
+  "headline": "履歴の採否を、動きの息継ぎと共有できる光譜へ",
+  "headlineEn": "Turn history acceptance into motion breathing and a shareable light score",
+  "summary": "three.jsの移動面TRAA・BRDF内SSR、Babylon.js 9.38.0、PlayCanvasのスプライト材質保持を追い、動きで履歴を呼吸させるWebGL2試作と、ジェスチャーをURLへ持ち運ぶ派生試作を実装した。",
+  "summaryEn": "We follow moving-surface TRAA, BRDF-resolved SSR, Babylon.js 9.38.0 and PlayCanvas sprite-material retention, then implement a WebGL2 motion-breath study and a URL-portable gesture score.",
+  "links": [
+    {
+      "label": "three.js TRAANode moving-surface history PR #35716",
+      "url": "https://github.com/mrdoob/three.js/pull/35716"
+    },
+    {
+      "label": "three.js BRDF-resolved SSR PR #35699",
+      "url": "https://github.com/mrdoob/three.js/pull/35699"
+    },
+    {
+      "label": "three.js static texture lifetime PR #35717",
+      "url": "https://github.com/mrdoob/three.js/pull/35717"
+    },
+    {
+      "label": "PlayCanvas custom sprite material PR #10175",
+      "url": "https://github.com/playcanvas/engine/pull/10175"
+    },
+    {
+      "label": "PlayCanvas compute shaders guide",
+      "url": "https://developer.playcanvas.com/user-manual/graphics/shaders/compute-shaders/"
+    },
+    {
+      "label": "Babylon.js 9.38.0 release",
+      "url": "https://github.com/BabylonJS/Babylon.js/releases/tag/9.38.0"
+    },
+    {
+      "label": "Shader Park",
+      "url": "https://shaderpark.com/"
+    },
+    {
+      "label": "Main prototype: Motion Breath Weave",
+      "url": "outputs/2026-12-02_motion_breath_weave.html"
+    },
+    {
+      "label": "Derived prototype: URL Score Afterimage",
+      "url": "outputs/2026-12-02_url_score_afterimage.html"
+    }
+  ],
+  "sections": [
+    {
+      "title": "今日の重要トピック",
+      "titleEn": "Key topics today",
+      "body": "1) three.js #35716 は移動面でもTRAAの履歴を残す提案で、時間的AAの“残す条件”を前面化する。2) #35699 はSSRを画面への後足しでなく材質BRDF内で解決するドラフトで、反射を照明と同じ語彙へ戻す。3) #35717 はstatic object/bundleとtexture disposeの寿命問題を扱う。4) PlayCanvas #10175 はatlas frame変更時にもcustom sprite materialを維持する。5) Babylon.js 9.38.0 は11月26日公開の最新リリースとして、WebGL/WebGPU横断の観測点にする。",
+      "bodyEn": "three.js foregrounds temporal-history rules, BRDF-resolved SSR and texture lifetime; PlayCanvas preserves custom sprite materials; Babylon 9.38.0 remains the cross-backend watchpoint.",
+      "links": [
+        {
+          "label": "TRAA #35716",
+          "url": "https://github.com/mrdoob/three.js/pull/35716"
+        },
+        {
+          "label": "Babylon 9.38.0",
+          "url": "https://github.com/BabylonJS/Babylon.js/releases/tag/9.38.0"
+        }
+      ]
+    },
+    {
+      "title": "注目事例と何が面白いか",
+      "titleEn": "Notable example and why it matters",
+      "body": "Shader ParkはJavaScript記法から手続き的な2D/3Dシェーダーを触れる形にし、ray marchingやSDFを作品の素材へ近づける。エンジン側の履歴保存・材質保持と組み合わせると、複雑な時間処理を“消え方を演奏する物質”として見せられる。今日の2本は、残響を抽象エフェクトでなく、手の速度と再演可能な操作列として設計した。",
+      "bodyEn": "Shader Park makes procedural shader material tactile. Combined with engine-side history and material retention, time processing can become a material whose fading is performed.",
+      "links": [
+        {
+          "label": "Shader Park",
+          "url": "https://shaderpark.com/"
+        }
+      ]
+    },
+    {
+      "title": "表現・インタラクションのアイデア",
+      "titleEn": "Expression and interaction idea",
+      "body": "本命Motion Breath WeaveはWebGL2のRGBA16F ping-pong FBOで、ゆっくり動くpointerには橙の履歴を残し、急な反転ではマゼンタの“吐息”に変える。clickは暖色の呼吸点を留める。派生URL Score Afterimageは一筆を6本の遅延レーンに投影し、Sで操作列をURL化する。次に足すなら、同じURLを来場者ごとの音色・投影面へ分岐する。",
+      "bodyEn": "The main WebGL2 study retains amber history for slow gestures and exhales sharp reversals as magenta; clicks pin warm breath points. The derivative serializes a six-lane afterimage score into the URL.",
+      "links": [
+        {
+          "label": "Main sample",
+          "url": "outputs/2026-12-02_motion_breath_weave.html"
+        },
+        {
+          "label": "Derived sample",
+          "url": "outputs/2026-12-02_url_score_afterimage.html"
+        }
+      ]
+    },
+    {
+      "title": "制作に使えそうな技術メモ",
+      "titleEn": "Production note",
+      "body": "WebGL2ではhistory read/writeを必ず分離し、RGBA16F+LINEARが使えない端末はRGBA8へ落とす。重みは速度だけでなくdepth/normal差・露出差で0へ寄せる。#35699型の反射ではSSRを合成済み色へ足さず、roughness/Fresnelの材質段で混ぜる。PlayCanvasのatlas更新ではmaterialを再生成せず参照を保ち、WebGPU computeは公式のdevice support checkの後に選び、fragment ping-pongのfallbackを残す。",
+      "bodyEn": "Keep read/write history separate; fall back from RGBA16F when required. Gate weight with velocity, depth, normal and exposure. Blend SSR in material BRDF, retain atlas material references, and keep a fragment fallback for WebGPU compute.",
+      "links": [
+        {
+          "label": "SSR #35699",
+          "url": "https://github.com/mrdoob/three.js/pull/35699"
+        },
+        {
+          "label": "PlayCanvas compute guide",
+          "url": "https://developer.playcanvas.com/user-manual/graphics/shaders/compute-shaders/"
+        }
+      ]
+    },
+    {
+      "title": "明日以降ウォッチする対象",
+      "titleEn": "Watch next",
+      "body": "three.js #35716/#35699/#35717の採用状況、TRAAとreprojectedBeautyのAPI接続、PlayCanvas #10175のsprite/atlas実装、Babylon.jsの9.38.x追補を追う。作品側はURLでseed・gesture・パレットを再演する作品と、Web Audio/WebXR gazeを同じscoreへ接続する小さな事例を探す。",
+      "bodyEn": "Watch adoption of the three.js PRs, their relation to reprojected beauty, PlayCanvas atlas behavior, Babylon 9.38.x follow-ups, and compact shareable scores wired to audio and XR gaze.",
+      "links": [
+        {
+          "label": "three.js pull requests",
+          "url": "https://github.com/mrdoob/three.js/pulls"
+        },
+        {
+          "label": "Babylon releases",
+          "url": "https://github.com/BabylonJS/Babylon.js/releases"
+        }
+      ]
+    },
+    {
+      "title": "試すならこれ",
+      "titleEn": "If you try one thing",
+      "body": "まず本命で緩い曲線を描き、直後に急反転する。定常部分で橙の線が重なり、反転時はマゼンタが見えるなら、履歴の採否が演出として読めている。次の30分は、pointer由来の擬似速度をsceneのmotion vectorへ、丸い距離をdepth texture差へ差し替える。",
+      "bodyEn": "Draw a slow curve then reverse. Amber should accumulate on steady motion and magenta should appear at the reversal. Next replace pointer velocity and circular depth with actual motion/depth textures.",
+      "links": [
+        {
+          "label": "Open main prototype",
+          "url": "outputs/2026-12-02_motion_breath_weave.html"
+        }
+      ]
+    },
+    {
+      "title": "進行マップ",
+      "titleEn": "Progress map",
+      "body": "ネタ収集: three.js/PlayCanvas/Babylonの一次情報とShader Park。アイデア検討: history accept=吸気、reject=呼気、URL score=再演可能な譜面。サンプル実装: WebGL2 FBO本命、URL派生。結果の検証: script構文・gallery生成・Pages publish。継続案件=実depth/motion、confidenceと音、URL score。新規案件=BRDF反射を同じ譜面へ。寝かせる案件=BVH GI、XR multiview、重量asset streaming。短期はhistory weightの可視化、中長期は共有された観客譜。",
+      "bodyEn": "Collect primary engine and creator evidence; frame acceptance as inhale, rejection as exhale, and URL state as a replayable score; implement and validate two studies. Continue real depth/motion, confidence audio and URLs; defer BVH, multiview and heavy streaming."
+    },
+    {
+      "title": "俯瞰メモ",
+      "titleEn": "Bird's-eye memo",
+      "body": "11/23からのdepth→confidence→reprojection→URL scoreという流れは、レンダラーの内部判定を観客の操作履歴に変える方向へ収束している。最新のTRAA・SSR・resource lifetimeは別々の技術課題に見えるが、どの情報をいつまで信じるかという共通問題である。低confidenceを高域の粒子、保持時間を低域の音、BRDF反射を空間の返答に対応させると、一つの判定が映像・音・共有を貫く。育てる価値が最も高いのは、URLで持ち運べる観客scoreだ。",
+      "bodyEn": "The depth→confidence→reprojection→URL-score arc turns renderer decisions into audience history. TRAA, SSR and resource lifetime all ask what information to trust and for how long. A portable audience score remains the strongest long-term theme."
+    },
+    {
+      "title": "今日のミニ試作候補",
+      "titleEn": "Today's mini prototype candidate",
+      "body": "本命 [Motion Breath Weave](../outputs/2026-12-02_motion_breath_weave.html) は、実際に二枚のRGBA16F FBOを往復するWebGL2最小実装。何が動くか: pointer速度により履歴の橙/マゼンタが切り替わり、clickが息継ぎを留める。次: scene depth/motionと音へ接続。派生 [URL Score Afterimage](../outputs/2026-12-02_url_score_afterimage.html) は6レーンの残像とSキーのURL保存。次: gesture列をWeb Audio/MediaPipe/WebXRへ渡す。",
+      "bodyEn": "Motion Breath Weave is a true two-RGBA16F-FBO WebGL2 study: speed changes amber/magenta history and clicks pin breaths; next add scene depth/motion/audio. URL Score Afterimage has six afterimage lanes and S-key URL state; next feed it to Audio, MediaPipe and WebXR.",
+      "links": [
+        {
+          "label": "Main prototype",
+          "url": "outputs/2026-12-02_motion_breath_weave.html"
+        },
+        {
+          "label": "Derived prototype",
+          "url": "outputs/2026-12-02_url_score_afterimage.html"
+        }
+      ]
+    },
+    {
+      "title": "サンプルデータの可能性と組み合わせ考察",
+      "titleEn": "Possibilities for the sample data and combinations",
+      "body": "本命からはpointer座標・速度・confidence・rejectの時刻・click位置が、派生からはgesture列とlane遅延が取れる。これをURLの軽いscoreとして保存すれば、展示ではプロジェクションの光路、WebではWeb Audio analyser、カメラではMediaPipeの手速度、XRではgaze/dwellへ同じ形式で接続できる。複数人のscoreを重ね、反射BRDFを会場照度やブランド色で変えると、個人の操作が場所固有の光景へ育つ。",
+      "bodyEn": "Pointer position, velocity, confidence, rejection times, click points and lane delay are reusable score data. The same compact URL format can drive installation light, Web Audio, MediaPipe hand velocity and XR gaze; layered scores can become venue- or brand-specific scenes."
+    }
+  ]
+}

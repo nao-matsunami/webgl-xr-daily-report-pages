@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>URL Score Afterimage</title>
+<style>html,body,canvas{margin:0;width:100%;height:100%;overflow:hidden;background:#070510}#t{position:fixed;top:16px;left:18px;color:#ddd;font:12px ui-monospace,monospace;letter-spacing:.08em}b{color:#ffb15e}</style><canvas></canvas><div id="t"><b>URL SCORE AFTERIMAGE</b> · draw / tap · S copies a replayable URL · R resets</div>
+<script>
+const c=document.querySelector('canvas'),x=c.getContext('2d'),events=[];let down=false,started=performance.now();
+function size(){c.width=innerWidth*devicePixelRatio;c.height=innerHeight*devicePixelRatio;x.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}addEventListener('resize',size);size();
+const data=new URLSearchParams(location.search).get('s');if(data)try{JSON.parse(atob(data)).forEach(e=>events.push(e))}catch(e){}
+function add(e){events.push([(performance.now()-started)/1000,e.clientX/innerWidth,e.clientY/innerHeight])}addEventListener('pointerdown',e=>{down=true;add(e)});addEventListener('pointermove',e=>{if(down&&events.length%3===0)add(e)});addEventListener('pointerup',()=>down=false);
+addEventListener('keydown',e=>{if(e.key.toLowerCase()==='r'){events.length=0;history.replaceState({},'',location.pathname)}if(e.key.toLowerCase()==='s'){let u=location.pathname+'?s='+btoa(JSON.stringify(events));navigator.clipboard?.writeText(location.origin+u);history.replaceState({},'',u);document.querySelector('#t').innerHTML='<b>COPIED</b> · URL now carries this gesture score'}});
+function frame(now){let sec=(now-started)/1000;x.fillStyle='rgba(7,5,16,.18)';x.fillRect(0,0,innerWidth,innerHeight);events.forEach((e,i)=>{let age=sec-e[0];if(age<0||age>14)return;let lane=i%6,px=e[1]*innerWidth+(lane-2.5)*Math.sin(age*1.7+lane)*18,py=e[2]*innerHeight+lane*18;let r=3+(1-age/14)*18;x.beginPath();x.arc(px,py,r,0,7);x.fillStyle=`hsla(${185+lane*29},90%,${66-age*2}%,${.20*(1-age/14)})`;x.fill()});requestAnimationFrame(frame)}requestAnimationFrame(frame);
+</script>
