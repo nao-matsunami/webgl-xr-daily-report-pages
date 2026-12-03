@@ -1,0 +1,173 @@
+{
+  "date": "2026-12-03",
+  "headline": "履歴の確信度を、鳴る光と持ち運べる演奏譜へ",
+  "headlineEn": "Turn history confidence into sounding light and a portable performance score",
+  "summary": "three.js の移動面TRAA・BRDF内SSR、PlayCanvasの再投影ターゲット再利用、Babylon.jsのリリースを継続観測し、履歴確信度をWeb Audioへ接続するWebGL2試作と、URLで再演できる音の派生試作を実装した。",
+  "summaryEn": "We continue watching moving-surface TRAA, BRDF-resolved SSR, reprojection-target reuse and Babylon releases, then build a WebGL2 confidence-to-audio study and a URL-replayable chime-score derivative.",
+  "links": [
+    {
+      "label": "three.js TRAA moving-surface history PR #35716",
+      "url": "https://github.com/mrdoob/three.js/pull/35716"
+    },
+    {
+      "label": "three.js BRDF-resolved SSR PR #35699",
+      "url": "https://github.com/mrdoob/three.js/pull/35699"
+    },
+    {
+      "label": "three.js r188 milestone",
+      "url": "https://github.com/mrdoob/three.js/milestone/101"
+    },
+    {
+      "label": "PlayCanvas reprojectTexture reuse PR #10132",
+      "url": "https://github.com/playcanvas/engine/pull/10132"
+    },
+    {
+      "label": "Babylon.js releases",
+      "url": "https://github.com/BabylonJS/Babylon.js/releases"
+    },
+    {
+      "label": "Afterlight — interactive WebGL and Web Audio",
+      "url": "https://dbaney.com/projects/afterlight/"
+    },
+    {
+      "label": "Artifact Shelf",
+      "url": "https://dogum.github.io/artifact-shelf/"
+    },
+    {
+      "label": "Main prototype: Confidence Resonance Loom",
+      "url": "outputs/2026-12-03_confidence_resonance_loom.html"
+    },
+    {
+      "label": "Derived prototype: Replayable Chime Score",
+      "url": "outputs/2026-12-03_replayable_chime_score.html"
+    }
+  ],
+  "sections": [
+    {
+      "title": "今日の重要トピック",
+      "titleEn": "Key topics today",
+      "body": "1) three.js #35716 は移動面でもTRAA履歴を残す条件を扱う。2) #35699 はSSRを合成後の画像に加算せず材質BRDFで解く。3) r188のWebGPU compute PMREMは環境光の制作フローを変えうる。4) PlayCanvas #10132 はreprojectTextureのRenderTarget/passを再利用する性能改善。5) Babylon.jsの最新リリース群をWebGL/WebGPU横断の比較地点として継続監視する。",
+      "bodyEn": "three.js continues to expose temporal acceptance and material-local SSR; r188 tracks compute PMREM; PlayCanvas reuses reprojection resources; Babylon remains a cross-backend checkpoint.",
+      "links": [
+        {
+          "label": "TRAA #35716",
+          "url": "https://github.com/mrdoob/three.js/pull/35716"
+        },
+        {
+          "label": "PlayCanvas #10132",
+          "url": "https://github.com/playcanvas/engine/pull/10132"
+        }
+      ]
+    },
+    {
+      "title": "注目事例と何が面白いか",
+      "titleEn": "Notable example and why it matters",
+      "body": "AfterlightはWebGL shaderとWeb Audioを同じ入力へ結び、視覚を音の飾りではなく演奏面として扱う。Artifact Shelfの小さな単一HTML作品も、重いフレームワークなしで操作→状態→印象の因果を読める形にしている。今日の試作はこれを履歴の採否へ接続し、レンダラーの内部判断を音程と残光に翻訳する。",
+      "bodyEn": "Afterlight and Artifact Shelf show compact browser works where interaction, state and sensation are legible. Today translates temporal acceptance into pitch and afterglow.",
+      "links": [
+        {
+          "label": "Afterlight",
+          "url": "https://dbaney.com/projects/afterlight/"
+        },
+        {
+          "label": "Artifact Shelf",
+          "url": "https://dogum.github.io/artifact-shelf/"
+        }
+      ]
+    },
+    {
+      "title": "表現・インタラクションのアイデア",
+      "titleEn": "Expression and interaction idea",
+      "body": "本命は二枚のWebGL2履歴バッファで、遅い軌跡は橙の記憶、急な動きはマゼンタの拒否として表示する。clickはその瞬間のconfidenceを高低の短い音にする。派生はタップ列を7本の遅延レーンとchimeへ投影し、SでURLに保存する。次に足すなら、来場者ごとのURL scoreを重ね、共有された光の合奏へする。",
+      "bodyEn": "The main study renders slow paths as amber memory and sharp motion as magenta rejection, then maps confidence to a click chime. The derivative makes a seven-lane replayable URL score.",
+      "links": [
+        {
+          "label": "Main sample",
+          "url": "outputs/2026-12-03_confidence_resonance_loom.html"
+        },
+        {
+          "label": "Derived sample",
+          "url": "outputs/2026-12-03_replayable_chime_score.html"
+        }
+      ]
+    },
+    {
+      "title": "制作に使えそうな技術メモ",
+      "titleEn": "Production note",
+      "body": "FBOのread/writeは必ず分離し、履歴重みはmotionだけでなくdepth・normal・露出差で落とす。#10132のようにRenderTarget/passをキャッシュし、毎フレーム生成を避ける。Web Audioはユーザーgestureの後にAudioContextを作り、音量を短いexponential envelopeで0へ戻す。SSRは#35699の方向どおりroughness/Fresnelと同じ材質段で混ぜる。",
+      "bodyEn": "Separate FBO reads/writes; gate history by motion, depth, normal and exposure; cache reprojection targets; create AudioContext from a gesture; blend SSR at the material stage.",
+      "links": [
+        {
+          "label": "SSR #35699",
+          "url": "https://github.com/mrdoob/three.js/pull/35699"
+        },
+        {
+          "label": "PlayCanvas compute guide",
+          "url": "https://developer.playcanvas.com/user-manual/graphics/shaders/compute-shaders/"
+        }
+      ]
+    },
+    {
+      "title": "明日以降ウォッチする対象",
+      "titleEn": "Watch next",
+      "body": "three.js #35716/#35699の採用状況とreprojectedBeauty接続、r188のcompute PMREM、PlayCanvas #10132の実装着地、Babylon.js 9.38.x以降を追う。作品面では、URL共有・Web Audio・手/視線入力が一つの軽いscore形式へ収束する事例を収集する。",
+      "bodyEn": "Watch three.js adoption, compute PMREM, PlayCanvas reprojection reuse, Babylon follow-ups, and works that unify URL state, audio and embodied input in a compact score.",
+      "links": [
+        {
+          "label": "three.js pull requests",
+          "url": "https://github.com/mrdoob/three.js/pulls"
+        },
+        {
+          "label": "Babylon releases",
+          "url": "https://github.com/BabylonJS/Babylon.js/releases"
+        }
+      ]
+    },
+    {
+      "title": "試すならこれ",
+      "titleEn": "If you try one thing",
+      "body": "本命でゆっくり一筆描きした後に急反転しclickする。前者に橙の残光、後者にマゼンタ、clickに高さの異なる音が出れば、確信度が映像と音の双方で読めている。次の30分ではpointer由来の速度をscene motion vector、距離を実depth差に置換する。",
+      "bodyEn": "Draw slowly, reverse sharply, then click. Amber, magenta and different pitch make confidence readable. Next replace pointer velocity and distance with scene motion and depth.",
+      "links": [
+        {
+          "label": "Open main prototype",
+          "url": "outputs/2026-12-03_confidence_resonance_loom.html"
+        }
+      ]
+    },
+    {
+      "title": "進行マップ",
+      "titleEn": "Progress map",
+      "body": "ネタ収集: engine一次情報とAfterlight/Artifact Shelf。アイデア検討: confidence=光と音の共通譜。サンプル実装: WebGL2 ping-pong本命、URL+chime派生。結果の検証: JSON/script構文、gallery生成、Pages publish。継続案件=実depth/motion、URL event score、音。新規案件=環境反射とPMREMを同じ譜に置く。寝かせる案件=BVH GI、XR multiview、重いasset streaming。短期は実ベクトル、中長期は複数人のscore合奏。",
+      "bodyEn": "Collect primary engine and creator evidence; frame confidence as a shared light/sound score; build and validate two studies. Continue real depth/motion, URLs and audio; defer BVH, multiview and heavy streaming."
+    },
+    {
+      "title": "俯瞰メモ",
+      "titleEn": "Bird's-eye memo",
+      "body": "11月後半からのdepth→confidence→reprojection→URL scoreという流れに、今日Audioが加わった。TRAA、SSR、resource lifetime、RenderTarget再利用は別の最適化に見えて、いずれも『何をどれだけ信じ、どこに保持するか』の問題である。判断値を色・残光・音高・共有URLへ同型で投影すると、技術的な妥当性が演出の一貫性になる。最も育てる価値が高いのは、観客の操作列を小さく持ち運べる共同scoreだ。",
+      "bodyEn": "Audio joins the depth→confidence→reprojection→URL-score arc. These engine concerns all ask what to trust, for how long and where to retain it. A compact portable collective score has the most long-term value."
+    },
+    {
+      "title": "今日のミニ試作候補",
+      "titleEn": "Today's mini prototype candidate",
+      "body": "本命 [Confidence Resonance Loom](../outputs/2026-12-03_confidence_resonance_loom.html) はWebGL2の二枚FBOで現在/履歴を往復し、gesture速度で採否を色に、click時confidenceを音程に変換する。次は実scene texture。派生 [Replayable Chime Score](../outputs/2026-12-03_replayable_chime_score.html) は操作列をURLへ保存し、7レーンの残像と音として再演する。次は複数URLの合成とMediaPipe/WebXR入力。",
+      "bodyEn": "Confidence Resonance Loom is a two-FBO WebGL2 study mapping gesture velocity to history color and confidence to pitch; next add scene textures. Replayable Chime Score stores and replays interaction through URL, seven lanes and chimes; next combine scores and embodied input.",
+      "links": [
+        {
+          "label": "Main prototype",
+          "url": "outputs/2026-12-03_confidence_resonance_loom.html"
+        },
+        {
+          "label": "Derived prototype",
+          "url": "outputs/2026-12-03_replayable_chime_score.html"
+        }
+      ]
+    },
+    {
+      "title": "サンプルデータの可能性と組み合わせ考察",
+      "titleEn": "Possibilities for the sample data and combinations",
+      "body": "本命のpointer座標・速度・confidence・click時刻、派生のURL event列・lane番号・音程は、同じ小さなscoreスキーマとして扱える。WebではAudio analyser、展示では投影照明、カメラではMediaPipe hand velocity、XRではgaze/dwellに接続可能だ。ブランド色をpaletteとして渡し、会場ごとの環境反射・音階を混ぜれば、同じ操作ログが場所固有の演出へ変わる。",
+      "bodyEn": "Pointer, velocity, confidence, click time, URL events, lanes and pitch form one compact score schema. It can drive Audio analyser, projection, MediaPipe hand velocity or XR gaze, then become venue- and brand-specific through palette, reflection and scale."
+    }
+  ]
+}
