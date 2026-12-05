@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>深度の閾値を、拒否と共鳴の光譜へ変える | 2026-12-04</title>
+  <style>
+    :root {
+      --bg0: #07111a;
+      --bg1: #102338;
+      --panel: rgba(9, 20, 31, 0.84);
+      --panel-2: rgba(255, 255, 255, 0.04);
+      --line: rgba(126, 228, 255, 0.12);
+      --text: #ebf8ff;
+      --muted: #9ab6c8;
+      --accent: #7ce4ff;
+      --accent2: #ffd868;
+      --shadow: rgba(0, 0, 0, 0.32);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Avenir Next", "Hiragino Sans", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 16% 18%, rgba(124, 228, 255, 0.16), transparent 24%),
+        radial-gradient(circle at 84% 10%, rgba(255, 216, 104, 0.12), transparent 20%),
+        linear-gradient(180deg, var(--bg1), var(--bg0));
+    }
+
+    .shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    .hero,
+    .detail-block,
+    .preview,
+    .day-nav {
+      border-radius: 24px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: 0 18px 42px var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .hero {
+      padding: 28px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      line-height: 1.15;
+    }
+
+    .hero p,
+    .detail-block p,
+    .detail-block li {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .en-copy,
+    .heading-pair-secondary,
+    .hero-subtitle {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .heading-pair {
+      display: grid;
+      gap: 4px;
+    }
+
+    .hero-subtitle {
+      margin: 0 0 12px;
+      font-size: 1rem;
+    }
+
+    .date {
+      margin: 0 0 10px;
+      color: var(--accent2);
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .actions,
+    .day-nav {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .actions {
+      margin-top: 18px;
+    }
+
+    .primary,
+    .secondary-link,
+    .day-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 14px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .primary {
+      background: linear-gradient(135deg, var(--accent), #8effc8);
+      color: #062334;
+    }
+
+    .secondary-link,
+    .day-link {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .day-nav {
+      justify-content: space-between;
+      margin-top: 18px;
+      padding: 18px;
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+    .stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .detail-block {
+      padding: 22px;
+    }
+
+    .detail-block h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    .link-list {
+      display: grid;
+      gap: 8px;
+      padding-left: 18px;
+      margin: 12px 0 0;
+    }
+
+    .link-list a {
+      color: var(--accent);
+    }
+
+    .sample-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .sample-item {
+      padding: 16px;
+      border-radius: 18px;
+      background: var(--panel-2);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .sample-item-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sample-item h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .sample-item p {
+      margin: 0;
+    }
+
+    .preview {
+      padding: 18px;
+      position: sticky;
+      top: 20px;
+      height: fit-content;
+    }
+
+    .preview h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    iframe {
+      width: 100%;
+      height: 520px;
+      border: 0;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.25);
+    }
+
+    @media (max-width: 960px) {
+      .content {
+        grid-template-columns: 1fr;
+      }
+
+      .preview {
+        position: static;
+      }
+
+      iframe {
+        height: 420px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <p class="date">2026.12.04</p>
+      <h1>深度の閾値を、拒否と共鳴の光譜へ変える</h1>
+      <p class="hero-subtitle">Turn depth thresholds into a score of rejection and resonance</p>
+      <p>three.jsの移動面TRAA・r188 WebGPU PMREM、PlayCanvasの低解像度スケーリング、Babylon.jsの継続リリースを追い、深度差と速度で履歴を採否するWebGL2試作と、採否をURL共有できる遅延音列へ変換する派生試作を実装した。</p>
+      <p class="en-copy">We track moving-surface TRAA, r188 WebGPU PMREM, PlayCanvas low-resolution scaling and Babylon releases, then implement a WebGL2 depth/velocity history-acceptance study plus a URL-shareable delayed sound-score derivative.</p>
+      <div class="actions">
+        <a class="primary" href="../outputs/2026-12-04_depth_threshold_resonance.html">代表サンプルを開く / Open sample</a>
+        <a class="secondary-link" href="../index.html">一覧へ戻る / Back to archive</a>
+      </div>
+    </section>
+
+    <nav class="day-nav" aria-label="日付移動">
+      <a class="day-link" href="../days/2026-12-03.html">← 2026.12.03</a>
+      <a class="day-link" href="../days/2026-12-05.html">2026.12.05 →</a>
+    </nav>
+
+    <section class="content">
+      <div class="stack">
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">この日のサンプル</span><span class="heading-pair-secondary">Samples for this day</span></span></h2>
+          <div class="sample-list">
+            
+        <article class="sample-item">
+          <div class="sample-item-head">
+            <div>
+              <h3>Depth Threshold Resonance</h3>
+              <p></p>
+            </div>
+            <a class="secondary-link" href="../outputs/2026-12-04_depth_threshold_resonance.html">開く / Open</a>
+          </div>
+        </article>
+      
+        <article class="sample-item">
+          <div class="sample-item-head">
+            <div>
+              <h3>Acceptance Score Lanes</h3>
+              <p></p>
+            </div>
+            <a class="secondary-link" href="../outputs/2026-12-04_acceptance_score_lanes.html">開く / Open</a>
+          </div>
+        </article>
+      
+          </div>
+        </section>
+        
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">今日の重要トピック</span><span class="heading-pair-secondary">Key topics today</span></span></h2>
+          <p>1) three.js #35716は移動する面にも時間的履歴を残す条件を扱う。2) r188ではWebGPU computeでPMREMを前処理する進行が見える。3) PlayCanvas #10186は整数倍率の全画面LowResScreenを追加し、意図的な粗さを実装上の制御へ戻す。4) PlayCanvasはWebGL1を外しWebGL2/WebGPUへ寄せたため、FBO・float texture・fallbackを最初から二系統で設計しやすい。5) Babylon.jsのリリースを横断比較点として継続観測する。</p>
+          <p class="en-copy">three.js focuses on temporal history for moving surfaces; r188 tracks compute PMREM; PlayCanvas adds deliberate whole-number low-resolution scaling and has shifted to WebGL2/WebGPU; Babylon remains a cross-engine checkpoint.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://github.com/mrdoob/three.js/pulls" target="_blank" rel="noreferrer">three.js PRs</a></li>
+          
+            <li><a href="https://github.com/playcanvas/engine/pull/10186" target="_blank" rel="noreferrer">PlayCanvas PR #10186</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">注目事例と何が面白いか</span><span class="heading-pair-secondary">Notable example and why it matters</span></span></h2>
+          <p>AfterlightはWebGLとWeb Audioを同じ操作へ素直に接続し、軽量な作品でも触覚的な因果を成立させる。WoGLはWebGL2 canvasで走るshaderをコピー可能な単位にしており、レンダリング技術を鑑賞と学習の境界に置く。今日はレンダラー内部の『この過去フレームを信じるか』を、残光・色・音に露出させる。</p>
+          <p class="en-copy">Afterlight joins WebGL and Web Audio through direct interaction, while WoGL makes shader units inspectable and reusable. Today exposes the internal question “should this previous frame be trusted?” as light, color and sound.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://dbaney.com/projects/afterlight/" target="_blank" rel="noreferrer">Afterlight</a></li>
+          
+            <li><a href="https://wogl.io/" target="_blank" rel="noreferrer">WoGL</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">表現・インタラクションのアイデア</span><span class="heading-pair-secondary">Expression and interaction idea</span></span></h2>
+          <p>本命は二枚のRGBA16F FBOを往復し、速度と擬似深度差が小さい軌跡だけを琥珀の記憶として残し、逸脱を桃色にする。clickはその時のconfidenceを鐘の高さへ変える。派生は同じconfidenceを7本の遅延レーンへ送り、SでURL hashへ持ち運ぶ。次に足すなら、実scene depth/motion texture、来場者ごとのhash合成、会場音響への出力である。</p>
+          <p class="en-copy">The main study ping-pongs two RGBA16F FBOs: small velocity and pseudo-depth differences persist in amber, while deviations turn pink. Its derivative turns confidence into seven delayed lanes and a portable URL hash.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="outputs/2026-12-04_depth_threshold_resonance.html" target="_blank" rel="noreferrer">Main sample</a></li>
+          
+            <li><a href="outputs/2026-12-04_acceptance_score_lanes.html" target="_blank" rel="noreferrer">Derived sample</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">制作に使えそうな技術メモ</span><span class="heading-pair-secondary">Production note</span></span></h2>
+          <p>WebGL2ではFBOのread/writeを分離し、history係数をvelocityだけでなくdepth、normal、露出差で下げる。RGBA16Fのrenderable可否を起動時に確認し、不可ならRGBA8の短い残光へ落とす。LowResScreen型の整数倍率は負荷削減だけでなく、低解像度の記憶と高解像度の現在を意図して対比できる。PMREM/SSRは反射を後段へ足すのでなく材質のroughness/Fresnelと同じ判断で混ぜる。</p>
+          <p class="en-copy">Separate FBO reads and writes; gate history by velocity, depth, normals and exposure; verify RGBA16F renderability and fall back to RGBA8. Integer scaling can be an expressive contrast, not only a performance switch. Mix PMREM/SSR with material roughness and Fresnel.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://developer.playcanvas.com/user-manual/engine/migrations/" target="_blank" rel="noreferrer">PlayCanvas migrations</a></li>
+          
+            <li><a href="https://github.com/mrdoob/three.js/milestone/101" target="_blank" rel="noreferrer">three.js r188 milestone</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">明日以降ウォッチする対象</span><span class="heading-pair-secondary">Watch next</span></span></h2>
+          <p>three.js #35716の採用状況、r188 compute PMREM、PlayCanvas LowResScreenとreprojectTextureの実装着地、Babylon.jsのWebGPU/WebGL差分を追う。作品側では、時間的フィルタ・音・URL共有を一つの小さなscoreスキーマにする事例、特にカメラ/MediaPipe/WebXR入力を低負荷で扱う作品を探す。</p>
+          <p class="en-copy">Watch TRAA adoption, compute PMREM, PlayCanvas low-res/reprojection implementation and Babylon backend deltas; also watch compact works that unify temporal filtering, sound, URL state and embodied input.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://github.com/mrdoob/three.js/milestone/101" target="_blank" rel="noreferrer">three.js milestone</a></li>
+          
+            <li><a href="https://github.com/BabylonJS/Babylon.js/releases" target="_blank" rel="noreferrer">Babylon releases</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">試すならこれ</span><span class="heading-pair-secondary">If you try one thing</span></span></h2>
+          <p>本命でゆっくり一筆描きし、急反転してclickする。前者が琥珀の長い履歴、後者が桃色の短い拒否、鐘が高低に変われば、採否の閾値が目と耳の両方で読める。次の30分は擬似深度を本物のscene depth textureへ置換する。</p>
+          <p class="en-copy">Draw slowly, reverse sharply and click. Long amber history, brief pink rejection and changing pitch make the threshold legible. The next 30 minutes should replace pseudo-depth with a scene depth texture.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="outputs/2026-12-04_depth_threshold_resonance.html" target="_blank" rel="noreferrer">Open main prototype</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">進行マップ</span><span class="heading-pair-secondary">Progress map</span></span></h2>
+          <p>ネタ収集: three.js/PlayCanvas/Babylonの一次情報とAfterlight/WoGL。アイデア検討: temporal acceptanceを可聴・可視の共同scoreにする。サンプル実装: WebGL2 ping-pong本命、URL遅延レーン派生。結果の検証: JSON・script構文、gallery生成、Pages push。継続案件=実depth/motion/normal、音、URL score。新規案件=低解像度と確信度を階層的な画面演出へ使う。寝かせる案件=BVH GI、XR multiview、重いasset streaming。短期は実scene texture、中長期は複数観客のscore合奏。</p>
+          <p class="en-copy">Collect primary engine and artwork evidence; frame temporal acceptance as an audiovisual collective score; build two samples and verify JSON/scripts/gallery/publish. Continue real scene buffers, audio and URL scores; defer BVH, multiview and heavy streaming.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">俯瞰メモ</span><span class="heading-pair-secondary">Bird's-eye memo</span></span></h2>
+          <p>11月後半からのdepth→confidence→reprojection→URL score→audioという列に、今日は解像度の階層を加えた。TRAA、reprojection、PMREM、LowResScreenは別機能だが、すべて『どの情報をどの精度で、どれだけ保持するか』を選ぶ技術である。高精度の現在と粗い・長い過去を同じ譜面として扱うと、最適化が画面の物語になる。育てる価値が最も高いのは、会場・音・身振りに応じて読み替えられる小さな共有scoreである。</p>
+          <p class="en-copy">Today adds resolution hierarchy to the recent depth→confidence→reprojection→URL score→audio arc. TRAA, reprojection, PMREM and low-res scaling all choose what information to keep at what fidelity and for how long. That makes optimization an expressive narrative.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">今日のミニ試作候補</span><span class="heading-pair-secondary">Today's mini prototype candidate</span></span></h2>
+          <p>本命 [Depth Threshold Resonance](../outputs/2026-12-04_depth_threshold_resonance.html) は実際に二枚FBOをping-pongし、pointerの速度と擬似深度差で履歴の係数を変え、clickをWeb Audioの鐘にする。次はscene depth/motion/normalを接続する。派生 [Acceptance Score Lanes](../outputs/2026-12-04_acceptance_score_lanes.html) はclick列を7本の遅延レーンへ展開し、SでURLに保存、Rで再演する。次は複数scoreのmergeとMediaPipe/WebXR入力。</p>
+          <p class="en-copy">Depth Threshold Resonance uses real two-FBO ping-pong, velocity/pseudo-depth acceptance and Web Audio bells; next attach scene depth/motion/normals. Acceptance Score Lanes serializes a seven-lane event score to URL and replays it; next merge scores and add MediaPipe/WebXR.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="outputs/2026-12-04_depth_threshold_resonance.html" target="_blank" rel="noreferrer">Main prototype</a></li>
+          
+            <li><a href="outputs/2026-12-04_acceptance_score_lanes.html" target="_blank" rel="noreferrer">Derived prototype</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">サンプルデータの可能性と組み合わせ考察</span><span class="heading-pair-secondary">Possibilities for the sample data and combinations</span></span></h2>
+          <p>本命のpointer座標・速度・擬似深度差・confidence・click時刻、派生のURL event列・lane・音程は、共通の軽量scoreとして保存できる。Audio analyserで照明や粒子へ、MediaPipe hand velocityで深度閾値へ、WebXR gaze/dwellで履歴採否へ、画像/3Dでは反射probeや環境色へ接続できる。ブランドのpaletteと会場固有の音階を差し替えれば、同じ操作ログを広告ではなく来場者参加型の空間演出へ翻訳できる。</p>
+          <p class="en-copy">Pointer position, velocity, pseudo-depth, confidence, click time, URL events, lanes and pitch form a compact common score. It can drive Audio analyser, MediaPipe hand velocity, WebXR gaze, reflection probes and venue/brand palettes to become participatory spatial staging.</p>
+          
+        </section>
+      
+        
+              <section class="detail-block">
+                <h2><span class="heading-pair"><span class="heading-pair-primary">参考リンク</span><span class="heading-pair-secondary">Reference links</span></span></h2>
+                
+    <ul class="link-list">
+      
+            <li><a href="https://github.com/mrdoob/three.js/pull/35716" target="_blank" rel="noreferrer">three.js TRAA moving-surface history PR #35716</a></li>
+          
+            <li><a href="https://github.com/mrdoob/three.js/milestone/101" target="_blank" rel="noreferrer">three.js r188 milestone / compute PMREM</a></li>
+          
+            <li><a href="https://github.com/playcanvas/engine/pull/10186" target="_blank" rel="noreferrer">PlayCanvas LowResScreen PR #10186</a></li>
+          
+            <li><a href="https://developer.playcanvas.com/user-manual/engine/migrations/" target="_blank" rel="noreferrer">PlayCanvas migration guide</a></li>
+          
+            <li><a href="https://github.com/BabylonJS/Babylon.js/releases" target="_blank" rel="noreferrer">Babylon.js releases</a></li>
+          
+            <li><a href="https://dbaney.com/projects/afterlight/" target="_blank" rel="noreferrer">Afterlight — interactive WebGL / Web Audio</a></li>
+          
+            <li><a href="https://wogl.io/" target="_blank" rel="noreferrer">WoGL — WebGL shader and art gallery</a></li>
+          
+            <li><a href="outputs/2026-12-04_depth_threshold_resonance.html" target="_blank" rel="noreferrer">Main prototype: Depth Threshold Resonance</a></li>
+          
+            <li><a href="outputs/2026-12-04_acceptance_score_lanes.html" target="_blank" rel="noreferrer">Derived prototype: Acceptance Score Lanes</a></li>
+          
+    </ul>
+  
+              </section>
+            
+      </div>
+
+      <aside class="preview">
+        <h2><span class="heading-pair"><span class="heading-pair-primary">サンプルプレビュー</span><span class="heading-pair-secondary">Sample preview</span></span></h2>
+        <iframe src="../outputs/2026-12-04_depth_threshold_resonance.html" loading="lazy" title="Depth Threshold Resonance"></iframe>
+      </aside>
+    </section>
+  </main>
+</body>
+</html>

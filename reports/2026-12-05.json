@@ -1,0 +1,173 @@
+{
+  "date": "2026-12-05",
+  "headline": "深度と法線の差を、観客が弾く持ち運べる光譜へ",
+  "headlineEn": "Turn depth and normal differences into a portable light score performed by visitors",
+  "summary": "three.js r188のボクセルL2 SHライトプローブとWebGPU compute PMREM、PlayCanvasのXR CPU深度テクスチャ、Babylon.jsの継続リリースを追い、法線差で履歴を採否するWebGL2試作と、深度を音高にするURL共有可能な派生試作を実装した。",
+  "summaryEn": "We follow three.js r188 voxel L2 SH light probes and compute PMREM, PlayCanvas XR CPU-depth texture work, and Babylon releases, then build a normal-gated WebGL2 history study plus a URL-shareable depth-to-pitch derivative.",
+  "links": [
+    {
+      "label": "three.js r188 milestone / LightProbeGridVoxelBaker",
+      "url": "https://github.com/mrdoob/three.js/milestone/101"
+    },
+    {
+      "label": "three.js open PRs / TRAA and WebGPU",
+      "url": "https://github.com/mrdoob/three.js/pulls"
+    },
+    {
+      "label": "PlayCanvas PR #10194 / XR CPU depth sensing textures",
+      "url": "https://github.com/playcanvas/engine/pull/10194"
+    },
+    {
+      "label": "PlayCanvas PR #10186 / LowResScreen",
+      "url": "https://github.com/playcanvas/engine/pull/10186"
+    },
+    {
+      "label": "Babylon.js releases",
+      "url": "https://github.com/BabylonJS/Babylon.js/releases"
+    },
+    {
+      "label": "Susurrus / Three.js watercolor storytelling",
+      "url": "https://susurrus.vercel.app/"
+    },
+    {
+      "label": "Tendrils / GPU feedback particle art",
+      "url": "https://webgpu.com/showcase/tendrils-emergent-webgl-particle-visuals/"
+    },
+    {
+      "label": "Main prototype: Normal Confidence Tide",
+      "url": "outputs/2026-12-05_normal_confidence_tide.html"
+    },
+    {
+      "label": "Derived prototype: Depth Score Constellation",
+      "url": "outputs/2026-12-05_depth_score_constellation.html"
+    }
+  ],
+  "sections": [
+    {
+      "title": "今日の重要トピック",
+      "titleEn": "Key topics today",
+      "body": "1) three.js r188にLightProbeGridVoxelBaker（voxel-traced L2 SH）の草案が現れ、局所照明を実sceneへ持ち込む入口になった。2) 同じマイルストーンではWebGPU compute PMREMが進行中。3) PlayCanvas #10194はXR anchorごとのコールバックとCPU depth sensing textureを埋める修正で、実空間の深度を表現制御へ渡しやすくする。4) PlayCanvas #10186の整数倍LowResScreenは、粗い過去と鮮明な現在を演出的に分ける手段になる。5) Babylon.jsはWebGPU/WebGL両対応の比較基準として継続監視する。",
+      "bodyEn": "three.js r188 adds a draft voxel-traced L2 SH light-probe baker alongside compute PMREM; PlayCanvas exposes more reliable XR CPU depth and integer low-res scaling; Babylon remains a cross-backend checkpoint.",
+      "links": [
+        {
+          "label": "three.js r188 milestone",
+          "url": "https://github.com/mrdoob/three.js/milestone/101"
+        },
+        {
+          "label": "PlayCanvas PR #10194",
+          "url": "https://github.com/playcanvas/engine/pull/10194"
+        }
+      ]
+    },
+    {
+      "title": "注目事例と何が面白いか",
+      "titleEn": "Notable example and why it matters",
+      "body": "SusurrusはThree.js、Blender、shader、物理的な操作を水彩の物語へ溶かし、クリックより『紙を押す』感触を作る。Tendrilsは共有テクスチャを読んで書くGPU feedbackを粒子の有機性へ転写する。両者から、レンダラー内部の差分（深度・法線・速度）を単なるノイズ除去条件ではなく、筆致の変化として見せる道筋が得られる。",
+      "bodyEn": "Susurrus turns Three.js, Blender, shaders and physics into a watercolor story; Tendrils turns shared-texture feedback into organic particles. Both suggest exposing renderer differences as brushwork rather than hiding them.",
+      "links": [
+        {
+          "label": "Susurrus",
+          "url": "https://susurrus.vercel.app/"
+        },
+        {
+          "label": "Tendrils",
+          "url": "https://webgpu.com/showcase/tendrils-emergent-webgl-particle-visuals/"
+        }
+      ]
+    },
+    {
+      "title": "表現・インタラクションのアイデア",
+      "titleEn": "Expression and interaction idea",
+      "body": "本命は二枚のFBOを往復し、pointerの速度と手続き的な法線差が小さいときだけ青緑の潮を保持、差が大きい地点を桃色の縫い目として露出する。派生はclick位置のYを『深度』として保存し、近い星ほど低く、遠い星ほど高く鳴らす星座譜にする。次に足すなら実sceneのdepth/normal texture、WebXRのCPU depth、MediaPipeの手の向きである。",
+      "bodyEn": "The main study retains teal history only when pointer velocity and procedural normal difference agree, exposing disagreement as pink seams. The derivative stores click-Y as depth and turns it into a near/low, far/high constellation score.",
+      "links": [
+        {
+          "label": "Main sample",
+          "url": "outputs/2026-12-05_normal_confidence_tide.html"
+        },
+        {
+          "label": "Derived sample",
+          "url": "outputs/2026-12-05_depth_score_constellation.html"
+        }
+      ]
+    },
+    {
+      "title": "制作に使えそうな技術メモ",
+      "titleEn": "Production note",
+      "body": "Temporal historyの採否はvelocityだけでなくdepth、normal、roughness、露出を掛け合わせる。WebGL2ではRGBA16FのFBO可否を確認し、不可ならRGBA8と短い残光へ落とす。XR深度は座標系・near/far・遮蔽の安定性を先に正規化し、音や色に直結させる前にconfidenceを設ける。L2 SHは環境光を粒子/霧/紙の陰影へ安く渡す候補で、PMREMの反射と混ぜると『現在の鏡面・過去の拡散』を対比できる。",
+      "bodyEn": "Gate temporal history by velocity, depth, normals, roughness and exposure. Probe RGBA16F rendering and fall back safely. Normalize XR depth before mapping it to art. L2 SH can cheaply feed particles/fog/paper shading and contrast diffuse past with PMREM specular present.",
+      "links": [
+        {
+          "label": "PlayCanvas XR depth PR",
+          "url": "https://github.com/playcanvas/engine/pull/10194"
+        },
+        {
+          "label": "three.js open PRs",
+          "url": "https://github.com/mrdoob/three.js/pulls"
+        }
+      ]
+    },
+    {
+      "title": "明日以降ウォッチする対象",
+      "titleEn": "Watch next",
+      "body": "three.jsのLightProbeGridVoxelBaker、TRAA moving-surface history、compute PMREMの着地を追う。PlayCanvasでは#10194のXR深度textureのAPI形状とLowResScreen、BabylonではWebGPUのdepth/anchor/lighting周りを比較する。作品面では、深度を隠すocclusionではなく、来場者の動き・音・照明を編むスコアとして扱う事例を観測する。",
+      "bodyEn": "Watch the landing of three.js voxel SH probes, moving-surface TRAA and compute PMREM; compare PlayCanvas XR depth/low-res work with Babylon; seek works that use depth as a shared score rather than merely occlusion.",
+      "links": [
+        {
+          "label": "three.js milestone",
+          "url": "https://github.com/mrdoob/three.js/milestone/101"
+        },
+        {
+          "label": "Babylon releases",
+          "url": "https://github.com/BabylonJS/Babylon.js/releases"
+        }
+      ]
+    },
+    {
+      "title": "試すならこれ",
+      "titleEn": "If you try one thing",
+      "body": "本命でゆっくり円を描いた後、急に向きを反転しclickする。前者は青緑の長い潮、後者は桃色の短い縫い目と音高の変化になる。次の30分は手続き的な法線をscene normal textureへ、次の半日はXR depthへ置き換える。",
+      "bodyEn": "Draw a slow circle, reverse abruptly, then click. You should see a long teal tide followed by a short pink seam and a changed pitch. Next replace procedural normals with scene normals, then XR depth.",
+      "links": [
+        {
+          "label": "Open main prototype",
+          "url": "outputs/2026-12-05_normal_confidence_tide.html"
+        }
+      ]
+    },
+    {
+      "title": "進行マップ",
+      "titleEn": "Progress map",
+      "body": "ネタ収集: r188のprobe/PMREM、PlayCanvas XR depth、Susurrus/Tendrils。アイデア検討: depth・normal・velocityを一つの共有scoreへ。サンプル実装: WebGL2 FBO本命とURL星座派生。結果の検証: script構文、JSON、gallery生成、Pages publish。継続案件=実depth/motion/normal、音、URL score。新規案件=SH probeで来場者の光を局所化。寝かせる案件=BVH GI、XR multiview、重いasset streaming。短期=normal texture差し替え、中長期=複数人の空間合奏。",
+      "bodyEn": "Collect primary engine/art evidence; unify depth, normal and velocity as a score; build two samples; validate scripts/JSON/gallery/publish. Continue real buffers/audio/URLs, begin local SH probes, defer BVH/multiview/large streaming."
+    },
+    {
+      "title": "俯瞰メモ",
+      "titleEn": "Bird's-eye memo",
+      "body": "11月後半からのdepth→confidence→reprojection→URL score→audioという列に、今日はnormalと局所照明を加えた。TRAA、XR depth、SH probe、PMREMはすべて『この場所にこの情報をどれだけ信じて残すか』を問う技術である。現在の鋭い鏡面、過去の粗い拡散、観客の姿勢で変わる深度を一つの譜面にすると、品質管理の変数が空間演出の楽器になる。最も育てる価値が高いのは、軽いscore schemaを残した多人数の光・音・身振りの合奏。",
+      "bodyEn": "Today adds normals and local lighting to the depth→confidence→reprojection→URL→audio arc. TRAA, XR depth, SH probes and PMREM all decide what information to trust at a place. A lightweight multi-person light/sound/gesture score remains the strongest long-term theme."
+    },
+    {
+      "title": "今日のミニ試作候補",
+      "titleEn": "Today's mini prototype candidate",
+      "body": "本命 [Normal Confidence Tide](../outputs/2026-12-05_normal_confidence_tide.html) は二枚FBOをping-pongし、速度+法線差で青緑の履歴と桃色の拒否を分け、clickでconfidenceに応じた鐘を鳴らす。次は実normal/depth texture。派生 [Depth Score Constellation](../outputs/2026-12-05_depth_score_constellation.html) はclick深度を星と音高へ変換し、SでURLに譜面を保存、Rで再演する。次は複数URL scoreのmergeとWebXR gaze。",
+      "bodyEn": "Normal Confidence Tide ping-pongs two FBOs, separates teal acceptance from pink rejection by velocity+normal difference, and clicks a confidence bell; next add real normal/depth textures. Depth Score Constellation serializes depth events to URL and replays them; next merge visitors and add WebXR gaze.",
+      "links": [
+        {
+          "label": "Main prototype",
+          "url": "outputs/2026-12-05_normal_confidence_tide.html"
+        },
+        {
+          "label": "Derived prototype",
+          "url": "outputs/2026-12-05_depth_score_constellation.html"
+        }
+      ]
+    },
+    {
+      "title": "サンプルデータの可能性と組み合わせ考察",
+      "titleEn": "Possibilities for the sample data and combinations",
+      "body": "本命のpointer位置・速度・法線差・confidence・click時刻と、派生の深度・星座順・音高は共通の軽量scoreとして保存できる。Audio analyserで粒子・照明・霧へ、MediaPipe hand orientationでnormal差へ、WebXR depth/gazeで実空間の滞在へ、L2 SH probeで局所の環境色へ接続できる。会場やブランド固有のpalette/音階を差し替えると、同じデータは品質計測ではなく、観客が触れて変える展示・AR・Webストーリーになる。",
+      "bodyEn": "Pointer position/velocity/normal difference/confidence/click time and score depth/order/pitch form a compact schema. Connect it to analyser-driven particles, MediaPipe hand orientation, WebXR depth/gaze and local SH environment color for installations, AR and web stories."
+    }
+  ]
+}

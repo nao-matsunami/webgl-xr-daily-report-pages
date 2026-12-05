@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>深度と法線の差を、観客が弾く持ち運べる光譜へ | 2026-12-05</title>
+  <style>
+    :root {
+      --bg0: #07111a;
+      --bg1: #102338;
+      --panel: rgba(9, 20, 31, 0.84);
+      --panel-2: rgba(255, 255, 255, 0.04);
+      --line: rgba(126, 228, 255, 0.12);
+      --text: #ebf8ff;
+      --muted: #9ab6c8;
+      --accent: #7ce4ff;
+      --accent2: #ffd868;
+      --shadow: rgba(0, 0, 0, 0.32);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Avenir Next", "Hiragino Sans", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 16% 18%, rgba(124, 228, 255, 0.16), transparent 24%),
+        radial-gradient(circle at 84% 10%, rgba(255, 216, 104, 0.12), transparent 20%),
+        linear-gradient(180deg, var(--bg1), var(--bg0));
+    }
+
+    .shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    .hero,
+    .detail-block,
+    .preview,
+    .day-nav {
+      border-radius: 24px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: 0 18px 42px var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .hero {
+      padding: 28px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      line-height: 1.15;
+    }
+
+    .hero p,
+    .detail-block p,
+    .detail-block li {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .en-copy,
+    .heading-pair-secondary,
+    .hero-subtitle {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .heading-pair {
+      display: grid;
+      gap: 4px;
+    }
+
+    .hero-subtitle {
+      margin: 0 0 12px;
+      font-size: 1rem;
+    }
+
+    .date {
+      margin: 0 0 10px;
+      color: var(--accent2);
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .actions,
+    .day-nav {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .actions {
+      margin-top: 18px;
+    }
+
+    .primary,
+    .secondary-link,
+    .day-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 14px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .primary {
+      background: linear-gradient(135deg, var(--accent), #8effc8);
+      color: #062334;
+    }
+
+    .secondary-link,
+    .day-link {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .day-nav {
+      justify-content: space-between;
+      margin-top: 18px;
+      padding: 18px;
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+    .stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .detail-block {
+      padding: 22px;
+    }
+
+    .detail-block h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    .link-list {
+      display: grid;
+      gap: 8px;
+      padding-left: 18px;
+      margin: 12px 0 0;
+    }
+
+    .link-list a {
+      color: var(--accent);
+    }
+
+    .sample-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .sample-item {
+      padding: 16px;
+      border-radius: 18px;
+      background: var(--panel-2);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .sample-item-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sample-item h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .sample-item p {
+      margin: 0;
+    }
+
+    .preview {
+      padding: 18px;
+      position: sticky;
+      top: 20px;
+      height: fit-content;
+    }
+
+    .preview h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    iframe {
+      width: 100%;
+      height: 520px;
+      border: 0;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.25);
+    }
+
+    @media (max-width: 960px) {
+      .content {
+        grid-template-columns: 1fr;
+      }
+
+      .preview {
+        position: static;
+      }
+
+      iframe {
+        height: 420px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <p class="date">2026.12.05</p>
+      <h1>深度と法線の差を、観客が弾く持ち運べる光譜へ</h1>
+      <p class="hero-subtitle">Turn depth and normal differences into a portable light score performed by visitors</p>
+      <p>three.js r188のボクセルL2 SHライトプローブとWebGPU compute PMREM、PlayCanvasのXR CPU深度テクスチャ、Babylon.jsの継続リリースを追い、法線差で履歴を採否するWebGL2試作と、深度を音高にするURL共有可能な派生試作を実装した。</p>
+      <p class="en-copy">We follow three.js r188 voxel L2 SH light probes and compute PMREM, PlayCanvas XR CPU-depth texture work, and Babylon releases, then build a normal-gated WebGL2 history study plus a URL-shareable depth-to-pitch derivative.</p>
+      <div class="actions">
+        <a class="primary" href="../outputs/2026-12-05_normal_confidence_tide.html">代表サンプルを開く / Open sample</a>
+        <a class="secondary-link" href="../index.html">一覧へ戻る / Back to archive</a>
+      </div>
+    </section>
+
+    <nav class="day-nav" aria-label="日付移動">
+      <a class="day-link" href="../days/2026-12-04.html">← 2026.12.04</a>
+      <span class="day-link">最新日 / Latest</span>
+    </nav>
+
+    <section class="content">
+      <div class="stack">
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">この日のサンプル</span><span class="heading-pair-secondary">Samples for this day</span></span></h2>
+          <div class="sample-list">
+            
+        <article class="sample-item">
+          <div class="sample-item-head">
+            <div>
+              <h3>Normal Confidence Tide</h3>
+              <p></p>
+            </div>
+            <a class="secondary-link" href="../outputs/2026-12-05_normal_confidence_tide.html">開く / Open</a>
+          </div>
+        </article>
+      
+        <article class="sample-item">
+          <div class="sample-item-head">
+            <div>
+              <h3>Depth Score Constellation</h3>
+              <p></p>
+            </div>
+            <a class="secondary-link" href="../outputs/2026-12-05_depth_score_constellation.html">開く / Open</a>
+          </div>
+        </article>
+      
+          </div>
+        </section>
+        
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">今日の重要トピック</span><span class="heading-pair-secondary">Key topics today</span></span></h2>
+          <p>1) three.js r188にLightProbeGridVoxelBaker（voxel-traced L2 SH）の草案が現れ、局所照明を実sceneへ持ち込む入口になった。2) 同じマイルストーンではWebGPU compute PMREMが進行中。3) PlayCanvas #10194はXR anchorごとのコールバックとCPU depth sensing textureを埋める修正で、実空間の深度を表現制御へ渡しやすくする。4) PlayCanvas #10186の整数倍LowResScreenは、粗い過去と鮮明な現在を演出的に分ける手段になる。5) Babylon.jsはWebGPU/WebGL両対応の比較基準として継続監視する。</p>
+          <p class="en-copy">three.js r188 adds a draft voxel-traced L2 SH light-probe baker alongside compute PMREM; PlayCanvas exposes more reliable XR CPU depth and integer low-res scaling; Babylon remains a cross-backend checkpoint.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://github.com/mrdoob/three.js/milestone/101" target="_blank" rel="noreferrer">three.js r188 milestone</a></li>
+          
+            <li><a href="https://github.com/playcanvas/engine/pull/10194" target="_blank" rel="noreferrer">PlayCanvas PR #10194</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">注目事例と何が面白いか</span><span class="heading-pair-secondary">Notable example and why it matters</span></span></h2>
+          <p>SusurrusはThree.js、Blender、shader、物理的な操作を水彩の物語へ溶かし、クリックより『紙を押す』感触を作る。Tendrilsは共有テクスチャを読んで書くGPU feedbackを粒子の有機性へ転写する。両者から、レンダラー内部の差分（深度・法線・速度）を単なるノイズ除去条件ではなく、筆致の変化として見せる道筋が得られる。</p>
+          <p class="en-copy">Susurrus turns Three.js, Blender, shaders and physics into a watercolor story; Tendrils turns shared-texture feedback into organic particles. Both suggest exposing renderer differences as brushwork rather than hiding them.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://susurrus.vercel.app/" target="_blank" rel="noreferrer">Susurrus</a></li>
+          
+            <li><a href="https://webgpu.com/showcase/tendrils-emergent-webgl-particle-visuals/" target="_blank" rel="noreferrer">Tendrils</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">表現・インタラクションのアイデア</span><span class="heading-pair-secondary">Expression and interaction idea</span></span></h2>
+          <p>本命は二枚のFBOを往復し、pointerの速度と手続き的な法線差が小さいときだけ青緑の潮を保持、差が大きい地点を桃色の縫い目として露出する。派生はclick位置のYを『深度』として保存し、近い星ほど低く、遠い星ほど高く鳴らす星座譜にする。次に足すなら実sceneのdepth/normal texture、WebXRのCPU depth、MediaPipeの手の向きである。</p>
+          <p class="en-copy">The main study retains teal history only when pointer velocity and procedural normal difference agree, exposing disagreement as pink seams. The derivative stores click-Y as depth and turns it into a near/low, far/high constellation score.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="outputs/2026-12-05_normal_confidence_tide.html" target="_blank" rel="noreferrer">Main sample</a></li>
+          
+            <li><a href="outputs/2026-12-05_depth_score_constellation.html" target="_blank" rel="noreferrer">Derived sample</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">制作に使えそうな技術メモ</span><span class="heading-pair-secondary">Production note</span></span></h2>
+          <p>Temporal historyの採否はvelocityだけでなくdepth、normal、roughness、露出を掛け合わせる。WebGL2ではRGBA16FのFBO可否を確認し、不可ならRGBA8と短い残光へ落とす。XR深度は座標系・near/far・遮蔽の安定性を先に正規化し、音や色に直結させる前にconfidenceを設ける。L2 SHは環境光を粒子/霧/紙の陰影へ安く渡す候補で、PMREMの反射と混ぜると『現在の鏡面・過去の拡散』を対比できる。</p>
+          <p class="en-copy">Gate temporal history by velocity, depth, normals, roughness and exposure. Probe RGBA16F rendering and fall back safely. Normalize XR depth before mapping it to art. L2 SH can cheaply feed particles/fog/paper shading and contrast diffuse past with PMREM specular present.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://github.com/playcanvas/engine/pull/10194" target="_blank" rel="noreferrer">PlayCanvas XR depth PR</a></li>
+          
+            <li><a href="https://github.com/mrdoob/three.js/pulls" target="_blank" rel="noreferrer">three.js open PRs</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">明日以降ウォッチする対象</span><span class="heading-pair-secondary">Watch next</span></span></h2>
+          <p>three.jsのLightProbeGridVoxelBaker、TRAA moving-surface history、compute PMREMの着地を追う。PlayCanvasでは#10194のXR深度textureのAPI形状とLowResScreen、BabylonではWebGPUのdepth/anchor/lighting周りを比較する。作品面では、深度を隠すocclusionではなく、来場者の動き・音・照明を編むスコアとして扱う事例を観測する。</p>
+          <p class="en-copy">Watch the landing of three.js voxel SH probes, moving-surface TRAA and compute PMREM; compare PlayCanvas XR depth/low-res work with Babylon; seek works that use depth as a shared score rather than merely occlusion.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://github.com/mrdoob/three.js/milestone/101" target="_blank" rel="noreferrer">three.js milestone</a></li>
+          
+            <li><a href="https://github.com/BabylonJS/Babylon.js/releases" target="_blank" rel="noreferrer">Babylon releases</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">試すならこれ</span><span class="heading-pair-secondary">If you try one thing</span></span></h2>
+          <p>本命でゆっくり円を描いた後、急に向きを反転しclickする。前者は青緑の長い潮、後者は桃色の短い縫い目と音高の変化になる。次の30分は手続き的な法線をscene normal textureへ、次の半日はXR depthへ置き換える。</p>
+          <p class="en-copy">Draw a slow circle, reverse abruptly, then click. You should see a long teal tide followed by a short pink seam and a changed pitch. Next replace procedural normals with scene normals, then XR depth.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="outputs/2026-12-05_normal_confidence_tide.html" target="_blank" rel="noreferrer">Open main prototype</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">進行マップ</span><span class="heading-pair-secondary">Progress map</span></span></h2>
+          <p>ネタ収集: r188のprobe/PMREM、PlayCanvas XR depth、Susurrus/Tendrils。アイデア検討: depth・normal・velocityを一つの共有scoreへ。サンプル実装: WebGL2 FBO本命とURL星座派生。結果の検証: script構文、JSON、gallery生成、Pages publish。継続案件=実depth/motion/normal、音、URL score。新規案件=SH probeで来場者の光を局所化。寝かせる案件=BVH GI、XR multiview、重いasset streaming。短期=normal texture差し替え、中長期=複数人の空間合奏。</p>
+          <p class="en-copy">Collect primary engine/art evidence; unify depth, normal and velocity as a score; build two samples; validate scripts/JSON/gallery/publish. Continue real buffers/audio/URLs, begin local SH probes, defer BVH/multiview/large streaming.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">俯瞰メモ</span><span class="heading-pair-secondary">Bird's-eye memo</span></span></h2>
+          <p>11月後半からのdepth→confidence→reprojection→URL score→audioという列に、今日はnormalと局所照明を加えた。TRAA、XR depth、SH probe、PMREMはすべて『この場所にこの情報をどれだけ信じて残すか』を問う技術である。現在の鋭い鏡面、過去の粗い拡散、観客の姿勢で変わる深度を一つの譜面にすると、品質管理の変数が空間演出の楽器になる。最も育てる価値が高いのは、軽いscore schemaを残した多人数の光・音・身振りの合奏。</p>
+          <p class="en-copy">Today adds normals and local lighting to the depth→confidence→reprojection→URL→audio arc. TRAA, XR depth, SH probes and PMREM all decide what information to trust at a place. A lightweight multi-person light/sound/gesture score remains the strongest long-term theme.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">今日のミニ試作候補</span><span class="heading-pair-secondary">Today's mini prototype candidate</span></span></h2>
+          <p>本命 [Normal Confidence Tide](../outputs/2026-12-05_normal_confidence_tide.html) は二枚FBOをping-pongし、速度+法線差で青緑の履歴と桃色の拒否を分け、clickでconfidenceに応じた鐘を鳴らす。次は実normal/depth texture。派生 [Depth Score Constellation](../outputs/2026-12-05_depth_score_constellation.html) はclick深度を星と音高へ変換し、SでURLに譜面を保存、Rで再演する。次は複数URL scoreのmergeとWebXR gaze。</p>
+          <p class="en-copy">Normal Confidence Tide ping-pongs two FBOs, separates teal acceptance from pink rejection by velocity+normal difference, and clicks a confidence bell; next add real normal/depth textures. Depth Score Constellation serializes depth events to URL and replays them; next merge visitors and add WebXR gaze.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="outputs/2026-12-05_normal_confidence_tide.html" target="_blank" rel="noreferrer">Main prototype</a></li>
+          
+            <li><a href="outputs/2026-12-05_depth_score_constellation.html" target="_blank" rel="noreferrer">Derived prototype</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">サンプルデータの可能性と組み合わせ考察</span><span class="heading-pair-secondary">Possibilities for the sample data and combinations</span></span></h2>
+          <p>本命のpointer位置・速度・法線差・confidence・click時刻と、派生の深度・星座順・音高は共通の軽量scoreとして保存できる。Audio analyserで粒子・照明・霧へ、MediaPipe hand orientationでnormal差へ、WebXR depth/gazeで実空間の滞在へ、L2 SH probeで局所の環境色へ接続できる。会場やブランド固有のpalette/音階を差し替えると、同じデータは品質計測ではなく、観客が触れて変える展示・AR・Webストーリーになる。</p>
+          <p class="en-copy">Pointer position/velocity/normal difference/confidence/click time and score depth/order/pitch form a compact schema. Connect it to analyser-driven particles, MediaPipe hand orientation, WebXR depth/gaze and local SH environment color for installations, AR and web stories.</p>
+          
+        </section>
+      
+        
+              <section class="detail-block">
+                <h2><span class="heading-pair"><span class="heading-pair-primary">参考リンク</span><span class="heading-pair-secondary">Reference links</span></span></h2>
+                
+    <ul class="link-list">
+      
+            <li><a href="https://github.com/mrdoob/three.js/milestone/101" target="_blank" rel="noreferrer">three.js r188 milestone / LightProbeGridVoxelBaker</a></li>
+          
+            <li><a href="https://github.com/mrdoob/three.js/pulls" target="_blank" rel="noreferrer">three.js open PRs / TRAA and WebGPU</a></li>
+          
+            <li><a href="https://github.com/playcanvas/engine/pull/10194" target="_blank" rel="noreferrer">PlayCanvas PR #10194 / XR CPU depth sensing textures</a></li>
+          
+            <li><a href="https://github.com/playcanvas/engine/pull/10186" target="_blank" rel="noreferrer">PlayCanvas PR #10186 / LowResScreen</a></li>
+          
+            <li><a href="https://github.com/BabylonJS/Babylon.js/releases" target="_blank" rel="noreferrer">Babylon.js releases</a></li>
+          
+            <li><a href="https://susurrus.vercel.app/" target="_blank" rel="noreferrer">Susurrus / Three.js watercolor storytelling</a></li>
+          
+            <li><a href="https://webgpu.com/showcase/tendrils-emergent-webgl-particle-visuals/" target="_blank" rel="noreferrer">Tendrils / GPU feedback particle art</a></li>
+          
+            <li><a href="outputs/2026-12-05_normal_confidence_tide.html" target="_blank" rel="noreferrer">Main prototype: Normal Confidence Tide</a></li>
+          
+            <li><a href="outputs/2026-12-05_depth_score_constellation.html" target="_blank" rel="noreferrer">Derived prototype: Depth Score Constellation</a></li>
+          
+    </ul>
+  
+              </section>
+            
+      </div>
+
+      <aside class="preview">
+        <h2><span class="heading-pair"><span class="heading-pair-primary">サンプルプレビュー</span><span class="heading-pair-secondary">Sample preview</span></span></h2>
+        <iframe src="../outputs/2026-12-05_normal_confidence_tide.html" loading="lazy" title="Normal Confidence Tide"></iframe>
+      </aside>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,173 @@
+{
+  "date": "2026-12-04",
+  "headline": "深度の閾値を、拒否と共鳴の光譜へ変える",
+  "headlineEn": "Turn depth thresholds into a score of rejection and resonance",
+  "summary": "three.jsの移動面TRAA・r188 WebGPU PMREM、PlayCanvasの低解像度スケーリング、Babylon.jsの継続リリースを追い、深度差と速度で履歴を採否するWebGL2試作と、採否をURL共有できる遅延音列へ変換する派生試作を実装した。",
+  "summaryEn": "We track moving-surface TRAA, r188 WebGPU PMREM, PlayCanvas low-resolution scaling and Babylon releases, then implement a WebGL2 depth/velocity history-acceptance study plus a URL-shareable delayed sound-score derivative.",
+  "links": [
+    {
+      "label": "three.js TRAA moving-surface history PR #35716",
+      "url": "https://github.com/mrdoob/three.js/pull/35716"
+    },
+    {
+      "label": "three.js r188 milestone / compute PMREM",
+      "url": "https://github.com/mrdoob/three.js/milestone/101"
+    },
+    {
+      "label": "PlayCanvas LowResScreen PR #10186",
+      "url": "https://github.com/playcanvas/engine/pull/10186"
+    },
+    {
+      "label": "PlayCanvas migration guide",
+      "url": "https://developer.playcanvas.com/user-manual/engine/migrations/"
+    },
+    {
+      "label": "Babylon.js releases",
+      "url": "https://github.com/BabylonJS/Babylon.js/releases"
+    },
+    {
+      "label": "Afterlight — interactive WebGL / Web Audio",
+      "url": "https://dbaney.com/projects/afterlight/"
+    },
+    {
+      "label": "WoGL — WebGL shader and art gallery",
+      "url": "https://wogl.io/"
+    },
+    {
+      "label": "Main prototype: Depth Threshold Resonance",
+      "url": "outputs/2026-12-04_depth_threshold_resonance.html"
+    },
+    {
+      "label": "Derived prototype: Acceptance Score Lanes",
+      "url": "outputs/2026-12-04_acceptance_score_lanes.html"
+    }
+  ],
+  "sections": [
+    {
+      "title": "今日の重要トピック",
+      "titleEn": "Key topics today",
+      "body": "1) three.js #35716は移動する面にも時間的履歴を残す条件を扱う。2) r188ではWebGPU computeでPMREMを前処理する進行が見える。3) PlayCanvas #10186は整数倍率の全画面LowResScreenを追加し、意図的な粗さを実装上の制御へ戻す。4) PlayCanvasはWebGL1を外しWebGL2/WebGPUへ寄せたため、FBO・float texture・fallbackを最初から二系統で設計しやすい。5) Babylon.jsのリリースを横断比較点として継続観測する。",
+      "bodyEn": "three.js focuses on temporal history for moving surfaces; r188 tracks compute PMREM; PlayCanvas adds deliberate whole-number low-resolution scaling and has shifted to WebGL2/WebGPU; Babylon remains a cross-engine checkpoint.",
+      "links": [
+        {
+          "label": "three.js PRs",
+          "url": "https://github.com/mrdoob/three.js/pulls"
+        },
+        {
+          "label": "PlayCanvas PR #10186",
+          "url": "https://github.com/playcanvas/engine/pull/10186"
+        }
+      ]
+    },
+    {
+      "title": "注目事例と何が面白いか",
+      "titleEn": "Notable example and why it matters",
+      "body": "AfterlightはWebGLとWeb Audioを同じ操作へ素直に接続し、軽量な作品でも触覚的な因果を成立させる。WoGLはWebGL2 canvasで走るshaderをコピー可能な単位にしており、レンダリング技術を鑑賞と学習の境界に置く。今日はレンダラー内部の『この過去フレームを信じるか』を、残光・色・音に露出させる。",
+      "bodyEn": "Afterlight joins WebGL and Web Audio through direct interaction, while WoGL makes shader units inspectable and reusable. Today exposes the internal question “should this previous frame be trusted?” as light, color and sound.",
+      "links": [
+        {
+          "label": "Afterlight",
+          "url": "https://dbaney.com/projects/afterlight/"
+        },
+        {
+          "label": "WoGL",
+          "url": "https://wogl.io/"
+        }
+      ]
+    },
+    {
+      "title": "表現・インタラクションのアイデア",
+      "titleEn": "Expression and interaction idea",
+      "body": "本命は二枚のRGBA16F FBOを往復し、速度と擬似深度差が小さい軌跡だけを琥珀の記憶として残し、逸脱を桃色にする。clickはその時のconfidenceを鐘の高さへ変える。派生は同じconfidenceを7本の遅延レーンへ送り、SでURL hashへ持ち運ぶ。次に足すなら、実scene depth/motion texture、来場者ごとのhash合成、会場音響への出力である。",
+      "bodyEn": "The main study ping-pongs two RGBA16F FBOs: small velocity and pseudo-depth differences persist in amber, while deviations turn pink. Its derivative turns confidence into seven delayed lanes and a portable URL hash.",
+      "links": [
+        {
+          "label": "Main sample",
+          "url": "outputs/2026-12-04_depth_threshold_resonance.html"
+        },
+        {
+          "label": "Derived sample",
+          "url": "outputs/2026-12-04_acceptance_score_lanes.html"
+        }
+      ]
+    },
+    {
+      "title": "制作に使えそうな技術メモ",
+      "titleEn": "Production note",
+      "body": "WebGL2ではFBOのread/writeを分離し、history係数をvelocityだけでなくdepth、normal、露出差で下げる。RGBA16Fのrenderable可否を起動時に確認し、不可ならRGBA8の短い残光へ落とす。LowResScreen型の整数倍率は負荷削減だけでなく、低解像度の記憶と高解像度の現在を意図して対比できる。PMREM/SSRは反射を後段へ足すのでなく材質のroughness/Fresnelと同じ判断で混ぜる。",
+      "bodyEn": "Separate FBO reads and writes; gate history by velocity, depth, normals and exposure; verify RGBA16F renderability and fall back to RGBA8. Integer scaling can be an expressive contrast, not only a performance switch. Mix PMREM/SSR with material roughness and Fresnel.",
+      "links": [
+        {
+          "label": "PlayCanvas migrations",
+          "url": "https://developer.playcanvas.com/user-manual/engine/migrations/"
+        },
+        {
+          "label": "three.js r188 milestone",
+          "url": "https://github.com/mrdoob/three.js/milestone/101"
+        }
+      ]
+    },
+    {
+      "title": "明日以降ウォッチする対象",
+      "titleEn": "Watch next",
+      "body": "three.js #35716の採用状況、r188 compute PMREM、PlayCanvas LowResScreenとreprojectTextureの実装着地、Babylon.jsのWebGPU/WebGL差分を追う。作品側では、時間的フィルタ・音・URL共有を一つの小さなscoreスキーマにする事例、特にカメラ/MediaPipe/WebXR入力を低負荷で扱う作品を探す。",
+      "bodyEn": "Watch TRAA adoption, compute PMREM, PlayCanvas low-res/reprojection implementation and Babylon backend deltas; also watch compact works that unify temporal filtering, sound, URL state and embodied input.",
+      "links": [
+        {
+          "label": "three.js milestone",
+          "url": "https://github.com/mrdoob/three.js/milestone/101"
+        },
+        {
+          "label": "Babylon releases",
+          "url": "https://github.com/BabylonJS/Babylon.js/releases"
+        }
+      ]
+    },
+    {
+      "title": "試すならこれ",
+      "titleEn": "If you try one thing",
+      "body": "本命でゆっくり一筆描きし、急反転してclickする。前者が琥珀の長い履歴、後者が桃色の短い拒否、鐘が高低に変われば、採否の閾値が目と耳の両方で読める。次の30分は擬似深度を本物のscene depth textureへ置換する。",
+      "bodyEn": "Draw slowly, reverse sharply and click. Long amber history, brief pink rejection and changing pitch make the threshold legible. The next 30 minutes should replace pseudo-depth with a scene depth texture.",
+      "links": [
+        {
+          "label": "Open main prototype",
+          "url": "outputs/2026-12-04_depth_threshold_resonance.html"
+        }
+      ]
+    },
+    {
+      "title": "進行マップ",
+      "titleEn": "Progress map",
+      "body": "ネタ収集: three.js/PlayCanvas/Babylonの一次情報とAfterlight/WoGL。アイデア検討: temporal acceptanceを可聴・可視の共同scoreにする。サンプル実装: WebGL2 ping-pong本命、URL遅延レーン派生。結果の検証: JSON・script構文、gallery生成、Pages push。継続案件=実depth/motion/normal、音、URL score。新規案件=低解像度と確信度を階層的な画面演出へ使う。寝かせる案件=BVH GI、XR multiview、重いasset streaming。短期は実scene texture、中長期は複数観客のscore合奏。",
+      "bodyEn": "Collect primary engine and artwork evidence; frame temporal acceptance as an audiovisual collective score; build two samples and verify JSON/scripts/gallery/publish. Continue real scene buffers, audio and URL scores; defer BVH, multiview and heavy streaming."
+    },
+    {
+      "title": "俯瞰メモ",
+      "titleEn": "Bird's-eye memo",
+      "body": "11月後半からのdepth→confidence→reprojection→URL score→audioという列に、今日は解像度の階層を加えた。TRAA、reprojection、PMREM、LowResScreenは別機能だが、すべて『どの情報をどの精度で、どれだけ保持するか』を選ぶ技術である。高精度の現在と粗い・長い過去を同じ譜面として扱うと、最適化が画面の物語になる。育てる価値が最も高いのは、会場・音・身振りに応じて読み替えられる小さな共有scoreである。",
+      "bodyEn": "Today adds resolution hierarchy to the recent depth→confidence→reprojection→URL score→audio arc. TRAA, reprojection, PMREM and low-res scaling all choose what information to keep at what fidelity and for how long. That makes optimization an expressive narrative."
+    },
+    {
+      "title": "今日のミニ試作候補",
+      "titleEn": "Today's mini prototype candidate",
+      "body": "本命 [Depth Threshold Resonance](../outputs/2026-12-04_depth_threshold_resonance.html) は実際に二枚FBOをping-pongし、pointerの速度と擬似深度差で履歴の係数を変え、clickをWeb Audioの鐘にする。次はscene depth/motion/normalを接続する。派生 [Acceptance Score Lanes](../outputs/2026-12-04_acceptance_score_lanes.html) はclick列を7本の遅延レーンへ展開し、SでURLに保存、Rで再演する。次は複数scoreのmergeとMediaPipe/WebXR入力。",
+      "bodyEn": "Depth Threshold Resonance uses real two-FBO ping-pong, velocity/pseudo-depth acceptance and Web Audio bells; next attach scene depth/motion/normals. Acceptance Score Lanes serializes a seven-lane event score to URL and replays it; next merge scores and add MediaPipe/WebXR.",
+      "links": [
+        {
+          "label": "Main prototype",
+          "url": "outputs/2026-12-04_depth_threshold_resonance.html"
+        },
+        {
+          "label": "Derived prototype",
+          "url": "outputs/2026-12-04_acceptance_score_lanes.html"
+        }
+      ]
+    },
+    {
+      "title": "サンプルデータの可能性と組み合わせ考察",
+      "titleEn": "Possibilities for the sample data and combinations",
+      "body": "本命のpointer座標・速度・擬似深度差・confidence・click時刻、派生のURL event列・lane・音程は、共通の軽量scoreとして保存できる。Audio analyserで照明や粒子へ、MediaPipe hand velocityで深度閾値へ、WebXR gaze/dwellで履歴採否へ、画像/3Dでは反射probeや環境色へ接続できる。ブランドのpaletteと会場固有の音階を差し替えれば、同じ操作ログを広告ではなく来場者参加型の空間演出へ翻訳できる。",
+      "bodyEn": "Pointer position, velocity, pseudo-depth, confidence, click time, URL events, lanes and pitch form a compact common score. It can drive Audio analyser, MediaPipe hand velocity, WebXR gaze, reflection probes and venue/brand palettes to become participatory spatial staging."
+    }
+  ]
+}
