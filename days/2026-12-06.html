@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XR深度の層を、残響と持ち運べるアンカー譜へ | 2026-12-06</title>
+  <style>
+    :root {
+      --bg0: #07111a;
+      --bg1: #102338;
+      --panel: rgba(9, 20, 31, 0.84);
+      --panel-2: rgba(255, 255, 255, 0.04);
+      --line: rgba(126, 228, 255, 0.12);
+      --text: #ebf8ff;
+      --muted: #9ab6c8;
+      --accent: #7ce4ff;
+      --accent2: #ffd868;
+      --shadow: rgba(0, 0, 0, 0.32);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Avenir Next", "Hiragino Sans", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 16% 18%, rgba(124, 228, 255, 0.16), transparent 24%),
+        radial-gradient(circle at 84% 10%, rgba(255, 216, 104, 0.12), transparent 20%),
+        linear-gradient(180deg, var(--bg1), var(--bg0));
+    }
+
+    .shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    .hero,
+    .detail-block,
+    .preview,
+    .day-nav {
+      border-radius: 24px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: 0 18px 42px var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .hero {
+      padding: 28px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      line-height: 1.15;
+    }
+
+    .hero p,
+    .detail-block p,
+    .detail-block li {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .en-copy,
+    .heading-pair-secondary,
+    .hero-subtitle {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .heading-pair {
+      display: grid;
+      gap: 4px;
+    }
+
+    .hero-subtitle {
+      margin: 0 0 12px;
+      font-size: 1rem;
+    }
+
+    .date {
+      margin: 0 0 10px;
+      color: var(--accent2);
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .actions,
+    .day-nav {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .actions {
+      margin-top: 18px;
+    }
+
+    .primary,
+    .secondary-link,
+    .day-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 14px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .primary {
+      background: linear-gradient(135deg, var(--accent), #8effc8);
+      color: #062334;
+    }
+
+    .secondary-link,
+    .day-link {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .day-nav {
+      justify-content: space-between;
+      margin-top: 18px;
+      padding: 18px;
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+    .stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .detail-block {
+      padding: 22px;
+    }
+
+    .detail-block h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    .link-list {
+      display: grid;
+      gap: 8px;
+      padding-left: 18px;
+      margin: 12px 0 0;
+    }
+
+    .link-list a {
+      color: var(--accent);
+    }
+
+    .sample-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .sample-item {
+      padding: 16px;
+      border-radius: 18px;
+      background: var(--panel-2);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .sample-item-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sample-item h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .sample-item p {
+      margin: 0;
+    }
+
+    .preview {
+      padding: 18px;
+      position: sticky;
+      top: 20px;
+      height: fit-content;
+    }
+
+    .preview h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    iframe {
+      width: 100%;
+      height: 520px;
+      border: 0;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.25);
+    }
+
+    @media (max-width: 960px) {
+      .content {
+        grid-template-columns: 1fr;
+      }
+
+      .preview {
+        position: static;
+      }
+
+      iframe {
+        height: 420px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <p class="date">2026.12.06</p>
+      <h1>XR深度の層を、残響と持ち運べるアンカー譜へ</h1>
+      <p class="hero-subtitle">Turn XR depth layers into afterglow and a portable anchor score</p>
+      <p>three.js r188で進むボクセルL2 SHプローブとGaussian Splat、PlayCanvasのXR CPU深度テクスチャ修正、Babylon.js 9.38.1を追い、深度差で履歴を採否するWebGL2試作と、アンカー譜をURLに保存・再演する派生試作を実装した。</p>
+      <p class="en-copy">We follow three.js r188 voxel L2 SH probes and Gaussian Splats, PlayCanvas XR CPU-depth fixes, and Babylon.js 9.38.1, then build a depth-gated WebGL2 afterglow study plus a URL-portable anchor-score derivative.</p>
+      <div class="actions">
+        <a class="primary" href="../outputs/2026-12-06_depth_layer_lanterns.html">代表サンプルを開く / Open sample</a>
+        <a class="secondary-link" href="../index.html">一覧へ戻る / Back to archive</a>
+      </div>
+    </section>
+
+    <nav class="day-nav" aria-label="日付移動">
+      <a class="day-link" href="../days/2026-12-05.html">← 2026.12.05</a>
+      <span class="day-link">最新日 / Latest</span>
+    </nav>
+
+    <section class="content">
+      <div class="stack">
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">この日のサンプル</span><span class="heading-pair-secondary">Samples for this day</span></span></h2>
+          <div class="sample-list">
+            
+        <article class="sample-item">
+          <div class="sample-item-head">
+            <div>
+              <h3>Depth Layer Lanterns</h3>
+              <p></p>
+            </div>
+            <a class="secondary-link" href="../outputs/2026-12-06_depth_layer_lanterns.html">開く / Open</a>
+          </div>
+        </article>
+      
+        <article class="sample-item">
+          <div class="sample-item-head">
+            <div>
+              <h3>Anchor Score Weave</h3>
+              <p></p>
+            </div>
+            <a class="secondary-link" href="../outputs/2026-12-06_anchor_score_weave.html">開く / Open</a>
+          </div>
+        </article>
+      
+          </div>
+        </section>
+        
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">今日の重要トピック</span><span class="heading-pair-secondary">Key topics today</span></span></h2>
+          <p>1) three.jsの12月5日更新にはWebGLOutputのresize/dispose、HTMLMeshのサイズ追従、mobile向けmeshlet impostor改善が並び、展示を長時間動かすための寿命管理が表現品質と直結する。2) r188ではLightProbeGridVoxelBakerがGPU常駐・CPU readbackなしでL2 SHをLightProbeGridへ書く草案として進行。3) Gaussian Splatのblur compensationとunclamped base colorへのSH追加も同時に見える。4) PlayCanvas #10194はmulti-view CPU depthをtexture arrayとして毎フレーム更新する修正。5) Babylon.js 9.38.1はdepth renderer/geometry bufferのalpha testでmaterial cutoffとUVを使う更新を含む。</p>
+          <p class="en-copy">three.js is pairing lifecycle fixes with voxel SH and splat work; PlayCanvas fixes multi-view CPU depth arrays; Babylon 9.38.1 improves alpha-tested depth/geometry rendering.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://github.com/mrdoob/three.js/pulls" target="_blank" rel="noreferrer">three.js PR list</a></li>
+          
+            <li><a href="https://github.com/BabylonJS/Babylon.js/releases" target="_blank" rel="noreferrer">Babylon.js 9.38.1</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">注目事例と何が面白いか</span><span class="heading-pair-secondary">Notable example and why it matters</span></span></h2>
+          <p>Afterlightは、引く・放す・pulseを送るという少数の操作を、粒子、音、世界切替、画像保存、共有URLまで一つの楽器にしている。特に状態をリンクへ持ち運べるため、鑑賞後に作品を『複製して続ける』体験になる。本日の試作ではその考えを、深度アンカーの小さな譜面へ縮めた。</p>
+          <p class="en-copy">Afterlight turns a tiny gesture vocabulary into particles, sound, presets, capture and shareable state. Its portable state makes an artwork continue after viewing.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://dbaney.com/afterlight/" target="_blank" rel="noreferrer">Afterlight</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">表現・インタラクションのアイデア</span><span class="heading-pair-secondary">Expression and interaction idea</span></span></h2>
+          <p>本命は二枚のFBOをping-pongし、pointer位置から得る手続き的な深度差と速度が小さいときだけ青い残光を採用し、大きい境界を桃色の遮断線にする。clickはその層の深度を音高へ変える。派生はclickをアンカーとして位置・深度・時刻だけ保存し、SでURL化、Rで再演する。次に足すなら手続き的深度をWebXR CPU depth、pointerをgaze/handへ置換する。</p>
+          <p class="en-copy">The main FBO study keeps blue history only across coherent depth/motion, and exposes discontinuities as pink cuts. The derivative serializes position, depth and time as replayable anchors.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="outputs/2026-12-06_depth_layer_lanterns.html" target="_blank" rel="noreferrer">Main sample</a></li>
+          
+            <li><a href="outputs/2026-12-06_anchor_score_weave.html" target="_blank" rel="noreferrer">Derived sample</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">制作に使えそうな技術メモ</span><span class="heading-pair-secondary">Production note</span></span></h2>
+          <p>XRのCPU depthを描画に使う前に、viewごとのtexture layer、Float32Array upload、resize、depth値の尺度、欠損時のconfidenceを明示する。PlayCanvas #10194はmulti-viewで各眼をarray layerに置き、shaderがview_indexで選ぶ実装上の注意を具体化している。WebGL2試作ではEXT_color_buffer_floatがあればRGBA16F、なければRGBA8へ落とす。深度境界は履歴のrejectだけでなく、音・色・粒子の発火点にできる。</p>
+          <p class="en-copy">Normalize layer selection, uploads, resize, scale and confidence before using CPU depth. Use RGBA16F when available with a safe fallback, and turn depth boundaries into expressive triggers.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://github.com/playcanvas/engine/pull/10194" target="_blank" rel="noreferrer">PlayCanvas #10194</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">明日以降ウォッチする対象</span><span class="heading-pair-secondary">Watch next</span></span></h2>
+          <p>three.jsではr188のLightProbeGridVoxelBaker、TRAA moving-surface history、Gaussian Splatのblur/SH、WebGLOutput lifecycleを追う。PlayCanvasでは#10194が実機・WebGPU・unsigned-short CPU depthでも成立するか、Babylonでは9.38.1以降のdepth/alpha/atmosphere更新を比較する。表現面では『遮蔽』で終わらず深度を演奏スコアにする作品を継続収集する。</p>
+          <p class="en-copy">Watch r188 probes/TRAA/splats/lifecycle, PlayCanvas depth behavior on real devices and formats, Babylon depth work, and artworks that treat depth as a score.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://github.com/mrdoob/three.js/milestone/101" target="_blank" rel="noreferrer">r188 milestone</a></li>
+          
+            <li><a href="https://github.com/playcanvas/engine/pulls" target="_blank" rel="noreferrer">PlayCanvas PRs</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">試すならこれ</span><span class="heading-pair-secondary">If you try one thing</span></span></h2>
+          <p>まず本命でゆっくり横切り、次に急に方向を変えてclickする。前者は青い層が残り、後者は桃色の切れ目と高低の異なるベルになる。次の30分ではscene depth textureを1枚用意して手続き的なzを置き換え、次の半日ではXR深度の座標・confidence変換を追加する。</p>
+          <p class="en-copy">Move slowly, reverse sharply, then click: blue persistence becomes a pink cut and a different bell. Replace procedural depth with a scene texture next, then normalize XR depth/confidence.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="outputs/2026-12-06_depth_layer_lanterns.html" target="_blank" rel="noreferrer">Open Depth Layer Lanterns</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">進行マップ</span><span class="heading-pair-secondary">Progress map</span></span></h2>
+          <p>ネタ収集: r188のvoxel SH/splat、PlayCanvas XR depth、Babylon alpha-depth、Afterlight。アイデア検討: 深度の採否を残光・音・アンカーへ変換。サンプル実装: WebGL2のDepth Layer LanternsとURL譜のAnchor Score Weave。結果の検証: JSON、inline script、gallery/day生成、Pages push。継続案件=実depth/motion/normal、音、共有score。新規案件=SHで局所環境色をscoreへ。寝かせる案件=BVH GI、XR multiview本番化、大規模streaming。短期=scene texture差替え、中長期=複数来場者の譜面merge。</p>
+          <p class="en-copy">Collect evidence; turn depth confidence into afterglow/audio/anchors; build and validate two samples. Continue real buffers and shared scores, start local-SH color, defer heavy GI/multiview/streaming.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">俯瞰メモ</span><span class="heading-pair-secondary">Bird's-eye memo</span></span></h2>
+          <p>11月末からの履歴採否→深度/法線→URL譜→音という流れに、今日は実XR depthのtexture-array要件と局所SHを重ねた。TAA、XR depth、splat、SHはすべて『どの場所・どの時刻の情報を残すか』を扱う。同じconfidenceを品質用の重みだけにせず、残光の長さ、音の高さ、観客同士が結ぶ線へ投影することで、レンダリング上の安全装置が空間演出の作曲規則になる。</p>
+          <p class="en-copy">The arc now connects temporal acceptance, depth/normals, portable scores and sound with XR texture arrays and local SH. Confidence can become an artistic compositional rule rather than merely a quality weight.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">今日のミニ試作候補</span><span class="heading-pair-secondary">Today's mini prototype candidate</span></span></h2>
+          <p>本命 [Depth Layer Lanterns](../outputs/2026-12-06_depth_layer_lanterns.html) はWebGL2の二枚FBOで深度差+速度を履歴採否にし、clickの深度をベルへ変える。次はscene/XR depth textureに置換する。派生 [Anchor Score Weave](../outputs/2026-12-06_anchor_score_weave.html) は位置・深度・時刻のアンカー列を描き、SでURLへ保存、Rで再演する。次は複数URLのmergeとWebXR gazeである。</p>
+          <p class="en-copy">Depth Layer Lanterns uses two WebGL2 FBOs to gate history by depth/motion and makes clicked depth audible; next use scene/XR textures. Anchor Score Weave serializes and replays anchor events; next merge visitors and add gaze.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="outputs/2026-12-06_depth_layer_lanterns.html" target="_blank" rel="noreferrer">Main prototype</a></li>
+          
+            <li><a href="outputs/2026-12-06_anchor_score_weave.html" target="_blank" rel="noreferrer">Derived prototype</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">サンプルデータの可能性と組み合わせ考察</span><span class="heading-pair-secondary">Possibilities for the sample data and combinations</span></span></h2>
+          <p>本命のposition、速度、深度、confidence、click時刻と、派生のanchor列は共通の軽量score schemaにできる。Web Audio analyserを残光の密度へ、MediaPipeの手首向きをdepth/normal疑似値へ、WebXRのCPU depth/gazeを実空間アンカーへ、LightProbeGridのSHを場所ごとのpaletteへ接続できる。ブランドの色と音階を差し替えれば、同じログは可視化でもカードUIでもなく、会場・AR・作品サイトをまたぐ観客参加型の光譜になる。</p>
+          <p class="en-copy">Position, velocity, depth, confidence and anchors form a compact shared score. Combine it with analyser energy, MediaPipe wrist orientation, WebXR depth/gaze and local SH palettes for participatory installations, AR and web art.</p>
+          
+        </section>
+      
+        
+              <section class="detail-block">
+                <h2><span class="heading-pair"><span class="heading-pair-primary">参考リンク</span><span class="heading-pair-secondary">Reference links</span></span></h2>
+                
+    <ul class="link-list">
+      
+            <li><a href="https://github.com/mrdoob/three.js/pulls" target="_blank" rel="noreferrer">three.js open pull requests</a></li>
+          
+            <li><a href="https://github.com/mrdoob/three.js/milestone/101" target="_blank" rel="noreferrer">three.js r188 milestone</a></li>
+          
+            <li><a href="https://github.com/mrdoob/three.js/pull/35810" target="_blank" rel="noreferrer">three.js LightProbeGridVoxelBaker PR #35810</a></li>
+          
+            <li><a href="https://github.com/playcanvas/engine/pull/10194" target="_blank" rel="noreferrer">PlayCanvas XR CPU depth PR #10194</a></li>
+          
+            <li><a href="https://github.com/playcanvas/engine/pull/10186" target="_blank" rel="noreferrer">PlayCanvas LowResScreen PR #10186</a></li>
+          
+            <li><a href="https://github.com/BabylonJS/Babylon.js/releases" target="_blank" rel="noreferrer">Babylon.js releases</a></li>
+          
+            <li><a href="https://dbaney.com/afterlight/" target="_blank" rel="noreferrer">Afterlight interactive WebGL/Web Audio art</a></li>
+          
+            <li><a href="outputs/2026-12-06_depth_layer_lanterns.html" target="_blank" rel="noreferrer">Main prototype: Depth Layer Lanterns</a></li>
+          
+            <li><a href="outputs/2026-12-06_anchor_score_weave.html" target="_blank" rel="noreferrer">Derived prototype: Anchor Score Weave</a></li>
+          
+    </ul>
+  
+              </section>
+            
+      </div>
+
+      <aside class="preview">
+        <h2><span class="heading-pair"><span class="heading-pair-primary">サンプルプレビュー</span><span class="heading-pair-secondary">Sample preview</span></span></h2>
+        <iframe src="../outputs/2026-12-06_depth_layer_lanterns.html" loading="lazy" title="Depth Layer Lanterns"></iframe>
+      </aside>
+    </section>
+  </main>
+</body>
+</html>

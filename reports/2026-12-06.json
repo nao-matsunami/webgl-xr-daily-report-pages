@@ -1,0 +1,165 @@
+{
+  "date": "2026-12-06",
+  "headline": "XR深度の層を、残響と持ち運べるアンカー譜へ",
+  "headlineEn": "Turn XR depth layers into afterglow and a portable anchor score",
+  "summary": "three.js r188で進むボクセルL2 SHプローブとGaussian Splat、PlayCanvasのXR CPU深度テクスチャ修正、Babylon.js 9.38.1を追い、深度差で履歴を採否するWebGL2試作と、アンカー譜をURLに保存・再演する派生試作を実装した。",
+  "summaryEn": "We follow three.js r188 voxel L2 SH probes and Gaussian Splats, PlayCanvas XR CPU-depth fixes, and Babylon.js 9.38.1, then build a depth-gated WebGL2 afterglow study plus a URL-portable anchor-score derivative.",
+  "links": [
+    {
+      "label": "three.js open pull requests",
+      "url": "https://github.com/mrdoob/three.js/pulls"
+    },
+    {
+      "label": "three.js r188 milestone",
+      "url": "https://github.com/mrdoob/three.js/milestone/101"
+    },
+    {
+      "label": "three.js LightProbeGridVoxelBaker PR #35810",
+      "url": "https://github.com/mrdoob/three.js/pull/35810"
+    },
+    {
+      "label": "PlayCanvas XR CPU depth PR #10194",
+      "url": "https://github.com/playcanvas/engine/pull/10194"
+    },
+    {
+      "label": "PlayCanvas LowResScreen PR #10186",
+      "url": "https://github.com/playcanvas/engine/pull/10186"
+    },
+    {
+      "label": "Babylon.js releases",
+      "url": "https://github.com/BabylonJS/Babylon.js/releases"
+    },
+    {
+      "label": "Afterlight interactive WebGL/Web Audio art",
+      "url": "https://dbaney.com/afterlight/"
+    },
+    {
+      "label": "Main prototype: Depth Layer Lanterns",
+      "url": "outputs/2026-12-06_depth_layer_lanterns.html"
+    },
+    {
+      "label": "Derived prototype: Anchor Score Weave",
+      "url": "outputs/2026-12-06_anchor_score_weave.html"
+    }
+  ],
+  "sections": [
+    {
+      "title": "今日の重要トピック",
+      "titleEn": "Key topics today",
+      "body": "1) three.jsの12月5日更新にはWebGLOutputのresize/dispose、HTMLMeshのサイズ追従、mobile向けmeshlet impostor改善が並び、展示を長時間動かすための寿命管理が表現品質と直結する。2) r188ではLightProbeGridVoxelBakerがGPU常駐・CPU readbackなしでL2 SHをLightProbeGridへ書く草案として進行。3) Gaussian Splatのblur compensationとunclamped base colorへのSH追加も同時に見える。4) PlayCanvas #10194はmulti-view CPU depthをtexture arrayとして毎フレーム更新する修正。5) Babylon.js 9.38.1はdepth renderer/geometry bufferのalpha testでmaterial cutoffとUVを使う更新を含む。",
+      "bodyEn": "three.js is pairing lifecycle fixes with voxel SH and splat work; PlayCanvas fixes multi-view CPU depth arrays; Babylon 9.38.1 improves alpha-tested depth/geometry rendering.",
+      "links": [
+        {
+          "label": "three.js PR list",
+          "url": "https://github.com/mrdoob/three.js/pulls"
+        },
+        {
+          "label": "Babylon.js 9.38.1",
+          "url": "https://github.com/BabylonJS/Babylon.js/releases"
+        }
+      ]
+    },
+    {
+      "title": "注目事例と何が面白いか",
+      "titleEn": "Notable example and why it matters",
+      "body": "Afterlightは、引く・放す・pulseを送るという少数の操作を、粒子、音、世界切替、画像保存、共有URLまで一つの楽器にしている。特に状態をリンクへ持ち運べるため、鑑賞後に作品を『複製して続ける』体験になる。本日の試作ではその考えを、深度アンカーの小さな譜面へ縮めた。",
+      "bodyEn": "Afterlight turns a tiny gesture vocabulary into particles, sound, presets, capture and shareable state. Its portable state makes an artwork continue after viewing.",
+      "links": [
+        {
+          "label": "Afterlight",
+          "url": "https://dbaney.com/afterlight/"
+        }
+      ]
+    },
+    {
+      "title": "表現・インタラクションのアイデア",
+      "titleEn": "Expression and interaction idea",
+      "body": "本命は二枚のFBOをping-pongし、pointer位置から得る手続き的な深度差と速度が小さいときだけ青い残光を採用し、大きい境界を桃色の遮断線にする。clickはその層の深度を音高へ変える。派生はclickをアンカーとして位置・深度・時刻だけ保存し、SでURL化、Rで再演する。次に足すなら手続き的深度をWebXR CPU depth、pointerをgaze/handへ置換する。",
+      "bodyEn": "The main FBO study keeps blue history only across coherent depth/motion, and exposes discontinuities as pink cuts. The derivative serializes position, depth and time as replayable anchors.",
+      "links": [
+        {
+          "label": "Main sample",
+          "url": "outputs/2026-12-06_depth_layer_lanterns.html"
+        },
+        {
+          "label": "Derived sample",
+          "url": "outputs/2026-12-06_anchor_score_weave.html"
+        }
+      ]
+    },
+    {
+      "title": "制作に使えそうな技術メモ",
+      "titleEn": "Production note",
+      "body": "XRのCPU depthを描画に使う前に、viewごとのtexture layer、Float32Array upload、resize、depth値の尺度、欠損時のconfidenceを明示する。PlayCanvas #10194はmulti-viewで各眼をarray layerに置き、shaderがview_indexで選ぶ実装上の注意を具体化している。WebGL2試作ではEXT_color_buffer_floatがあればRGBA16F、なければRGBA8へ落とす。深度境界は履歴のrejectだけでなく、音・色・粒子の発火点にできる。",
+      "bodyEn": "Normalize layer selection, uploads, resize, scale and confidence before using CPU depth. Use RGBA16F when available with a safe fallback, and turn depth boundaries into expressive triggers.",
+      "links": [
+        {
+          "label": "PlayCanvas #10194",
+          "url": "https://github.com/playcanvas/engine/pull/10194"
+        }
+      ]
+    },
+    {
+      "title": "明日以降ウォッチする対象",
+      "titleEn": "Watch next",
+      "body": "three.jsではr188のLightProbeGridVoxelBaker、TRAA moving-surface history、Gaussian Splatのblur/SH、WebGLOutput lifecycleを追う。PlayCanvasでは#10194が実機・WebGPU・unsigned-short CPU depthでも成立するか、Babylonでは9.38.1以降のdepth/alpha/atmosphere更新を比較する。表現面では『遮蔽』で終わらず深度を演奏スコアにする作品を継続収集する。",
+      "bodyEn": "Watch r188 probes/TRAA/splats/lifecycle, PlayCanvas depth behavior on real devices and formats, Babylon depth work, and artworks that treat depth as a score.",
+      "links": [
+        {
+          "label": "r188 milestone",
+          "url": "https://github.com/mrdoob/three.js/milestone/101"
+        },
+        {
+          "label": "PlayCanvas PRs",
+          "url": "https://github.com/playcanvas/engine/pulls"
+        }
+      ]
+    },
+    {
+      "title": "試すならこれ",
+      "titleEn": "If you try one thing",
+      "body": "まず本命でゆっくり横切り、次に急に方向を変えてclickする。前者は青い層が残り、後者は桃色の切れ目と高低の異なるベルになる。次の30分ではscene depth textureを1枚用意して手続き的なzを置き換え、次の半日ではXR深度の座標・confidence変換を追加する。",
+      "bodyEn": "Move slowly, reverse sharply, then click: blue persistence becomes a pink cut and a different bell. Replace procedural depth with a scene texture next, then normalize XR depth/confidence.",
+      "links": [
+        {
+          "label": "Open Depth Layer Lanterns",
+          "url": "outputs/2026-12-06_depth_layer_lanterns.html"
+        }
+      ]
+    },
+    {
+      "title": "進行マップ",
+      "titleEn": "Progress map",
+      "body": "ネタ収集: r188のvoxel SH/splat、PlayCanvas XR depth、Babylon alpha-depth、Afterlight。アイデア検討: 深度の採否を残光・音・アンカーへ変換。サンプル実装: WebGL2のDepth Layer LanternsとURL譜のAnchor Score Weave。結果の検証: JSON、inline script、gallery/day生成、Pages push。継続案件=実depth/motion/normal、音、共有score。新規案件=SHで局所環境色をscoreへ。寝かせる案件=BVH GI、XR multiview本番化、大規模streaming。短期=scene texture差替え、中長期=複数来場者の譜面merge。",
+      "bodyEn": "Collect evidence; turn depth confidence into afterglow/audio/anchors; build and validate two samples. Continue real buffers and shared scores, start local-SH color, defer heavy GI/multiview/streaming."
+    },
+    {
+      "title": "俯瞰メモ",
+      "titleEn": "Bird's-eye memo",
+      "body": "11月末からの履歴採否→深度/法線→URL譜→音という流れに、今日は実XR depthのtexture-array要件と局所SHを重ねた。TAA、XR depth、splat、SHはすべて『どの場所・どの時刻の情報を残すか』を扱う。同じconfidenceを品質用の重みだけにせず、残光の長さ、音の高さ、観客同士が結ぶ線へ投影することで、レンダリング上の安全装置が空間演出の作曲規則になる。",
+      "bodyEn": "The arc now connects temporal acceptance, depth/normals, portable scores and sound with XR texture arrays and local SH. Confidence can become an artistic compositional rule rather than merely a quality weight."
+    },
+    {
+      "title": "今日のミニ試作候補",
+      "titleEn": "Today's mini prototype candidate",
+      "body": "本命 [Depth Layer Lanterns](../outputs/2026-12-06_depth_layer_lanterns.html) はWebGL2の二枚FBOで深度差+速度を履歴採否にし、clickの深度をベルへ変える。次はscene/XR depth textureに置換する。派生 [Anchor Score Weave](../outputs/2026-12-06_anchor_score_weave.html) は位置・深度・時刻のアンカー列を描き、SでURLへ保存、Rで再演する。次は複数URLのmergeとWebXR gazeである。",
+      "bodyEn": "Depth Layer Lanterns uses two WebGL2 FBOs to gate history by depth/motion and makes clicked depth audible; next use scene/XR textures. Anchor Score Weave serializes and replays anchor events; next merge visitors and add gaze.",
+      "links": [
+        {
+          "label": "Main prototype",
+          "url": "outputs/2026-12-06_depth_layer_lanterns.html"
+        },
+        {
+          "label": "Derived prototype",
+          "url": "outputs/2026-12-06_anchor_score_weave.html"
+        }
+      ]
+    },
+    {
+      "title": "サンプルデータの可能性と組み合わせ考察",
+      "titleEn": "Possibilities for the sample data and combinations",
+      "body": "本命のposition、速度、深度、confidence、click時刻と、派生のanchor列は共通の軽量score schemaにできる。Web Audio analyserを残光の密度へ、MediaPipeの手首向きをdepth/normal疑似値へ、WebXRのCPU depth/gazeを実空間アンカーへ、LightProbeGridのSHを場所ごとのpaletteへ接続できる。ブランドの色と音階を差し替えれば、同じログは可視化でもカードUIでもなく、会場・AR・作品サイトをまたぐ観客参加型の光譜になる。",
+      "bodyEn": "Position, velocity, depth, confidence and anchors form a compact shared score. Combine it with analyser energy, MediaPipe wrist orientation, WebXR depth/gaze and local SH palettes for participatory installations, AR and web art."
+    }
+  ]
+}
