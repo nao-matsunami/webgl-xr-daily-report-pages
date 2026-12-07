@@ -1,0 +1,185 @@
+{
+  "date": "2026-12-07",
+  "headline": "適応品質を、ほどけたり密になる光の織物へ",
+  "headlineEn": "Turn adaptive quality into a light weave that loosens and tightens",
+  "summary": "three.js r188のmeasured-budget adaptive quality、ボクセルL2 SH、Gaussian Splatの更新を軸に、負荷に応じた品質変化を光の織り目として見せるWebGL試作と、局所色を音の三和音として持ち運べる派生試作を実装した。",
+  "summaryEn": "Using three.js r188 measured-budget adaptive quality, voxel L2 SH and Gaussian Splat work as cues, we built a WebGL light weave that exposes quality changes and a portable harmonic-anchor score study.",
+  "links": [
+    {
+      "label": "three.js open pull requests",
+      "url": "https://github.com/mrdoob/three.js/pulls"
+    },
+    {
+      "label": "three.js measured-budget adaptive quality PR #35822",
+      "url": "https://github.com/mrdoob/three.js/pull/35822"
+    },
+    {
+      "label": "three.js LightProbeGridVoxelBaker PR #35810",
+      "url": "https://github.com/mrdoob/three.js/pull/35810"
+    },
+    {
+      "label": "three.js GaussianSplat blur compensation PR #35807",
+      "url": "https://github.com/mrdoob/three.js/pull/35807"
+    },
+    {
+      "label": "three.js r188 milestone",
+      "url": "https://github.com/mrdoob/three.js/milestone/101"
+    },
+    {
+      "label": "PlayCanvas WebGL2/WebGPU migration guide",
+      "url": "https://developer.playcanvas.com/user-manual/graphics/webgpu/"
+    },
+    {
+      "label": "Babylon.js releases",
+      "url": "https://github.com/BabylonJS/Babylon.js/releases"
+    },
+    {
+      "label": "Afterlight interactive WebGL/Web Audio art",
+      "url": "https://dbaney.com/afterlight/"
+    },
+    {
+      "label": "Shades and Waves GLSL + Strudel playground",
+      "url": "https://github.com/tass-suderman/shades-and-waves"
+    },
+    {
+      "label": "Main prototype: Adaptive Quality Light Weave",
+      "url": "outputs/2026-12-07_adaptive_quality_light_weave.html"
+    },
+    {
+      "label": "Derived prototype: Harmonic Anchor Choir",
+      "url": "outputs/2026-12-07_harmonic_anchor_choir.html"
+    }
+  ],
+  "sections": [
+    {
+      "title": "今日の重要トピック",
+      "titleEn": "Key topics today",
+      "body": "1) three.js #35822 は計測した予算をもとに品質を適応させる addon と例を提案しており、品質を固定値でなくフレームごとの意思決定として扱える。2) r188 は12月16日予定、84%完了で、GPU常駐の voxel-traced L2 SH LightProbeGrid baker (#35810) と WebGPU compute PMREM を含む。3) Gaussian Splat には blur compensation (#35807) と base color に対する SH (#35801) が並び、距離・方向・局所照明を『情報量の配分』として設計できる。4) PlayCanvas の WebGPU移行資料はWebGL2との併存を前提にし、展示用には明示的なフォールバックが必要。5) Babylon.js はリリースを継続追跡し、深度・alpha・atmosphereの変更を同じ表示条件で比較する。",
+      "bodyEn": "three.js proposes measured-budget adaptive quality while r188 continues voxel L2 SH and compute PMREM work. Splat blur/SH work, explicit WebGL2/WebGPU fallbacks and Babylon release changes make information-budget design a practical creative concern.",
+      "links": [
+        {
+          "label": "three.js PR #35822",
+          "url": "https://github.com/mrdoob/three.js/pull/35822"
+        },
+        {
+          "label": "r188 milestone",
+          "url": "https://github.com/mrdoob/three.js/milestone/101"
+        },
+        {
+          "label": "PlayCanvas migration guide",
+          "url": "https://developer.playcanvas.com/user-manual/graphics/webgpu/"
+        }
+      ]
+    },
+    {
+      "title": "注目事例と何が面白いか",
+      "titleEn": "Notable example and why it matters",
+      "body": "Afterlight は、少ない操作語彙（drag、pulse、world切替）を粒子・音・画像保存・共有リンクまで連結する。Shades and Waves は GLSL と Strudel を一画面へ置き、mic / webcam / Strudel FFT をシェーダーuniformとして渡し、録画まで含める。両者に共通するのは、レンダリングの状態を鑑賞用の絵だけで終わらせず、演奏・記録・再演の媒体に変える点である。",
+      "bodyEn": "Afterlight connects a small gesture vocabulary to particles, sound, capture and sharing. Shades and Waves makes shader state playable, recordable and feedable from live audio/video inputs.",
+      "links": [
+        {
+          "label": "Afterlight",
+          "url": "https://dbaney.com/afterlight/"
+        },
+        {
+          "label": "Shades and Waves",
+          "url": "https://github.com/tass-suderman/shades-and-waves"
+        }
+      ]
+    },
+    {
+      "title": "表現・インタラクションのアイデア",
+      "titleEn": "Expression and interaction idea",
+      "body": "本命は、目標フレーム時間を超えると解像度そのものではなく『織り目の密度』を粗くし、青い糸の間隔・星の出現・残響の読みを変える。性能劣化を隠すのではなく、会場の呼吸に見せる設計である。派生は click の位置を局所SHの簡易代理として色・3音の音程・遅延へ変換し、SでURLに保存、Rで再演する。次に足すなら実際のLightProbeGridのSH係数または環境マップ方向を同じ三和音へ接続する。",
+      "bodyEn": "The main idea makes budget pressure visible as weave density, star emergence and afterglow rather than hiding a quality shift. The derivative maps an anchor to local colour and a delayed triad, then saves and replays it.",
+      "links": [
+        {
+          "label": "Main sample",
+          "url": "outputs/2026-12-07_adaptive_quality_light_weave.html"
+        },
+        {
+          "label": "Derived sample",
+          "url": "outputs/2026-12-07_harmonic_anchor_choir.html"
+        }
+      ]
+    },
+    {
+      "title": "制作に使えそうな技術メモ",
+      "titleEn": "Production note",
+      "body": "適応品質は『fpsが落ちたら全てを下げる』でなく、計測値のEMA、上下限、hysteresis、最小品質を持たせる。先に落とす候補を、splat数、raymarch step、後段解像度、粒子更新頻度、shadow品質に分け、意味の核である入力・音・共有スコアを残す。WebGLではtimer queryが使えない場面もあるので、最小版はrequestAnimationFrame間隔でよい。WebGPUへ進むときも、同じquality値をuniformにして表現パラメータと結べば、バックエンド差を吸収しやすい。",
+      "bodyEn": "Use an EMA, bounds, hysteresis and a quality floor. Degrade splat count, ray steps, post resolution, particle updates and shadows in priority order while preserving interaction, sound and score state. A frame-time estimate is enough for a minimal WebGL version.",
+      "links": [
+        {
+          "label": "three.js adaptive quality PR",
+          "url": "https://github.com/mrdoob/three.js/pull/35822"
+        },
+        {
+          "label": "PlayCanvas WebGPU guide",
+          "url": "https://developer.playcanvas.com/user-manual/graphics/webgpu/"
+        }
+      ]
+    },
+    {
+      "title": "明日以降ウォッチする対象",
+      "titleEn": "Watch next",
+      "body": "three.js #35822 の測定対象・制御対象とr188取り込み状況、#35810 のSHデータ取り出し方、#35807/#35801のSplat APIを追う。PlayCanvasではWebGPU/WebGL2を跨ぐ品質切替とXR CPU depthの実機差、Babylonでは最新リリースの深度・透明物更新を見る。制作者事例は、品質変更を『待ち時間』ではなく物語の変調にしている作品を継続収集する。",
+      "bodyEn": "Watch the r188 landing and the specific controls in #35822, SH data access in #35810, Splat APIs, cross-backend quality changes, real-device XR depth differences and creative work that narrates quality variation.",
+      "links": [
+        {
+          "label": "three.js PR list",
+          "url": "https://github.com/mrdoob/three.js/pulls"
+        },
+        {
+          "label": "Babylon.js releases",
+          "url": "https://github.com/BabylonJS/Babylon.js/releases"
+        }
+      ]
+    },
+    {
+      "title": "試すならこれ",
+      "titleEn": "If you try one thing",
+      "body": "まず [Adaptive Quality Light Weave](../outputs/2026-12-07_adaptive_quality_light_weave.html) を開き、dragで糸の流れを作り、Qでauto/fixedを比べる。autoでは計測したフレーム時間が質の値へ緩やかに反映される。次の30分でrenderer実測値に接続し、次の半日でqualityをSplat数と後段解像度の2軸へ分ける。",
+      "bodyEn": "Open the main study, drag to set the wind, and compare auto and fixed Q modes. Next connect a renderer measurement, then split quality into splat count and post-resolution axes.",
+      "links": [
+        {
+          "label": "Open main prototype",
+          "url": "outputs/2026-12-07_adaptive_quality_light_weave.html"
+        }
+      ]
+    },
+    {
+      "title": "進行マップ",
+      "titleEn": "Progress map",
+      "body": "ネタ収集: three.jsのadaptive quality / voxel SH / Splat、PlayCanvas移行資料、Babylon release、AfterlightとShades and Waves。アイデア検討: qualityを隠すのでなく織り目、色、残響、音の作曲規則にする。サンプル実装: Adaptive Quality Light Weave と Harmonic Anchor Choir。結果の検証: JSON、inline script、gallery/day生成とPages publish。継続案件=実depth/motion/normalとshared score。新規案件=予算値と局所SHを共通のpalette/音へ。寝かせる案件=BVH GI、XR multiviewの本番化、大規模asset streaming。短期=2軸quality、中長期=実環境係数を複数来場者の譜面へmerge。",
+      "bodyEn": "Collect sources, make budget a compositional rule, build two studies, then validate and publish. Continue real buffers/shared scores, start budget-plus-SH palettes, and defer heavy GI, production multiview and streaming."
+    },
+    {
+      "title": "俯瞰メモ",
+      "titleEn": "Bird's-eye memo",
+      "body": "11月末の履歴採否、今週の深度・法線・XR layer・URL scoreの流れに、今日は『どれだけ描くか』を足した。TAAのconfidence、XR depthのvalidity、SplatのLOD、SHの局所色、計測予算はいずれも情報をいつ・どこで残すかの重みである。これを品質設定の裏側に閉じず、光の密度・和音・観客間の距離として可視化すれば、デバイス差は作品の変奏になる。",
+      "bodyEn": "Temporal confidence, XR depth validity, splat LOD, local SH and a measured budget are all weights for deciding where and when information survives. Making them audible and visible turns device variance into artistic variation."
+    },
+    {
+      "title": "今日のミニ試作候補",
+      "titleEn": "Today's mini prototype candidate",
+      "body": "本命 [Adaptive Quality Light Weave](../outputs/2026-12-07_adaptive_quality_light_weave.html) は、生のWebGL fragment shaderでframe-time EMAをqualityに変え、織り目密度と残響の読みを変える。Qで固定して差を確認でき、次はSplat数・post解像度へ分解する。派生 [Harmonic Anchor Choir](../outputs/2026-12-07_harmonic_anchor_choir.html) は、clickアンカーを色と遅延三和音にし、S/Rで保存・再演する。次はSH係数/環境方向と実FFTへ接続する。",
+      "bodyEn": "Adaptive Quality Light Weave uses a raw WebGL fragment shader and a frame-time EMA to change weave density. Harmonic Anchor Choir maps clicks to colour and delayed triads, then saves/replays the score. Next connect real SH/environment directions and FFT.",
+      "links": [
+        {
+          "label": "Main prototype",
+          "url": "outputs/2026-12-07_adaptive_quality_light_weave.html"
+        },
+        {
+          "label": "Derived prototype",
+          "url": "outputs/2026-12-07_harmonic_anchor_choir.html"
+        }
+      ]
+    },
+    {
+      "title": "サンプルデータの可能性と組み合わせ考察",
+      "titleEn": "Possibilities for the sample data and combinations",
+      "body": "本命のframe-time EMA、quality、pointer風、click時刻と、派生のanchor座標・色・和音列を共通scoreへ入れられる。Web Audio analyserなら低域を織り目の太さ、中高域を星の密度へ、MediaPipeなら手首の回転を環境方向へ、WebXRならgaze/depthを実アンカーへ、LightProbeGridのSHを場所ごとのpaletteへ接続できる。ブランド展示では来場者の端末性能差さえ、淡い糸・濃い和音という参加ログに変換できる。",
+      "bodyEn": "Frame-time EMA, quality, wind, clicks and harmonic anchors can form one score. Combine it with analyser bands, MediaPipe wrist orientation, WebXR gaze/depth and LightProbeGrid SH palettes to make even device variance meaningful in an installation or brand experience."
+    }
+  ]
+}

@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>適応品質を、ほどけたり密になる光の織物へ | 2026-12-07</title>
+  <style>
+    :root {
+      --bg0: #07111a;
+      --bg1: #102338;
+      --panel: rgba(9, 20, 31, 0.84);
+      --panel-2: rgba(255, 255, 255, 0.04);
+      --line: rgba(126, 228, 255, 0.12);
+      --text: #ebf8ff;
+      --muted: #9ab6c8;
+      --accent: #7ce4ff;
+      --accent2: #ffd868;
+      --shadow: rgba(0, 0, 0, 0.32);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Avenir Next", "Hiragino Sans", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 16% 18%, rgba(124, 228, 255, 0.16), transparent 24%),
+        radial-gradient(circle at 84% 10%, rgba(255, 216, 104, 0.12), transparent 20%),
+        linear-gradient(180deg, var(--bg1), var(--bg0));
+    }
+
+    .shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    .hero,
+    .detail-block,
+    .preview,
+    .day-nav {
+      border-radius: 24px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: 0 18px 42px var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .hero {
+      padding: 28px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      line-height: 1.15;
+    }
+
+    .hero p,
+    .detail-block p,
+    .detail-block li {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .en-copy,
+    .heading-pair-secondary,
+    .hero-subtitle {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .heading-pair {
+      display: grid;
+      gap: 4px;
+    }
+
+    .hero-subtitle {
+      margin: 0 0 12px;
+      font-size: 1rem;
+    }
+
+    .date {
+      margin: 0 0 10px;
+      color: var(--accent2);
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .actions,
+    .day-nav {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .actions {
+      margin-top: 18px;
+    }
+
+    .primary,
+    .secondary-link,
+    .day-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 14px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .primary {
+      background: linear-gradient(135deg, var(--accent), #8effc8);
+      color: #062334;
+    }
+
+    .secondary-link,
+    .day-link {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .day-nav {
+      justify-content: space-between;
+      margin-top: 18px;
+      padding: 18px;
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+    .stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .detail-block {
+      padding: 22px;
+    }
+
+    .detail-block h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    .link-list {
+      display: grid;
+      gap: 8px;
+      padding-left: 18px;
+      margin: 12px 0 0;
+    }
+
+    .link-list a {
+      color: var(--accent);
+    }
+
+    .sample-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .sample-item {
+      padding: 16px;
+      border-radius: 18px;
+      background: var(--panel-2);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .sample-item-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sample-item h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .sample-item p {
+      margin: 0;
+    }
+
+    .preview {
+      padding: 18px;
+      position: sticky;
+      top: 20px;
+      height: fit-content;
+    }
+
+    .preview h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    iframe {
+      width: 100%;
+      height: 520px;
+      border: 0;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.25);
+    }
+
+    @media (max-width: 960px) {
+      .content {
+        grid-template-columns: 1fr;
+      }
+
+      .preview {
+        position: static;
+      }
+
+      iframe {
+        height: 420px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <p class="date">2026.12.07</p>
+      <h1>適応品質を、ほどけたり密になる光の織物へ</h1>
+      <p class="hero-subtitle">Turn adaptive quality into a light weave that loosens and tightens</p>
+      <p>three.js r188のmeasured-budget adaptive quality、ボクセルL2 SH、Gaussian Splatの更新を軸に、負荷に応じた品質変化を光の織り目として見せるWebGL試作と、局所色を音の三和音として持ち運べる派生試作を実装した。</p>
+      <p class="en-copy">Using three.js r188 measured-budget adaptive quality, voxel L2 SH and Gaussian Splat work as cues, we built a WebGL light weave that exposes quality changes and a portable harmonic-anchor score study.</p>
+      <div class="actions">
+        <a class="primary" href="../outputs/2026-12-07_harmonic_anchor_choir.html">代表サンプルを開く / Open sample</a>
+        <a class="secondary-link" href="../index.html">一覧へ戻る / Back to archive</a>
+      </div>
+    </section>
+
+    <nav class="day-nav" aria-label="日付移動">
+      <a class="day-link" href="../days/2026-12-06.html">← 2026.12.06</a>
+      <span class="day-link">最新日 / Latest</span>
+    </nav>
+
+    <section class="content">
+      <div class="stack">
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">この日のサンプル</span><span class="heading-pair-secondary">Samples for this day</span></span></h2>
+          <div class="sample-list">
+            
+        <article class="sample-item">
+          <div class="sample-item-head">
+            <div>
+              <h3>Harmonic Anchor Choir</h3>
+              <p></p>
+            </div>
+            <a class="secondary-link" href="../outputs/2026-12-07_harmonic_anchor_choir.html">開く / Open</a>
+          </div>
+        </article>
+      
+        <article class="sample-item">
+          <div class="sample-item-head">
+            <div>
+              <h3>Adaptive Quality Light Weave</h3>
+              <p></p>
+            </div>
+            <a class="secondary-link" href="../outputs/2026-12-07_adaptive_quality_light_weave.html">開く / Open</a>
+          </div>
+        </article>
+      
+          </div>
+        </section>
+        
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">今日の重要トピック</span><span class="heading-pair-secondary">Key topics today</span></span></h2>
+          <p>1) three.js #35822 は計測した予算をもとに品質を適応させる addon と例を提案しており、品質を固定値でなくフレームごとの意思決定として扱える。2) r188 は12月16日予定、84%完了で、GPU常駐の voxel-traced L2 SH LightProbeGrid baker (#35810) と WebGPU compute PMREM を含む。3) Gaussian Splat には blur compensation (#35807) と base color に対する SH (#35801) が並び、距離・方向・局所照明を『情報量の配分』として設計できる。4) PlayCanvas の WebGPU移行資料はWebGL2との併存を前提にし、展示用には明示的なフォールバックが必要。5) Babylon.js はリリースを継続追跡し、深度・alpha・atmosphereの変更を同じ表示条件で比較する。</p>
+          <p class="en-copy">three.js proposes measured-budget adaptive quality while r188 continues voxel L2 SH and compute PMREM work. Splat blur/SH work, explicit WebGL2/WebGPU fallbacks and Babylon release changes make information-budget design a practical creative concern.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://github.com/mrdoob/three.js/pull/35822" target="_blank" rel="noreferrer">three.js PR #35822</a></li>
+          
+            <li><a href="https://github.com/mrdoob/three.js/milestone/101" target="_blank" rel="noreferrer">r188 milestone</a></li>
+          
+            <li><a href="https://developer.playcanvas.com/user-manual/graphics/webgpu/" target="_blank" rel="noreferrer">PlayCanvas migration guide</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">注目事例と何が面白いか</span><span class="heading-pair-secondary">Notable example and why it matters</span></span></h2>
+          <p>Afterlight は、少ない操作語彙（drag、pulse、world切替）を粒子・音・画像保存・共有リンクまで連結する。Shades and Waves は GLSL と Strudel を一画面へ置き、mic / webcam / Strudel FFT をシェーダーuniformとして渡し、録画まで含める。両者に共通するのは、レンダリングの状態を鑑賞用の絵だけで終わらせず、演奏・記録・再演の媒体に変える点である。</p>
+          <p class="en-copy">Afterlight connects a small gesture vocabulary to particles, sound, capture and sharing. Shades and Waves makes shader state playable, recordable and feedable from live audio/video inputs.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://dbaney.com/afterlight/" target="_blank" rel="noreferrer">Afterlight</a></li>
+          
+            <li><a href="https://github.com/tass-suderman/shades-and-waves" target="_blank" rel="noreferrer">Shades and Waves</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">表現・インタラクションのアイデア</span><span class="heading-pair-secondary">Expression and interaction idea</span></span></h2>
+          <p>本命は、目標フレーム時間を超えると解像度そのものではなく『織り目の密度』を粗くし、青い糸の間隔・星の出現・残響の読みを変える。性能劣化を隠すのではなく、会場の呼吸に見せる設計である。派生は click の位置を局所SHの簡易代理として色・3音の音程・遅延へ変換し、SでURLに保存、Rで再演する。次に足すなら実際のLightProbeGridのSH係数または環境マップ方向を同じ三和音へ接続する。</p>
+          <p class="en-copy">The main idea makes budget pressure visible as weave density, star emergence and afterglow rather than hiding a quality shift. The derivative maps an anchor to local colour and a delayed triad, then saves and replays it.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="outputs/2026-12-07_adaptive_quality_light_weave.html" target="_blank" rel="noreferrer">Main sample</a></li>
+          
+            <li><a href="outputs/2026-12-07_harmonic_anchor_choir.html" target="_blank" rel="noreferrer">Derived sample</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">制作に使えそうな技術メモ</span><span class="heading-pair-secondary">Production note</span></span></h2>
+          <p>適応品質は『fpsが落ちたら全てを下げる』でなく、計測値のEMA、上下限、hysteresis、最小品質を持たせる。先に落とす候補を、splat数、raymarch step、後段解像度、粒子更新頻度、shadow品質に分け、意味の核である入力・音・共有スコアを残す。WebGLではtimer queryが使えない場面もあるので、最小版はrequestAnimationFrame間隔でよい。WebGPUへ進むときも、同じquality値をuniformにして表現パラメータと結べば、バックエンド差を吸収しやすい。</p>
+          <p class="en-copy">Use an EMA, bounds, hysteresis and a quality floor. Degrade splat count, ray steps, post resolution, particle updates and shadows in priority order while preserving interaction, sound and score state. A frame-time estimate is enough for a minimal WebGL version.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://github.com/mrdoob/three.js/pull/35822" target="_blank" rel="noreferrer">three.js adaptive quality PR</a></li>
+          
+            <li><a href="https://developer.playcanvas.com/user-manual/graphics/webgpu/" target="_blank" rel="noreferrer">PlayCanvas WebGPU guide</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">明日以降ウォッチする対象</span><span class="heading-pair-secondary">Watch next</span></span></h2>
+          <p>three.js #35822 の測定対象・制御対象とr188取り込み状況、#35810 のSHデータ取り出し方、#35807/#35801のSplat APIを追う。PlayCanvasではWebGPU/WebGL2を跨ぐ品質切替とXR CPU depthの実機差、Babylonでは最新リリースの深度・透明物更新を見る。制作者事例は、品質変更を『待ち時間』ではなく物語の変調にしている作品を継続収集する。</p>
+          <p class="en-copy">Watch the r188 landing and the specific controls in #35822, SH data access in #35810, Splat APIs, cross-backend quality changes, real-device XR depth differences and creative work that narrates quality variation.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://github.com/mrdoob/three.js/pulls" target="_blank" rel="noreferrer">three.js PR list</a></li>
+          
+            <li><a href="https://github.com/BabylonJS/Babylon.js/releases" target="_blank" rel="noreferrer">Babylon.js releases</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">試すならこれ</span><span class="heading-pair-secondary">If you try one thing</span></span></h2>
+          <p>まず [Adaptive Quality Light Weave](../outputs/2026-12-07_adaptive_quality_light_weave.html) を開き、dragで糸の流れを作り、Qでauto/fixedを比べる。autoでは計測したフレーム時間が質の値へ緩やかに反映される。次の30分でrenderer実測値に接続し、次の半日でqualityをSplat数と後段解像度の2軸へ分ける。</p>
+          <p class="en-copy">Open the main study, drag to set the wind, and compare auto and fixed Q modes. Next connect a renderer measurement, then split quality into splat count and post-resolution axes.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="outputs/2026-12-07_adaptive_quality_light_weave.html" target="_blank" rel="noreferrer">Open main prototype</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">進行マップ</span><span class="heading-pair-secondary">Progress map</span></span></h2>
+          <p>ネタ収集: three.jsのadaptive quality / voxel SH / Splat、PlayCanvas移行資料、Babylon release、AfterlightとShades and Waves。アイデア検討: qualityを隠すのでなく織り目、色、残響、音の作曲規則にする。サンプル実装: Adaptive Quality Light Weave と Harmonic Anchor Choir。結果の検証: JSON、inline script、gallery/day生成とPages publish。継続案件=実depth/motion/normalとshared score。新規案件=予算値と局所SHを共通のpalette/音へ。寝かせる案件=BVH GI、XR multiviewの本番化、大規模asset streaming。短期=2軸quality、中長期=実環境係数を複数来場者の譜面へmerge。</p>
+          <p class="en-copy">Collect sources, make budget a compositional rule, build two studies, then validate and publish. Continue real buffers/shared scores, start budget-plus-SH palettes, and defer heavy GI, production multiview and streaming.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">俯瞰メモ</span><span class="heading-pair-secondary">Bird's-eye memo</span></span></h2>
+          <p>11月末の履歴採否、今週の深度・法線・XR layer・URL scoreの流れに、今日は『どれだけ描くか』を足した。TAAのconfidence、XR depthのvalidity、SplatのLOD、SHの局所色、計測予算はいずれも情報をいつ・どこで残すかの重みである。これを品質設定の裏側に閉じず、光の密度・和音・観客間の距離として可視化すれば、デバイス差は作品の変奏になる。</p>
+          <p class="en-copy">Temporal confidence, XR depth validity, splat LOD, local SH and a measured budget are all weights for deciding where and when information survives. Making them audible and visible turns device variance into artistic variation.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">今日のミニ試作候補</span><span class="heading-pair-secondary">Today's mini prototype candidate</span></span></h2>
+          <p>本命 [Adaptive Quality Light Weave](../outputs/2026-12-07_adaptive_quality_light_weave.html) は、生のWebGL fragment shaderでframe-time EMAをqualityに変え、織り目密度と残響の読みを変える。Qで固定して差を確認でき、次はSplat数・post解像度へ分解する。派生 [Harmonic Anchor Choir](../outputs/2026-12-07_harmonic_anchor_choir.html) は、clickアンカーを色と遅延三和音にし、S/Rで保存・再演する。次はSH係数/環境方向と実FFTへ接続する。</p>
+          <p class="en-copy">Adaptive Quality Light Weave uses a raw WebGL fragment shader and a frame-time EMA to change weave density. Harmonic Anchor Choir maps clicks to colour and delayed triads, then saves/replays the score. Next connect real SH/environment directions and FFT.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="outputs/2026-12-07_adaptive_quality_light_weave.html" target="_blank" rel="noreferrer">Main prototype</a></li>
+          
+            <li><a href="outputs/2026-12-07_harmonic_anchor_choir.html" target="_blank" rel="noreferrer">Derived prototype</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">サンプルデータの可能性と組み合わせ考察</span><span class="heading-pair-secondary">Possibilities for the sample data and combinations</span></span></h2>
+          <p>本命のframe-time EMA、quality、pointer風、click時刻と、派生のanchor座標・色・和音列を共通scoreへ入れられる。Web Audio analyserなら低域を織り目の太さ、中高域を星の密度へ、MediaPipeなら手首の回転を環境方向へ、WebXRならgaze/depthを実アンカーへ、LightProbeGridのSHを場所ごとのpaletteへ接続できる。ブランド展示では来場者の端末性能差さえ、淡い糸・濃い和音という参加ログに変換できる。</p>
+          <p class="en-copy">Frame-time EMA, quality, wind, clicks and harmonic anchors can form one score. Combine it with analyser bands, MediaPipe wrist orientation, WebXR gaze/depth and LightProbeGrid SH palettes to make even device variance meaningful in an installation or brand experience.</p>
+          
+        </section>
+      
+        
+              <section class="detail-block">
+                <h2><span class="heading-pair"><span class="heading-pair-primary">参考リンク</span><span class="heading-pair-secondary">Reference links</span></span></h2>
+                
+    <ul class="link-list">
+      
+            <li><a href="https://github.com/mrdoob/three.js/pulls" target="_blank" rel="noreferrer">three.js open pull requests</a></li>
+          
+            <li><a href="https://github.com/mrdoob/three.js/pull/35822" target="_blank" rel="noreferrer">three.js measured-budget adaptive quality PR #35822</a></li>
+          
+            <li><a href="https://github.com/mrdoob/three.js/pull/35810" target="_blank" rel="noreferrer">three.js LightProbeGridVoxelBaker PR #35810</a></li>
+          
+            <li><a href="https://github.com/mrdoob/three.js/pull/35807" target="_blank" rel="noreferrer">three.js GaussianSplat blur compensation PR #35807</a></li>
+          
+            <li><a href="https://github.com/mrdoob/three.js/milestone/101" target="_blank" rel="noreferrer">three.js r188 milestone</a></li>
+          
+            <li><a href="https://developer.playcanvas.com/user-manual/graphics/webgpu/" target="_blank" rel="noreferrer">PlayCanvas WebGL2/WebGPU migration guide</a></li>
+          
+            <li><a href="https://github.com/BabylonJS/Babylon.js/releases" target="_blank" rel="noreferrer">Babylon.js releases</a></li>
+          
+            <li><a href="https://dbaney.com/afterlight/" target="_blank" rel="noreferrer">Afterlight interactive WebGL/Web Audio art</a></li>
+          
+            <li><a href="https://github.com/tass-suderman/shades-and-waves" target="_blank" rel="noreferrer">Shades and Waves GLSL + Strudel playground</a></li>
+          
+            <li><a href="outputs/2026-12-07_adaptive_quality_light_weave.html" target="_blank" rel="noreferrer">Main prototype: Adaptive Quality Light Weave</a></li>
+          
+            <li><a href="outputs/2026-12-07_harmonic_anchor_choir.html" target="_blank" rel="noreferrer">Derived prototype: Harmonic Anchor Choir</a></li>
+          
+    </ul>
+  
+              </section>
+            
+      </div>
+
+      <aside class="preview">
+        <h2><span class="heading-pair"><span class="heading-pair-primary">サンプルプレビュー</span><span class="heading-pair-secondary">Sample preview</span></span></h2>
+        <iframe src="../outputs/2026-12-07_harmonic_anchor_choir.html" loading="lazy" title="Harmonic Anchor Choir"></iframe>
+      </aside>
+    </section>
+  </main>
+</body>
+</html>
