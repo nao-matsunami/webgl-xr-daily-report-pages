@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>深度精度と更新範囲を、遠景まで鳴る光の層へ | 2026-12-08</title>
+  <style>
+    :root {
+      --bg0: #07111a;
+      --bg1: #102338;
+      --panel: rgba(9, 20, 31, 0.84);
+      --panel-2: rgba(255, 255, 255, 0.04);
+      --line: rgba(126, 228, 255, 0.12);
+      --text: #ebf8ff;
+      --muted: #9ab6c8;
+      --accent: #7ce4ff;
+      --accent2: #ffd868;
+      --shadow: rgba(0, 0, 0, 0.32);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Avenir Next", "Hiragino Sans", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 16% 18%, rgba(124, 228, 255, 0.16), transparent 24%),
+        radial-gradient(circle at 84% 10%, rgba(255, 216, 104, 0.12), transparent 20%),
+        linear-gradient(180deg, var(--bg1), var(--bg0));
+    }
+
+    .shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    .hero,
+    .detail-block,
+    .preview,
+    .day-nav {
+      border-radius: 24px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: 0 18px 42px var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .hero {
+      padding: 28px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      line-height: 1.15;
+    }
+
+    .hero p,
+    .detail-block p,
+    .detail-block li {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .en-copy,
+    .heading-pair-secondary,
+    .hero-subtitle {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .heading-pair {
+      display: grid;
+      gap: 4px;
+    }
+
+    .hero-subtitle {
+      margin: 0 0 12px;
+      font-size: 1rem;
+    }
+
+    .date {
+      margin: 0 0 10px;
+      color: var(--accent2);
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .actions,
+    .day-nav {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .actions {
+      margin-top: 18px;
+    }
+
+    .primary,
+    .secondary-link,
+    .day-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 14px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .primary {
+      background: linear-gradient(135deg, var(--accent), #8effc8);
+      color: #062334;
+    }
+
+    .secondary-link,
+    .day-link {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .day-nav {
+      justify-content: space-between;
+      margin-top: 18px;
+      padding: 18px;
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+    .stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .detail-block {
+      padding: 22px;
+    }
+
+    .detail-block h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    .link-list {
+      display: grid;
+      gap: 8px;
+      padding-left: 18px;
+      margin: 12px 0 0;
+    }
+
+    .link-list a {
+      color: var(--accent);
+    }
+
+    .sample-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .sample-item {
+      padding: 16px;
+      border-radius: 18px;
+      background: var(--panel-2);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .sample-item-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sample-item h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .sample-item p {
+      margin: 0;
+    }
+
+    .preview {
+      padding: 18px;
+      position: sticky;
+      top: 20px;
+      height: fit-content;
+    }
+
+    .preview h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    iframe {
+      width: 100%;
+      height: 520px;
+      border: 0;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.25);
+    }
+
+    @media (max-width: 960px) {
+      .content {
+        grid-template-columns: 1fr;
+      }
+
+      .preview {
+        position: static;
+      }
+
+      iframe {
+        height: 420px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <p class="date">2026.12.08</p>
+      <h1>深度精度と更新範囲を、遠景まで鳴る光の層へ</h1>
+      <p class="hero-subtitle">Turn depth precision and update ranges into luminous layers that ring into the distance</p>
+      <p>three.js の属性更新範囲の結合と render-target 計測、PlayCanvas の Gaussian Splat reverse-Z を手掛かりに、遠方の深度差と部分更新を隠れた最適化でなく、空間の灯層と演奏規則として見せる2本の軽量試作を作成した。</p>
+      <p class="en-copy">Prompted by three.js attribute-update coalescing and render-target metrics plus PlayCanvas Gaussian Splat reverse-Z, two lightweight studies make depth precision and partial updates visible as spatial light and performance rules.</p>
+      <div class="actions">
+        <a class="primary" href="../outputs/2026-12-08_reverse_depth_lantern_field.html">代表サンプルを開く / Open sample</a>
+        <a class="secondary-link" href="../index.html">一覧へ戻る / Back to archive</a>
+      </div>
+    </section>
+
+    <nav class="day-nav" aria-label="日付移動">
+      <a class="day-link" href="../days/2026-12-07.html">← 2026.12.07</a>
+      <span class="day-link">最新日 / Latest</span>
+    </nav>
+
+    <section class="content">
+      <div class="stack">
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">この日のサンプル</span><span class="heading-pair-secondary">Samples for this day</span></span></h2>
+          <div class="sample-list">
+            
+        <article class="sample-item">
+          <div class="sample-item-head">
+            <div>
+              <h3>Reverse-Z Lantern Field</h3>
+              <p></p>
+            </div>
+            <a class="secondary-link" href="../outputs/2026-12-08_reverse_depth_lantern_field.html">開く / Open</a>
+          </div>
+        </article>
+      
+        <article class="sample-item">
+          <div class="sample-item-head">
+            <div>
+              <h3>Attribute Range Choir</h3>
+              <p></p>
+            </div>
+            <a class="secondary-link" href="../outputs/2026-12-08_attribute_range_choir.html">開く / Open</a>
+          </div>
+        </article>
+      
+          </div>
+        </section>
+        
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">今日の重要トピック</span><span class="heading-pair-secondary">Key topics today</span></span></h2>
+          <p>1) three.js #35858 は attribute update range の結合を提案し、細切れの書換えをひとつの更新へ寄せる。2) #35877 は再確保した render target texture の Inspector memory 統計を更新する修正で、演出の品質制御を計測可能にする小さいが重要な足場である。3) PlayCanvas #10234 は Gaussian Splats を reverse-Z で描く提案。遠方ほど密になる深度精度を、Splat/大空間の破綻抑制へ使える。4) three.js r188 は12月16日予定・85%完了で、voxel L2 SH と compute PMREM を含む。5) Babylon.js の継続リリースも含め、深度の使い方を backend ごとに比較する段階に入った。</p>
+          <p class="en-copy">Three.js is coalescing attribute updates and correcting render-target memory metrics, while PlayCanvas proposes reverse-Z splat rendering. r188 remains on track with voxel L2 SH and compute PMREM, making depth and local-lighting comparisons timely.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://github.com/mrdoob/three.js/pulls" target="_blank" rel="noreferrer">three.js PR list (#35858, #35877)</a></li>
+          
+            <li><a href="https://github.com/playcanvas/engine/pull/10234" target="_blank" rel="noreferrer">PlayCanvas PR #10234</a></li>
+          
+            <li><a href="https://github.com/mrdoob/three.js/milestone/101" target="_blank" rel="noreferrer">r188 milestone</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">注目事例と何が面白いか</span><span class="heading-pair-secondary">Notable example and why it matters</span></span></h2>
+          <p>Creative Coding Lab の Shader Forge は、GLSLをその場で書き、注釈からsliderを作り、PNG/WebM/share linkまで出力する。技術の値を作者だけのデバッグ値にせず、鑑賞者が変調できる楽器にする点が重要だ。今回のreverse-Z/部分更新も、操作に応じた『遠景の持続』『触れた帯だけの発光』へ置換できる。</p>
+          <p class="en-copy">Shader Forge turns editable GLSL parameters into an instrument with export and sharing. Reverse-Z and partial-update behavior can similarly become visible persistence and localized light.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://jccl.me/playground/" target="_blank" rel="noreferrer">Creative Coding Lab</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">表現・インタラクションのアイデア</span><span class="heading-pair-secondary">Expression and interaction idea</span></span></h2>
+          <p>本命は遠景の微小な深度差を落とさないreverse-Zを、遠くの灯りほど残る『奥行きの記憶』へ翻訳する。Zで linear/reverse の見え方を切り替え、dragは視線、clickは奥行きアンカーになる。派生は pointer が触れた1本の帯だけを更新する合唱。GPU buffer の部分更新を、局所だけが応答し他は残響を保つ作曲ルールに読み替える。次は実Splatのcamera depthとGPU timestampを接続する。</p>
+          <p class="en-copy">The main study translates reverse-Z into a memory of distant lights. The derivative makes partial buffer updates a choir where only the touched lane responds while others sustain.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="outputs/2026-12-08_reverse_depth_lantern_field.html" target="_blank" rel="noreferrer">Main sample</a></li>
+          
+            <li><a href="outputs/2026-12-08_attribute_range_choir.html" target="_blank" rel="noreferrer">Derived sample</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">制作に使えそうな技術メモ</span><span class="heading-pair-secondary">Production note</span></span></h2>
+          <p>reverse-Z は通常の深度比較・clear depth・projection を一組で扱う必要があるため、既存パイプラインへ途中から混ぜない。大空間/Splatでは near plane を無闇に小さくするより、実機でZ-fightingとalpha sortを確認する。attribute更新は更新範囲を収集して近接範囲を結合し、1 frame あたりのupload 回数を観測する。品質制御はframe time、render-target memory、更新バイト数を別軸としてhysteresisをかける。</p>
+          <p class="en-copy">Reverse-Z requires coordinated depth comparison, clear depth and projection changes. For splats, validate z-fighting and alpha ordering on devices. Coalesce nearby attribute updates and measure upload count, frame time and target memory independently.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://developer.playcanvas.com/user-manual/graphics/webgpu/" target="_blank" rel="noreferrer">PlayCanvas migration guide</a></li>
+          
+            <li><a href="https://github.com/mrdoob/three.js/pulls" target="_blank" rel="noreferrer">three.js PR list</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">明日以降ウォッチする対象</span><span class="heading-pair-secondary">Watch next</span></span></h2>
+          <p>three.js #35858/#35877 のレビューとr188取り込み、PlayCanvas #10234 のAPI・透明合成・camera mode、#10253 のgsplat update-list管理を追う。Babylonでは深度、reverse-Z、透明物、XRでの互換性を比較する。作品事例は『最適化を演出として可視化する』ものを優先し、単なるfps比較は寝かせる。</p>
+          <p class="en-copy">Watch review and landing status for the new three.js and PlayCanvas work, especially API and transparent-compositing implications. Seek artwork that makes optimization perceptible rather than merely benchmarking it.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://github.com/playcanvas/engine/pulls" target="_blank" rel="noreferrer">PlayCanvas PR list</a></li>
+          
+            <li><a href="https://github.com/BabylonJS/Babylon.js/releases" target="_blank" rel="noreferrer">Babylon.js releases</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">試すならこれ</span><span class="heading-pair-secondary">If you try one thing</span></span></h2>
+          <p>まず Reverse-Z Lantern Field を開き、Zで linear/reverse を往復しつつdragして灯層のパースペクティブを変える。短期の次手は、three.js/PlayCanvasの実sceneにdepth prepassとGPU timerを足し、遠方Splat数・post解像度・history gainを分離した品質制御にする。</p>
+          <p class="en-copy">Open Reverse-Z Lantern Field, toggle Z and drag the gaze. Next, attach a depth prepass and GPU timer to a real scene, separating splat count, post resolution and history gain.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="outputs/2026-12-08_reverse_depth_lantern_field.html" target="_blank" rel="noreferrer">Open main prototype</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">進行マップ</span><span class="heading-pair-secondary">Progress map</span></span></h2>
+          <p>ネタ収集: three.jsのrange結合/メモリ統計、PlayCanvas reverse-Z Splat、r188、Babylon、Shader Forge。アイデア検討: depth precision=遠景の記憶、部分更新=局所だけ応答する合唱。サンプル実装: Reverse-Z Lantern Field と Attribute Range Choir。結果の検証: JSON/inline script/gallery生成/Pages publish。継続案件=実depth/motion/normalと携帯可能なscore。新規案件=Z精度・更新範囲・GPU計測を同一スコアへ。寝かせる案件=BVH GI、本番XR multiview、大型streaming。短期=実Splatにdepth計測。中長期=来場者ごとの注視深度を合奏へmerge。</p>
+          <p class="en-copy">Collect new engine changes, translate them into depth memory and local-response ideas, build two studies, then validate and publish. Continue real buffers/scores; defer heavy GI, production multiview and streaming.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">俯瞰メモ</span><span class="heading-pair-secondary">Bird's-eye memo</span></span></h2>
+          <p>11月末から積んだ履歴confidence、12月のdepth/normal/XR layer/品質適応に、今日は『どのデータをいつ更新するか』が加わった。depth precision、history validity、Splat LOD、render-target memory、attribute rangeは全て情報の解像度を配分する規則である。これを青い遠景の持続・触れた帯の和音・端末ごとの反応差として見せると、実装上の制約は会場固有の楽譜になる。</p>
+          <p class="en-copy">History confidence, depth/normal/XR layers and adaptive quality now meet a question of when data is updated. Their shared principle is allocating information resolution, which can become visible and audible site-specific variation.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">今日のミニ試作候補</span><span class="heading-pair-secondary">Today's mini prototype candidate</span></span></h2>
+          <p>本命 Reverse-Z Lantern Field はraw WebGLのfragment shaderで、linear/reverseの深度分布を44個の灯層へ読み替える。Zで比較でき、次は実scene depth / splat point sizeへ接続する。派生 Attribute Range Choir はCanvas/Web Audioで、pointerが触れる帯だけを明るく更新しclickで鐘を置く。次は実BufferAttribute updateRange とGPU upload回数を可視化する。</p>
+          <p class="en-copy">Reverse-Z Lantern Field maps two depth distributions to 44 light layers. Attribute Range Choir updates only the active visual lane and chimes on clicks; next connect real buffer update ranges and upload counts.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="outputs/2026-12-08_reverse_depth_lantern_field.html" target="_blank" rel="noreferrer">Main prototype</a></li>
+          
+            <li><a href="outputs/2026-12-08_attribute_range_choir.html" target="_blank" rel="noreferrer">Derived prototype</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">サンプルデータの可能性と組み合わせ考察</span><span class="heading-pair-secondary">Possibilities for the sample data and combinations</span></span></h2>
+          <p>灯層のdepth/色/アンカー時刻、帯ごとの更新量/持続/音程を共通scoreにできる。Web Audio analyserの帯域を各update rangeの太さへ、MediaPipeの手の奥行きをreverse-Zアンカーへ、WebXR gaze/depthを実際の灯層へ、SplatのLODとSH色をpaletteへ接続できる。展示では『人が見た遠さ』と『端末が更新した量』を重ねることで、空間の記憶と性能ログを一つの演奏記録にする。</p>
+          <p class="en-copy">Depth, colour, anchors, update amount, persistence and pitch can become one score. Combine analyser bands, MediaPipe depth, WebXR gaze/depth and splat LOD/SH palettes to unite spatial memory with a performance log.</p>
+          
+        </section>
+      
+        
+              <section class="detail-block">
+                <h2><span class="heading-pair"><span class="heading-pair-primary">参考リンク</span><span class="heading-pair-secondary">Reference links</span></span></h2>
+                
+    <ul class="link-list">
+      
+            <li><a href="https://github.com/mrdoob/three.js/pulls" target="_blank" rel="noreferrer">three.js open pull requests</a></li>
+          
+            <li><a href="https://github.com/mrdoob/three.js/milestone/101" target="_blank" rel="noreferrer">three.js r188 milestone</a></li>
+          
+            <li><a href="https://github.com/playcanvas/engine/pulls" target="_blank" rel="noreferrer">PlayCanvas engine pull requests</a></li>
+          
+            <li><a href="https://developer.playcanvas.com/user-manual/graphics/webgpu/" target="_blank" rel="noreferrer">PlayCanvas WebGL2/WebGPU migration guide</a></li>
+          
+            <li><a href="https://github.com/BabylonJS/Babylon.js/releases" target="_blank" rel="noreferrer">Babylon.js releases</a></li>
+          
+            <li><a href="https://jccl.me/playground/" target="_blank" rel="noreferrer">Creative Coding Lab interactive work</a></li>
+          
+            <li><a href="outputs/2026-12-08_reverse_depth_lantern_field.html" target="_blank" rel="noreferrer">Main prototype: Reverse-Z Lantern Field</a></li>
+          
+            <li><a href="outputs/2026-12-08_attribute_range_choir.html" target="_blank" rel="noreferrer">Derived prototype: Attribute Range Choir</a></li>
+          
+    </ul>
+  
+              </section>
+            
+      </div>
+
+      <aside class="preview">
+        <h2><span class="heading-pair"><span class="heading-pair-primary">サンプルプレビュー</span><span class="heading-pair-secondary">Sample preview</span></span></h2>
+        <iframe src="../outputs/2026-12-08_reverse_depth_lantern_field.html" loading="lazy" title="Reverse-Z Lantern Field"></iframe>
+      </aside>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,169 @@
+{
+  "date": "2026-12-08",
+  "headline": "深度精度と更新範囲を、遠景まで鳴る光の層へ",
+  "headlineEn": "Turn depth precision and update ranges into luminous layers that ring into the distance",
+  "summary": "three.js の属性更新範囲の結合と render-target 計測、PlayCanvas の Gaussian Splat reverse-Z を手掛かりに、遠方の深度差と部分更新を隠れた最適化でなく、空間の灯層と演奏規則として見せる2本の軽量試作を作成した。",
+  "summaryEn": "Prompted by three.js attribute-update coalescing and render-target metrics plus PlayCanvas Gaussian Splat reverse-Z, two lightweight studies make depth precision and partial updates visible as spatial light and performance rules.",
+  "links": [
+    {
+      "label": "three.js open pull requests",
+      "url": "https://github.com/mrdoob/three.js/pulls"
+    },
+    {
+      "label": "three.js r188 milestone",
+      "url": "https://github.com/mrdoob/three.js/milestone/101"
+    },
+    {
+      "label": "PlayCanvas engine pull requests",
+      "url": "https://github.com/playcanvas/engine/pulls"
+    },
+    {
+      "label": "PlayCanvas WebGL2/WebGPU migration guide",
+      "url": "https://developer.playcanvas.com/user-manual/graphics/webgpu/"
+    },
+    {
+      "label": "Babylon.js releases",
+      "url": "https://github.com/BabylonJS/Babylon.js/releases"
+    },
+    {
+      "label": "Creative Coding Lab interactive work",
+      "url": "https://jccl.me/playground/"
+    },
+    {
+      "label": "Main prototype: Reverse-Z Lantern Field",
+      "url": "outputs/2026-12-08_reverse_depth_lantern_field.html"
+    },
+    {
+      "label": "Derived prototype: Attribute Range Choir",
+      "url": "outputs/2026-12-08_attribute_range_choir.html"
+    }
+  ],
+  "sections": [
+    {
+      "title": "今日の重要トピック",
+      "titleEn": "Key topics today",
+      "body": "1) three.js #35858 は attribute update range の結合を提案し、細切れの書換えをひとつの更新へ寄せる。2) #35877 は再確保した render target texture の Inspector memory 統計を更新する修正で、演出の品質制御を計測可能にする小さいが重要な足場である。3) PlayCanvas #10234 は Gaussian Splats を reverse-Z で描く提案。遠方ほど密になる深度精度を、Splat/大空間の破綻抑制へ使える。4) three.js r188 は12月16日予定・85%完了で、voxel L2 SH と compute PMREM を含む。5) Babylon.js の継続リリースも含め、深度の使い方を backend ごとに比較する段階に入った。",
+      "bodyEn": "Three.js is coalescing attribute updates and correcting render-target memory metrics, while PlayCanvas proposes reverse-Z splat rendering. r188 remains on track with voxel L2 SH and compute PMREM, making depth and local-lighting comparisons timely.",
+      "links": [
+        {
+          "label": "three.js PR list (#35858, #35877)",
+          "url": "https://github.com/mrdoob/three.js/pulls"
+        },
+        {
+          "label": "PlayCanvas PR #10234",
+          "url": "https://github.com/playcanvas/engine/pull/10234"
+        },
+        {
+          "label": "r188 milestone",
+          "url": "https://github.com/mrdoob/three.js/milestone/101"
+        }
+      ]
+    },
+    {
+      "title": "注目事例と何が面白いか",
+      "titleEn": "Notable example and why it matters",
+      "body": "Creative Coding Lab の Shader Forge は、GLSLをその場で書き、注釈からsliderを作り、PNG/WebM/share linkまで出力する。技術の値を作者だけのデバッグ値にせず、鑑賞者が変調できる楽器にする点が重要だ。今回のreverse-Z/部分更新も、操作に応じた『遠景の持続』『触れた帯だけの発光』へ置換できる。",
+      "bodyEn": "Shader Forge turns editable GLSL parameters into an instrument with export and sharing. Reverse-Z and partial-update behavior can similarly become visible persistence and localized light.",
+      "links": [
+        {
+          "label": "Creative Coding Lab",
+          "url": "https://jccl.me/playground/"
+        }
+      ]
+    },
+    {
+      "title": "表現・インタラクションのアイデア",
+      "titleEn": "Expression and interaction idea",
+      "body": "本命は遠景の微小な深度差を落とさないreverse-Zを、遠くの灯りほど残る『奥行きの記憶』へ翻訳する。Zで linear/reverse の見え方を切り替え、dragは視線、clickは奥行きアンカーになる。派生は pointer が触れた1本の帯だけを更新する合唱。GPU buffer の部分更新を、局所だけが応答し他は残響を保つ作曲ルールに読み替える。次は実Splatのcamera depthとGPU timestampを接続する。",
+      "bodyEn": "The main study translates reverse-Z into a memory of distant lights. The derivative makes partial buffer updates a choir where only the touched lane responds while others sustain.",
+      "links": [
+        {
+          "label": "Main sample",
+          "url": "outputs/2026-12-08_reverse_depth_lantern_field.html"
+        },
+        {
+          "label": "Derived sample",
+          "url": "outputs/2026-12-08_attribute_range_choir.html"
+        }
+      ]
+    },
+    {
+      "title": "制作に使えそうな技術メモ",
+      "titleEn": "Production note",
+      "body": "reverse-Z は通常の深度比較・clear depth・projection を一組で扱う必要があるため、既存パイプラインへ途中から混ぜない。大空間/Splatでは near plane を無闇に小さくするより、実機でZ-fightingとalpha sortを確認する。attribute更新は更新範囲を収集して近接範囲を結合し、1 frame あたりのupload 回数を観測する。品質制御はframe time、render-target memory、更新バイト数を別軸としてhysteresisをかける。",
+      "bodyEn": "Reverse-Z requires coordinated depth comparison, clear depth and projection changes. For splats, validate z-fighting and alpha ordering on devices. Coalesce nearby attribute updates and measure upload count, frame time and target memory independently.",
+      "links": [
+        {
+          "label": "PlayCanvas migration guide",
+          "url": "https://developer.playcanvas.com/user-manual/graphics/webgpu/"
+        },
+        {
+          "label": "three.js PR list",
+          "url": "https://github.com/mrdoob/three.js/pulls"
+        }
+      ]
+    },
+    {
+      "title": "明日以降ウォッチする対象",
+      "titleEn": "Watch next",
+      "body": "three.js #35858/#35877 のレビューとr188取り込み、PlayCanvas #10234 のAPI・透明合成・camera mode、#10253 のgsplat update-list管理を追う。Babylonでは深度、reverse-Z、透明物、XRでの互換性を比較する。作品事例は『最適化を演出として可視化する』ものを優先し、単なるfps比較は寝かせる。",
+      "bodyEn": "Watch review and landing status for the new three.js and PlayCanvas work, especially API and transparent-compositing implications. Seek artwork that makes optimization perceptible rather than merely benchmarking it.",
+      "links": [
+        {
+          "label": "PlayCanvas PR list",
+          "url": "https://github.com/playcanvas/engine/pulls"
+        },
+        {
+          "label": "Babylon.js releases",
+          "url": "https://github.com/BabylonJS/Babylon.js/releases"
+        }
+      ]
+    },
+    {
+      "title": "試すならこれ",
+      "titleEn": "If you try one thing",
+      "body": "まず Reverse-Z Lantern Field を開き、Zで linear/reverse を往復しつつdragして灯層のパースペクティブを変える。短期の次手は、three.js/PlayCanvasの実sceneにdepth prepassとGPU timerを足し、遠方Splat数・post解像度・history gainを分離した品質制御にする。",
+      "bodyEn": "Open Reverse-Z Lantern Field, toggle Z and drag the gaze. Next, attach a depth prepass and GPU timer to a real scene, separating splat count, post resolution and history gain.",
+      "links": [
+        {
+          "label": "Open main prototype",
+          "url": "outputs/2026-12-08_reverse_depth_lantern_field.html"
+        }
+      ]
+    },
+    {
+      "title": "進行マップ",
+      "titleEn": "Progress map",
+      "body": "ネタ収集: three.jsのrange結合/メモリ統計、PlayCanvas reverse-Z Splat、r188、Babylon、Shader Forge。アイデア検討: depth precision=遠景の記憶、部分更新=局所だけ応答する合唱。サンプル実装: Reverse-Z Lantern Field と Attribute Range Choir。結果の検証: JSON/inline script/gallery生成/Pages publish。継続案件=実depth/motion/normalと携帯可能なscore。新規案件=Z精度・更新範囲・GPU計測を同一スコアへ。寝かせる案件=BVH GI、本番XR multiview、大型streaming。短期=実Splatにdepth計測。中長期=来場者ごとの注視深度を合奏へmerge。",
+      "bodyEn": "Collect new engine changes, translate them into depth memory and local-response ideas, build two studies, then validate and publish. Continue real buffers/scores; defer heavy GI, production multiview and streaming."
+    },
+    {
+      "title": "俯瞰メモ",
+      "titleEn": "Bird's-eye memo",
+      "body": "11月末から積んだ履歴confidence、12月のdepth/normal/XR layer/品質適応に、今日は『どのデータをいつ更新するか』が加わった。depth precision、history validity、Splat LOD、render-target memory、attribute rangeは全て情報の解像度を配分する規則である。これを青い遠景の持続・触れた帯の和音・端末ごとの反応差として見せると、実装上の制約は会場固有の楽譜になる。",
+      "bodyEn": "History confidence, depth/normal/XR layers and adaptive quality now meet a question of when data is updated. Their shared principle is allocating information resolution, which can become visible and audible site-specific variation."
+    },
+    {
+      "title": "今日のミニ試作候補",
+      "titleEn": "Today's mini prototype candidate",
+      "body": "本命 Reverse-Z Lantern Field はraw WebGLのfragment shaderで、linear/reverseの深度分布を44個の灯層へ読み替える。Zで比較でき、次は実scene depth / splat point sizeへ接続する。派生 Attribute Range Choir はCanvas/Web Audioで、pointerが触れる帯だけを明るく更新しclickで鐘を置く。次は実BufferAttribute updateRange とGPU upload回数を可視化する。",
+      "bodyEn": "Reverse-Z Lantern Field maps two depth distributions to 44 light layers. Attribute Range Choir updates only the active visual lane and chimes on clicks; next connect real buffer update ranges and upload counts.",
+      "links": [
+        {
+          "label": "Main prototype",
+          "url": "outputs/2026-12-08_reverse_depth_lantern_field.html"
+        },
+        {
+          "label": "Derived prototype",
+          "url": "outputs/2026-12-08_attribute_range_choir.html"
+        }
+      ]
+    },
+    {
+      "title": "サンプルデータの可能性と組み合わせ考察",
+      "titleEn": "Possibilities for the sample data and combinations",
+      "body": "灯層のdepth/色/アンカー時刻、帯ごとの更新量/持続/音程を共通scoreにできる。Web Audio analyserの帯域を各update rangeの太さへ、MediaPipeの手の奥行きをreverse-Zアンカーへ、WebXR gaze/depthを実際の灯層へ、SplatのLODとSH色をpaletteへ接続できる。展示では『人が見た遠さ』と『端末が更新した量』を重ねることで、空間の記憶と性能ログを一つの演奏記録にする。",
+      "bodyEn": "Depth, colour, anchors, update amount, persistence and pitch can become one score. Combine analyser bands, MediaPipe depth, WebXR gaze/depth and splat LOD/SH palettes to unite spatial memory with a performance log."
+    }
+  ]
+}
