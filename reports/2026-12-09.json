@@ -1,0 +1,161 @@
+{
+  "date": "2026-12-09",
+  "headline": "品質制御と深い残響を、触れられる深度のダブ空間へ",
+  "headlineEn": "Turn quality control and deep reverberation into a touchable depth-dub space",
+  "summary": "three.js の安全な初期化／HTML UI と、r188 の探針・Splat更新、PlayCanvas の低解像度スケーリングを手掛かりに、深度と性能の状態を重低音・残響・ディレイの変化として聴かせる本命試作と、局所更新を可視化する派生試作を実装した。",
+  "summaryEn": "Prompted by three.js safety/UI work, r188 probe and splat changes, and PlayCanvas low-resolution scaling, two studies turn depth and performance state into audible spatial behavior and visible local updates.",
+  "links": [
+    {
+      "label": "three.js open pull requests",
+      "url": "https://github.com/mrdoob/three.js/pulls"
+    },
+    {
+      "label": "three.js r188 milestone",
+      "url": "https://github.com/mrdoob/three.js/milestone/101"
+    },
+    {
+      "label": "PlayCanvas engine pull requests",
+      "url": "https://github.com/playcanvas/engine/pulls"
+    },
+    {
+      "label": "Babylon.js releases",
+      "url": "https://github.com/BabylonJS/Babylon.js/releases"
+    },
+    {
+      "label": "Afterlight — WebGL / Web Audio",
+      "url": "https://dbaney.com/projects/afterlight/"
+    },
+    {
+      "label": "Main prototype: Subbass Depth Dub",
+      "url": "outputs/2026-12-09_subbass_depth_dub.html"
+    },
+    {
+      "label": "Derived prototype: Probe Quality Tide",
+      "url": "outputs/2026-12-09_probe_quality_tide.html"
+    }
+  ],
+  "sections": [
+    {
+      "title": "今日の重要トピック",
+      "titleEn": "Key topics today",
+      "body": "1) three.js #35878 は HTMLMesh のbutton hoverを扱い、UIを3D/HTMLの境界で演出に入れる小さな改善。2) #35834 は失敗したrenderer初期化後のdispose / animation loopを安全にする。会場・端末差のある作品では、失敗も静かな代替モードへ落とすための基盤になる。3) r188では LightProbeGridVoxelBaker、Gaussian Splatのmip/spherical harmonicsが継続中。4) PlayCanvasはLowResScreenを提案し、解像度を粗くすることを明示的な表現パラメータにできる。5) Babylon.jsの継続リリースも含め、品質選択を隠れた最適化でなく鑑賞者に開くタイミングである。",
+      "bodyEn": "Three.js is improving HTML UI interaction and failure-safe renderer lifecycle while r188 continues probe and splat work. PlayCanvas makes low-resolution scaling explicit, inviting quality to become an expressive parameter.",
+      "links": [
+        {
+          "label": "three.js PR list",
+          "url": "https://github.com/mrdoob/three.js/pulls"
+        },
+        {
+          "label": "r188 milestone",
+          "url": "https://github.com/mrdoob/three.js/milestone/101"
+        },
+        {
+          "label": "PlayCanvas PR list",
+          "url": "https://github.com/playcanvas/engine/pulls"
+        }
+      ]
+    },
+    {
+      "title": "注目事例と何が面白いか",
+      "titleEn": "Notable example and why it matters",
+      "body": "David BaneyのAfterlightはWebGL shaderとWeb Audioを同じ操作から立ち上げる。音を映像のBGMにしない接続が有効で、今回もpointerの深度を低域のcutoff・音程・panに、速度をdelay feedbackに直結した。深度の値をそのまま可視化するより、身体で理解できる空間圧として返す。",
+      "bodyEn": "Afterlight treats WebGL and Web Audio as one interactive system. Here depth controls low-frequency cutoff, pitch and pan, while speed controls delay feedback.",
+      "links": [
+        {
+          "label": "Afterlight",
+          "url": "https://dbaney.com/projects/afterlight/"
+        }
+      ]
+    },
+    {
+      "title": "表現・インタラクションのアイデア",
+      "titleEn": "Expression and interaction idea",
+      "body": "本命は『深度ダブ』。dragで近景は明るく硬い、遠景は暗く重い低音へ変わり、横位置はステレオとping-pong delayを動かす。clickはサブベースの落下と光の衝撃波を置く。派生はLightProbe/低解像度の更新範囲を、触れた周囲だけ細かくなる潮目として表示する。次は実rendererのGPU timer、Splat数、post解像度をこの二つの楽器パラメータに結ぶ。",
+      "bodyEn": "The main ‘depth dub’ turns dragging into a spatial bass instrument. The derivative visualizes a local probe/update region as a tide of detail.",
+      "links": [
+        {
+          "label": "Main sample",
+          "url": "outputs/2026-12-09_subbass_depth_dub.html"
+        },
+        {
+          "label": "Derived sample",
+          "url": "outputs/2026-12-09_probe_quality_tide.html"
+        }
+      ]
+    },
+    {
+      "title": "制作に使えそうな技術メモ",
+      "titleEn": "Production note",
+      "body": "Web Audioはユーザー操作でAudioContextをresumeし、sub oscillatorは短いattackと長い指数減衰にする。低域をmasterへ直結し過ぎずlow-pass→stereo panner→convolver、別枝にfeedback付きdelayを置く。feedbackは0.7未満に制限して暴走を防ぐ。three.js/PlayCanvasでは品質を1本のsliderにせず、Splat数・render scale・history gain・audio voice数を別々にhysteresis制御する。初期化失敗時はCanvas版・無音版を残す。",
+      "bodyEn": "Resume AudioContext from user input, keep feedback bounded, and separate splat count, render scale, history gain and voice count under hysteresis. Keep a Canvas/silent fallback for failed graphics initialization.",
+      "links": [
+        {
+          "label": "three.js PR #35834 via PR list",
+          "url": "https://github.com/mrdoob/three.js/pulls"
+        },
+        {
+          "label": "PlayCanvas WebGPU guide",
+          "url": "https://developer.playcanvas.com/user-manual/graphics/webgpu/"
+        }
+      ]
+    },
+    {
+      "title": "明日以降ウォッチする対象",
+      "titleEn": "Watch next",
+      "body": "three.js #35878/#35834 のreview・landing、r188のLightProbeGrid/compute PMREMとGaussian Splatのmip・SHのAPIを追う。PlayCanvasではLowResScreenとSplatの深度／透明合成を見比べる。BabylonではWebGPU初期化失敗、音・XR切替のfallback例を探す。事例は『品質差を見せることが物語になる』作品を優先する。",
+      "bodyEn": "Watch landing/API details for the three.js work and r188, then compare low-res, splat-depth and fallback behavior across engines.",
+      "links": [
+        {
+          "label": "Babylon.js releases",
+          "url": "https://github.com/BabylonJS/Babylon.js/releases"
+        }
+      ]
+    },
+    {
+      "title": "試すならこれ",
+      "titleEn": "If you try one thing",
+      "body": "Subbass Depth Dubを開き、START AUDIOを押してからゆっくりdragし、急に方向を変える。縦移動が低域の明るさと音程、横移動がpan/delay、速い操作が残響の密度へ変わる。次の短期実験は、このmappingを実sceneのcamera depthとframe timeへ置換すること。",
+      "bodyEn": "Open Subbass Depth Dub, enable audio, then drag slowly and sharply. Next replace its pointer inputs with scene depth and frame time.",
+      "links": [
+        {
+          "label": "Open main prototype",
+          "url": "outputs/2026-12-09_subbass_depth_dub.html"
+        }
+      ]
+    },
+    {
+      "title": "進行マップ",
+      "titleEn": "Progress map",
+      "body": "ネタ収集: three.js UI/lifecycle、r188 probe/Splat、PlayCanvas低解像度、Babylon、Afterlight。アイデア検討: 品質低下=退化でなく音場／灯りの編成変化。サンプル実装: Subbass Depth Dub と Probe Quality Tide。結果の検証: JSON、inline script、gallery生成、Pages publish。継続案件=実depth/motion/normalとURL score。新規案件=音響品質と描画品質の共通hysteresis。寝かせる案件=BVH GI、本番XR multiview、大型asset streaming。短期=GPU計測をaudioへ。中長期=複数来場者の深度アンカーを空間合奏へmerge。",
+      "bodyEn": "Research engine changes, translate quality to arrangement, build and validate two studies. Continue real buffers and portable scores; defer heavy GI, production multiview and streaming."
+    },
+    {
+      "title": "俯瞰メモ",
+      "titleEn": "Bird's-eye memo",
+      "body": "11月末からの履歴confidence、12月のdepth/normal/XR layer/品質適応／部分更新は、すべて『何をどの精度でいつ残すか』の問題だった。今日加えた重低音と残響はその時間差を聴覚の余韻へ移す接着剤になる。Splatのmip、LightProbeの局所色、深度履歴、delay feedbackを共通のconfidence scoreで動かすと、端末性能の差を会場固有の編曲として扱える。",
+      "bodyEn": "History confidence, depth layers, adaptive quality and partial updates all decide what remains at what fidelity. Deep audio feedback can make that temporal choice audible."
+    },
+    {
+      "title": "今日のミニ試作候補",
+      "titleEn": "Today's mini prototype candidate",
+      "body": "本命 Subbass Depth Dub はCanvasの灯層とWeb Audioのsine sub bass、low-pass、stereo panner、convolver reverb、feedback delayを結んだ最小実装。操作で音色・音程・空間効果が変わる。前回のチャイム／短い和音とは異なり、今回は34–165Hz付近の単音サブベース、長い減衰、暗い残響、左右に跳ねるdelayを主役にした。次はscene depthとGPU frame timeを入力にする。派生 Probe Quality Tide は無音のCanvas試作で、局所probe更新とadaptive densityを可視化し、Qでauto/fixedを比較できる。",
+      "bodyEn": "Subbass Depth Dub is a minimum Web Audio study with sub bass, filtering, panning, reverb and feedback delay. Unlike earlier chimes/triads it centers on a low mono bass voice and long spatial decay. Probe Quality Tide is a silent local-update density study.",
+      "links": [
+        {
+          "label": "Main prototype",
+          "url": "outputs/2026-12-09_subbass_depth_dub.html"
+        },
+        {
+          "label": "Derived prototype",
+          "url": "outputs/2026-12-09_probe_quality_tide.html"
+        }
+      ]
+    },
+    {
+      "title": "サンプルデータの可能性と組み合わせ考察",
+      "titleEn": "Possibilities for the sample data and combinations",
+      "body": "pointer座標、速度、click時刻、frame EMA、quality modeをevent scoreとしてURLへ保存できる。そこへカメラの深度マップ、MediaPipe手のz/速度、WebXR gaze/depth、SplatのLOD、ブランドの環境音や来場者の位置を足せば、同じ空間を複数の端末で異なる低域・光密度として奏でる展示になる。描画のquality stateをデータ可視化として字幕化し、作品の『応答している』感と運用監視を共存させられる。",
+      "bodyEn": "Pointer, speed, clicks, frame EMA and quality mode can become a portable event score. Combine them with camera depth, hands, XR gaze, splat LOD and venue sound for a multi-device installation."
+    }
+  ]
+}
