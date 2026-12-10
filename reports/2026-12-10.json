@@ -1,0 +1,163 @@
+{
+  "date": "2026-12-10",
+  "headline": "影の最適化と直交基底を、重低音で触れる暗いオルガンへ",
+  "headlineEn": "Turn shadow optimization and orthonormal bases into a touchable sub-bass organ",
+  "summary": "three.js の直交基底、影ターゲット削減、視錐台に沿う影キャスターを手掛かりに、影の密度と低域の空間処理を同じ操作で変える本命試作と、直交性を可視化する派生試作を実装した。",
+  "summaryEn": "Prompted by recent three.js basis and shadow work, two studies bind shadow density to spatial low end and make an orthonormal frame visible.",
+  "links": [
+    {
+      "label": "three.js pull requests",
+      "url": "https://github.com/mrdoob/three.js/pulls"
+    },
+    {
+      "label": "three.js r188 milestone",
+      "url": "https://github.com/mrdoob/three.js/milestone/101"
+    },
+    {
+      "label": "PlayCanvas engine pull requests",
+      "url": "https://github.com/playcanvas/engine/pulls"
+    },
+    {
+      "label": "PlayCanvas WebGPU guide",
+      "url": "https://developer.playcanvas.com/user-manual/graphics/webgpu/"
+    },
+    {
+      "label": "Babylon.js releases",
+      "url": "https://github.com/BabylonJS/Babylon.js/releases"
+    },
+    {
+      "label": "HadeanEon creator page",
+      "url": "https://www.hadeaneon.com/about"
+    },
+    {
+      "label": "Main prototype: Shadow Subbass Organ",
+      "url": "outputs/2026-12-10_shadow_subbass_organ.html"
+    },
+    {
+      "label": "Derived prototype: Orthonormal Shadow Weave",
+      "url": "outputs/2026-12-10_orthobasis_shadow_weave.html"
+    }
+  ],
+  "sections": [
+    {
+      "title": "今日の重要トピック",
+      "titleEn": "Key topics today",
+      "body": "1) three.js #35915 は接線フレーム重複をorthonormalBasis()へ寄せる。2) #35912 は必要なときだけRGBA影ターゲットを使う。3) #35905 は影キャスターをcamera viewに沿ってcullする。4) r188ではLightProbeGridのL2 SHとcompute PMREMが継続。5) PlayCanvasはWebGL2/WebGPU併用とSplat更新を続ける。これらは『暗さ』をただ削るのでなく、どの方向・どの距離の情報を残すかの作曲へ変える材料である。",
+      "bodyEn": "Three.js is tightening tangent bases, shadow-target allocation and camera-aware shadow culling while r188 continues probes and compute PMREM. These are materials for composing what darkness retains.",
+      "links": [
+        {
+          "label": "three.js PR list",
+          "url": "https://github.com/mrdoob/three.js/pulls"
+        },
+        {
+          "label": "r188 milestone",
+          "url": "https://github.com/mrdoob/three.js/milestone/101"
+        }
+      ]
+    },
+    {
+      "title": "注目事例と何が面白いか",
+      "titleEn": "Notable example and why it matters",
+      "body": "HadeanEonはcustom GLSL、Three.js、Web Audioを同じブラウザ作品として扱う。ここから借りるべきなのは技術の数ではなく、物質の変化を音と光で同時に感じさせる接続である。今回の影は空間の欠損ではなく、低域が通る『門』として扱った。",
+      "bodyEn": "HadeanEon joins custom GLSL, Three.js and Web Audio. The useful lesson is a single material transformation felt in light and sound.",
+      "links": [
+        {
+          "label": "HadeanEon",
+          "url": "https://www.hadeaneon.com/about"
+        }
+      ]
+    },
+    {
+      "title": "表現・インタラクションのアイデア",
+      "titleEn": "Expression and interaction idea",
+      "body": "本命『Shadow Subbass Organ』はdragで影の放射、filter cutoff、pitch、pan、delayを連動させ、holdで周期ゲート、clickで低域の門を置く。派生は主方向とそれに直交する方向だけで織目を作る。次は実際のnormal/tangentとshadow mapの有効タイル数を、この二つへ差し替える。",
+      "bodyEn": "The main prototype binds drag, held gates and click gates to shadow rays and low-end space. The derivative weaves solely from a direction and its perpendicular.",
+      "links": [
+        {
+          "label": "Main sample",
+          "url": "outputs/2026-12-10_shadow_subbass_organ.html"
+        },
+        {
+          "label": "Derived sample",
+          "url": "outputs/2026-12-10_orthobasis_shadow_weave.html"
+        }
+      ]
+    },
+    {
+      "title": "制作に使えそうな技術メモ",
+      "titleEn": "Production note",
+      "body": "影のRGBA化、caster cull、局所probe更新は別々の最適化にせず、一つのquality scoreで調停する。音では前日のsine subbassと差をつけ、今回はsaw+sineをwaveshaperへ通した54–88Hzの歪んだドローン、hold時だけ強まるゲート、長いconvolution reverbとfeedback delayにした。feedbackは0.68未満へ制限する。",
+      "bodyEn": "Unify shadow format, caster culling and local-probe work under one quality score. This study uses a shaped saw+sine drone rather than yesterday’s clean sine bass, with gated sustain and bounded feedback.",
+      "links": [
+        {
+          "label": "PlayCanvas WebGPU guide",
+          "url": "https://developer.playcanvas.com/user-manual/graphics/webgpu/"
+        }
+      ]
+    },
+    {
+      "title": "明日以降ウォッチする対象",
+      "titleEn": "Watch next",
+      "body": "three.js #35915/#35912/#35905のreviewとAPI、r188のLightProbeGrid/compute PMREM、PlayCanvasのreverse-Z Splatと更新リスト、BabylonのWebGPU/XRのfallbackを追う。影の精度が端末ごとに違うとき、音場をどう整合させるかを重点的に見る。",
+      "bodyEn": "Watch the three.js reviews, r188 probe APIs, PlayCanvas reverse-Z splats and Babylon WebGPU/XR fallbacks, especially audio consistency across quality tiers.",
+      "links": [
+        {
+          "label": "Babylon.js releases",
+          "url": "https://github.com/BabylonJS/Babylon.js/releases"
+        }
+      ]
+    },
+    {
+      "title": "試すならこれ",
+      "titleEn": "If you try one thing",
+      "body": "Shadow Subbass OrganでSTART AUDIO後、ゆっくりdragしてから長押しし、最後にclickする。位置が音程・音色・panを、速さがdelayを、holdがゲートを変える。短期の次手はcamera depth、shadow atlas使用量、frame timeを同じmappingへ入力すること。",
+      "bodyEn": "Enable audio, drag slowly, hold, then click. Position, speed and hold independently reshape pitch, timbre, delay and gating.",
+      "links": [
+        {
+          "label": "Open main prototype",
+          "url": "outputs/2026-12-10_shadow_subbass_organ.html"
+        }
+      ]
+    },
+    {
+      "title": "進行マップ",
+      "titleEn": "Progress map",
+      "body": "ネタ収集: three.js basis/shadow、r188、PlayCanvas、Babylon、HadeanEon。アイデア検討: 影の計算量=低域の編成。サンプル実装: Shadow Subbass Organ / Orthonormal Shadow Weave。結果の検証: JSON・script・gallery・Pages publish。継続=実depth/motion/normalとURL score。新規=shadow/probe/audio共通quality score。寝かせる=Bvh GI、本番XR multiview、大型streaming。短期=shadow atlas/frame time入力。中長期=複数来場者の影・深度を共有演奏へmerge。",
+      "bodyEn": "Research, translate shadow cost into arrangement, implement and validate two samples. Continue real buffers and portable scores; defer heavy GI, production multiview and streaming."
+    },
+    {
+      "title": "俯瞰メモ",
+      "titleEn": "Bird's-eye memo",
+      "body": "12月前半はdepth、normal、reverse-Z、更新範囲、品質制御を追ってきた。直交基底とshadow cullを足すと、次の軸は『どの方向の情報を残すか』になる。深度confidenceを時間、basisを方向、probe色を場所、低域の残響を身体感覚として同じscoreへ束ねると、描画最適化が作品の編曲になる。",
+      "bodyEn": "Depth, normals, reverse-Z and update ranges now meet directional choice. Bind confidence to time, bases to direction, probes to place and reverb to bodily scale.",
+      "links": [
+        {
+          "label": "r188 milestone",
+          "url": "https://github.com/mrdoob/three.js/milestone/101"
+        }
+      ]
+    },
+    {
+      "title": "今日のミニ試作候補",
+      "titleEn": "Today's mini prototype candidate",
+      "body": "本命はCanvas/Web AudioのShadow Subbass Organ。前日のクリーンな単音ダブとの差として、歪ませたsaw+sineドローン、hold連動の周期ゲート、clickの低域門を採用し、深いconvolution reverbとping-pong delayは維持しつつ操作感を変えた。派生Orthonormal Shadow Weaveは無音で、dragした方向と厳密に直交する方向を維持する織目の最小検証。次は前者へ実shadow atlas、後者へnormal mapを接続する。",
+      "bodyEn": "The main prototype is a shaped saw+sine drone with held gating and click gates; the derivative is a silent, strict orthogonal-frame visualization.",
+      "links": [
+        {
+          "label": "Main prototype",
+          "url": "outputs/2026-12-10_shadow_subbass_organ.html"
+        },
+        {
+          "label": "Derived prototype",
+          "url": "outputs/2026-12-10_orthobasis_shadow_weave.html"
+        }
+      ]
+    },
+    {
+      "title": "サンプルデータの可能性と組み合わせ考察",
+      "titleEn": "Possibilities for the sample data and combinations",
+      "body": "pointer位置・速度・hold長・gate時刻・quality値をevent scoreにできる。そこへshadow atlasのoccupancy、Splat LOD、WebXR gaze、MediaPipe手首方向、会場マイクの低域を加えると、影の方向ごとに異なる低域が鳴る展示へ育つ。ブランド空間なら商品表面のnormal/roughness、可視化なら太陽角・混雑度を同じbasis scoreへ置ける。",
+      "bodyEn": "Pointer state, gates and quality can become an event score. Combine shadow occupancy, splat LOD, XR gaze, hand orientation and venue bass for a directional shared installation."
+    }
+  ]
+}
