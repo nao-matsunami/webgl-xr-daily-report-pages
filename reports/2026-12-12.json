@@ -32,6 +32,10 @@
     {
       "label": "Companion prototype: Mip Splat Shadow Echo",
       "url": "../outputs/2026-12-12_mipsplat_shadow_echo.html"
+    },
+    {
+      "label": "New prototype: Resonant Shadow Cloud",
+      "url": "../outputs/2026-12-12_resonant_shadow_cloud.html"
     }
   ],
   "sections": [
@@ -84,12 +88,16 @@
     {
       "title": "試すならこれ",
       "titleEn": "If you try one thing",
-      "body": "本命は `outputs/2026-12-12_pick_delay_bass_loom.html`。ドラッグで擬似深度・cutoff・左右定位・delay 時間を動かし、クリックで約39–94Hzの sub bass を鳴らす。12/09 の sine dub と 12/10/11 の音からさらに音像を変え、今回は waveshaper を通した短い低音アンカーと、座標依存のステレオ遅延を中心にした。約3.4秒の暗いノイズ IR により、クリックが空間に沈む。次は実際の pick depth と timestamp に置き換える。",
-      "bodyEn": "The main study is `outputs/2026-12-12_pick_delay_bass_loom.html`. Drag changes synthetic depth, cutoff, pan and delay; clicks trigger a roughly 39–94Hz sub-bass anchor. It differs from recent sketches by centering short waveshaped bass anchors and coordinate-dependent stereo delay. A roughly 3.4-second dark noise IR lets each click sink into space. Next replace synthetic values with real pick depth and timestamps.",
+      "body": "追加試作 `outputs/2026-12-12_resonant_shadow_cloud.html` を推奨。好評だった派生版の光の雲と残像に重低音・ディレイ・約3.6秒の残響を組み合わせた。「音を有効にする」を押し、画面をクリックすると光と低音が残る。横位置は定位とディレイ、縦位置は音程と音色を変える。音量を調整し、重なりのピークをコンプレッサーで抑えた。次は残像の寿命と音の減衰を連動させたい。",
+      "bodyEn": "Try the new `outputs/2026-12-12_resonant_shadow_cloud.html`: the preferred cloud and afterimages now accompany sub-bass, delay and a roughly 3.6-second reverb. Enable sound, then click to leave light and bass; horizontal position changes pan and delay, vertical position changes pitch and timbre. The level was raised and a compressor controls overlapping peaks. Next connect visual afterimage lifetime with audio decay.",
       "links": [
         {
           "label": "Open Pick Delay Bass Loom",
           "url": "../outputs/2026-12-12_pick_delay_bass_loom.html"
+        },
+        {
+          "label": "Open Resonant Shadow Cloud",
+          "url": "../outputs/2026-12-12_resonant_shadow_cloud.html"
         }
       ]
     },
@@ -108,8 +116,8 @@
     {
       "title": "今日のミニ試作候補",
       "titleEn": "Today's mini prototype candidates",
-      "body": "本命 `outputs/2026-12-12_pick_delay_bass_loom.html` は、フレーム時間 EMA で可視粒子数を自動調整しながら、操作の深さを重い低域と残響へ変える。派生 `outputs/2026-12-12_mipsplat_shadow_echo.html` は、GLSL だけで pointer に追従する粒の雲と8個のクリック残像を描く。前者には URL event score、後者には actual Gaussian splat の深度・半径を次に足す。",
-      "bodyEn": "Main `outputs/2026-12-12_pick_delay_bass_loom.html` uses frame-time EMA to adapt visual density while mapping gesture depth into heavy low end and reverb. Companion `outputs/2026-12-12_mipsplat_shadow_echo.html` uses GLSL alone for a pointer-following cloud and eight click afterimages. Add URL event scoring to the former and real Gaussian-splat depth/radius to the latter.",
+      "body": "本命 Pick Delay Bass Loom、派生 Mip Splat Shadow Echo に加え、ユーザーの感想を反映した `outputs/2026-12-12_resonant_shadow_cloud.html` を追加。派生の雲と残像を維持し、クリックに低音・残響・ディレイを結んだ。音量調整後の反応は良好。次は音と残像の減衰を同期し、URL event score や実際の深度を足す。",
+      "bodyEn": "Alongside Pick Delay Bass Loom and Mip Splat Shadow Echo, `outputs/2026-12-12_resonant_shadow_cloud.html` incorporates user feedback: it preserves the preferred cloud and afterimages, adding bass, reverb and delay on click. The adjusted volume was received positively. Next synchronize audio and visual decay, then add URL event scores or real depth.",
       "links": [
         {
           "label": "Main study",
@@ -118,6 +126,10 @@
         {
           "label": "Companion study",
           "url": "../outputs/2026-12-12_mipsplat_shadow_echo.html"
+        },
+        {
+          "label": "Resonant Shadow Cloud",
+          "url": "../outputs/2026-12-12_resonant_shadow_cloud.html"
         }
       ]
     },
