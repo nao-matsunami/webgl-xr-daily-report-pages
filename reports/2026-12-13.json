@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-13",
+  "headline": "重低音の減衰を、消える影の残像として同期させる",
+  "headlineEn": "Synchronize sub-bass decay with vanishing shadow afterimages",
+  "summary": "three.js のリソース寿命・面光源・Gaussian Splat、Babylon.js 9.39 の WebGPU pick と SOG v3 を追い、昨日の光の雲を「音のエンベロープと同じ時間で薄れる残像」へ進めた。重低音・残響・ディレイは操作位置で変化し、視覚の消え方を聴覚の時間軸にする。",
+  "summaryEn": "Tracking three.js resource lifetime, area lights and Gaussian Splats plus Babylon.js 9.39 WebGPU picking and SOG v3, yesterday's cloud becomes an afterimage that fades on the same envelope as sound.",
+  "links": [
+    {
+      "label": "three.js pull requests",
+      "url": "https://github.com/mrdoob/three.js/pulls"
+    },
+    {
+      "label": "Babylon.js 9.39.0 release",
+      "url": "https://github.com/BabylonJS/Babylon.js/releases/tag/9.39.0"
+    },
+    {
+      "label": "Afterlight interactive work",
+      "url": "https://dbaney.com/afterlight/"
+    },
+    {
+      "label": "Resonance WebGL/Web Audio case study",
+      "url": "https://amplifiedcreations.com/lab/resonance"
+    },
+    {
+      "label": "Main prototype",
+      "url": "../outputs/2026-12-13_subshadow_decay_relay.html"
+    },
+    {
+      "label": "Companion prototype",
+      "url": "../outputs/2026-12-13_decay_phase_garden.html"
+    }
+  ],
+  "sections": [
+    {
+      "title": "今日の重要トピック",
+      "titleEn": "Key topics today",
+      "body": "1) three.js では 12 月12日に storage buffer と共に cached bind group を解放する PR #35943、RectAreaLight の shadow/map が出ている。長く残る残像ほど GPU 側でも寿命を明示する必要がある。2) GaussianSplat の base color への spherical harmonics と Mip-Splatting は、遠景を単に間引かず粗い影の雲へ遷移させる入口になる。3) Babylon.js 9.39.0 は WebGPU GPU pick の render-target 座標、XR texture usage、SOG v3 splat を更新した。4) Web Audio を作品内で生成し、粒子・雲・ジェスチャーを一つのスコアにする実例も確認した。",
+      "bodyEn": "three.js has fresh work on bind-group lifetime, textured/shadowed area lights, Gaussian Splat SH and mip behavior. Babylon 9.39 improves WebGPU pick coordinates, XR texture usage and SOG v3 splats. Creator examples continue to join generated Web Audio and GPU imagery as one score.",
+      "links": [
+        {
+          "label": "three.js PR list",
+          "url": "https://github.com/mrdoob/three.js/pulls"
+        },
+        {
+          "label": "Babylon.js release",
+          "url": "https://github.com/BabylonJS/Babylon.js/releases/tag/9.39.0"
+        }
+      ]
+    },
+    {
+      "title": "注目事例と何が面白いか",
+      "titleEn": "Notable example and why it matters",
+      "body": "Afterlight は drag、pulse、世界切替、音、PNG、URL を「正解のない光の楽器」として扱う。Resonance は raymarch、34万粒子、音反応 nebula を同じ GPU 体験に置き、ブラウザ内 synth を osc/envelope/convolver/step sequencer で組む。どちらも音を添え物にせず、視覚の状態を演奏する入力にしている。",
+      "bodyEn": "Afterlight treats drag, pulse, world changes, sound, image save and URL state as one open light instrument. Resonance combines raymarching, a 340k particle field and an audio-reactive nebula with an in-browser synth. In both, sound is a way to perform visual state.",
+      "links": [
+        {
+          "label": "Afterlight",
+          "url": "https://dbaney.com/afterlight/"
+        },
+        {
+          "label": "Resonance",
+          "url": "https://amplifiedcreations.com/lab/resonance"
+        }
+      ]
+    },
+    {
+      "title": "表現・インタラクションのアイデア",
+      "titleEn": "Expression and interaction ideas",
+      "body": "「減衰リレー」では、クリックの一回を event として、低音の 5.6 秒 envelope、輪の半径、粒の不透明度、霧の拡散へ同時に送る。後から増やすなら scene depth を低音の release、pick ID を残像の色相、splat footprint を reverb send にする。「影のオーケストラ」では面光源の接触影を発火点にし、他者が残した影の層と合奏する。",
+      "bodyEn": "In Decay Relay one click becomes an event sent simultaneously to a 5.6s bass envelope, ring radius, particle opacity and cloud spread. Next map scene depth to release, pick ID to hue and splat footprint to reverb send. A Shadow Orchestra can use area-light contact shadows as triggers shared by visitors."
+    },
+    {
+      "title": "制作に使えそうな技術メモ",
+      "titleEn": "Production notes",
+      "body": "Web Audio は user gesture 後に開始し、sub sine と小さな square の倍音を low-pass へ通し、compressor の後で出力する。delay の feedback は低くし、長い convolver IR は send を小さくする。今回の本命は 32–60 Hz を基音に、左右で panner と delay、上下で cutoff/brightness を動かし、音と画面の寿命を 5.6 秒へ揃えた。three.js/ Babylon 実装では pick の CSS pixel→physical render target 変換、古い bind group/texture/voice の dispose、低頻度 readback を徹底する。",
+      "bodyEn": "Start Web Audio after gesture; route sine sub plus a restrained square harmonic through a low-pass and compressor. Keep delay feedback and convolver send conservative. This prototype shares a 5.6s audio/visual lifetime. In engine work, make CSS-to-physical pick conversion and disposal/readback cadence explicit."
+    },
+    {
+      "title": "明日以降ウォッチする対象",
+      "titleEn": "Watch next",
+      "body": "three.js の #35943、RectAreaLight shadow/map、GaussianSplat SH/影、Babylon SOG v3 と WebGPU XR target の実装成熟度、PlayCanvas の WebGPU/WebGL2 差を追う。作品側は複数人の event score を URL または小さな room に重ね、実際の scene depth/normal/motion で release と残像の採否を決める。",
+      "bodyEn": "Watch three.js bind-group, area-light and GaussianSplat work; Babylon SOG v3 and WebGPU XR maturity; and PlayCanvas WebGPU/WebGL2 differences. On the art side, merge visitor event scores and let scene depth/normal/motion choose release and history retention."
+    },
+    {
+      "title": "試すならこれ",
+      "titleEn": "If you try one thing",
+      "body": "本命は `outputs/2026-12-13_subshadow_decay_relay.html`。音を有効にしてクリックすると、重低音、短いディレイ、4 秒 IR の残響と、リング／粒子の光が同じ 5.6 秒で消える。ドラッグで雲を曲げられる。昨日の `resonant_shadow_cloud` から、音を単に足すのではなく、残像寿命の基準値にした発展版である。次は実 scene depth と URL event score を加える。",
+      "bodyEn": "Try `outputs/2026-12-13_subshadow_decay_relay.html`. Enable audio and click: sub-bass, short delay, 4s IR reverb and ring/particle light share a 5.6s fade. This advances yesterday's Resonant Shadow Cloud by using audio decay as the afterimage lifetime.",
+      "links": [
+        {
+          "label": "Open Subshadow Decay Relay",
+          "url": "../outputs/2026-12-13_subshadow_decay_relay.html"
+        },
+        {
+          "label": "Open Decay Phase Garden",
+          "url": "../outputs/2026-12-13_decay_phase_garden.html"
+        }
+      ]
+    },
+    {
+      "title": "進行マップ",
+      "titleEn": "Progress map",
+      "body": "ネタ収集：three.js bind-group/area light/GaussianSplat、Babylon pick/SOG、Web Audio 事例。アイデア検討：音の envelope を残像の共通 timebase にする。サンプル実装：本命 Subshadow Decay Relay、派生 Decay Phase Garden。結果の検証：依存なしの単一 HTML とし、前者は gesture 後の音、後者は無音で同じ減衰値の見せ方を比較する。短期は event schema と scene depth、長期は共有スコアと XR 視線、寝かせる案件は巨大 splat stream／production multiview／BVH GI。",
+      "bodyEn": "Collection: engine changes and Web Audio cases. Ideation: an audio envelope as shared visual timebase. Implementation: Subshadow Decay Relay and silent Decay Phase Garden. Validation: dependency-free HTML compares sonic and silent decay mapping. Short term: event schema and scene depth; long term: shared score and XR gaze; defer huge streams, multiview and BVH GI."
+    },
+    {
+      "title": "俯瞰メモ",
+      "titleEn": "Bird's-eye memo",
+      "body": "11月末からの再投影・確信度・深度拒否は、「何を残すか」から「残したものをどの時間で消すか」へ移っている。今日の bind-group 解放と area-light/SH は、見え方と寿命を結ぶ技術的な裏付けになる。最も育てる価値が高いのは event schema を共通化し、各 event が position/depth/velocity/pick ID/footprint/decay/voice state を持つ設計だ。",
+      "bodyEn": "The line from reprojection, confidence and depth rejection has moved from what to retain to how retained information disappears. Bind-group disposal plus area-light/SH work provides a technical counterpart. The highest-value next theme is one event schema with position, depth, velocity, pick ID, footprint, decay and voice state."
+    },
+    {
+      "title": "今日のミニ試作候補",
+      "titleEn": "Today's mini prototype candidates",
+      "body": "本命 `Subshadow Decay Relay` は、次回必須だった重低音＋残響＋ディレイを実装し、操作位置で音色・音程・空間効果を変える。派生 `Decay Phase Garden` は同じ decay を輪・粒・霧へ割当てる無音の比較器で、音がなくても時間設計が成立するかを確認する。どちらも card UI ではなく、全画面の光／残像／空間演出である。",
+      "bodyEn": "The main prototype fulfills the required sub-bass/reverb/delay with position-controlled tone, pitch and space. The companion silently compares the same decay across ring, particles and haze, testing whether the temporal design stands on its own.",
+      "links": [
+        {
+          "label": "Main",
+          "url": "../outputs/2026-12-13_subshadow_decay_relay.html"
+        },
+        {
+          "label": "Companion",
+          "url": "../outputs/2026-12-13_decay_phase_garden.html"
+        }
+      ]
+    },
+    {
+      "title": "サンプルデータの可能性と組み合わせ考察",
+      "titleEn": "Possibilities for the sample data and combinations",
+      "body": "クリック時刻、x/y、基本周波数、cutoff、delay time、pan、visual decay は、そのまま持ち運べる演奏ログになる。scene depth/normal と組めば空間の壁ほど低音を長く残せ、MediaPipe の手首速度は decay を短縮し、WebXR gaze は声部の選択にできる。ブランド展示なら色相を ID に固定し、来場者の event log を会期中に重ねて「影の地図」として可視化できる。",
+      "bodyEn": "Click time, x/y, fundamental, cutoff, delay time, pan and visual decay form a portable score. Combine with scene depth/normal for architectural bass reflections, MediaPipe wrist speed for decay shortening and WebXR gaze for voice choice. A brand installation can accumulate fixed-ID hues into a shadow map."
+    }
+  ]
+}

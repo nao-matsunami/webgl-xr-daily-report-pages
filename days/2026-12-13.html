@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>重低音の減衰を、消える影の残像として同期させる | 2026-12-13</title>
+  <style>
+    :root {
+      --bg0: #07111a;
+      --bg1: #102338;
+      --panel: rgba(9, 20, 31, 0.84);
+      --panel-2: rgba(255, 255, 255, 0.04);
+      --line: rgba(126, 228, 255, 0.12);
+      --text: #ebf8ff;
+      --muted: #9ab6c8;
+      --accent: #7ce4ff;
+      --accent2: #ffd868;
+      --shadow: rgba(0, 0, 0, 0.32);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Avenir Next", "Hiragino Sans", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 16% 18%, rgba(124, 228, 255, 0.16), transparent 24%),
+        radial-gradient(circle at 84% 10%, rgba(255, 216, 104, 0.12), transparent 20%),
+        linear-gradient(180deg, var(--bg1), var(--bg0));
+    }
+
+    .shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    .hero,
+    .detail-block,
+    .preview,
+    .day-nav {
+      border-radius: 24px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: 0 18px 42px var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .hero {
+      padding: 28px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      line-height: 1.15;
+    }
+
+    .hero p,
+    .detail-block p,
+    .detail-block li {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .en-copy,
+    .heading-pair-secondary,
+    .hero-subtitle {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .heading-pair {
+      display: grid;
+      gap: 4px;
+    }
+
+    .hero-subtitle {
+      margin: 0 0 12px;
+      font-size: 1rem;
+    }
+
+    .date {
+      margin: 0 0 10px;
+      color: var(--accent2);
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .actions,
+    .day-nav {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .actions {
+      margin-top: 18px;
+    }
+
+    .primary,
+    .secondary-link,
+    .day-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 14px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .primary {
+      background: linear-gradient(135deg, var(--accent), #8effc8);
+      color: #062334;
+    }
+
+    .secondary-link,
+    .day-link {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .day-nav {
+      justify-content: space-between;
+      margin-top: 18px;
+      padding: 18px;
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+    .stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .detail-block {
+      padding: 22px;
+    }
+
+    .detail-block h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    .link-list {
+      display: grid;
+      gap: 8px;
+      padding-left: 18px;
+      margin: 12px 0 0;
+    }
+
+    .link-list a {
+      color: var(--accent);
+    }
+
+    .sample-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .sample-item {
+      padding: 16px;
+      border-radius: 18px;
+      background: var(--panel-2);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .sample-item-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sample-item h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .sample-item p {
+      margin: 0;
+    }
+
+    .preview {
+      padding: 18px;
+      position: sticky;
+      top: 20px;
+      height: fit-content;
+    }
+
+    .preview h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    iframe {
+      width: 100%;
+      height: 520px;
+      border: 0;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.25);
+    }
+
+    @media (max-width: 960px) {
+      .content {
+        grid-template-columns: 1fr;
+      }
+
+      .preview {
+        position: static;
+      }
+
+      iframe {
+        height: 420px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <p class="date">2026.12.13</p>
+      <h1>重低音の減衰を、消える影の残像として同期させる</h1>
+      <p class="hero-subtitle">Synchronize sub-bass decay with vanishing shadow afterimages</p>
+      <p>three.js のリソース寿命・面光源・Gaussian Splat、Babylon.js 9.39 の WebGPU pick と SOG v3 を追い、昨日の光の雲を「音のエンベロープと同じ時間で薄れる残像」へ進めた。重低音・残響・ディレイは操作位置で変化し、視覚の消え方を聴覚の時間軸にする。</p>
+      <p class="en-copy">Tracking three.js resource lifetime, area lights and Gaussian Splats plus Babylon.js 9.39 WebGPU picking and SOG v3, yesterday's cloud becomes an afterimage that fades on the same envelope as sound.</p>
+      <div class="actions">
+        <a class="primary" href="../outputs/2026-12-13_subshadow_decay_relay.html">代表サンプルを開く / Open sample</a>
+        <a class="secondary-link" href="../index.html">一覧へ戻る / Back to archive</a>
+      </div>
+    </section>
+
+    <nav class="day-nav" aria-label="日付移動">
+      <a class="day-link" href="../days/2026-12-12.html">← 2026.12.12</a>
+      <span class="day-link">最新日 / Latest</span>
+    </nav>
+
+    <section class="content">
+      <div class="stack">
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">この日のサンプル</span><span class="heading-pair-secondary">Samples for this day</span></span></h2>
+          <div class="sample-list">
+            
+        <article class="sample-item">
+          <div class="sample-item-head">
+            <div>
+              <h3>Subshadow Decay Relay</h3>
+              <p></p>
+            </div>
+            <a class="secondary-link" href="../outputs/2026-12-13_subshadow_decay_relay.html">開く / Open</a>
+          </div>
+        </article>
+      
+        <article class="sample-item">
+          <div class="sample-item-head">
+            <div>
+              <h3>Decay Phase Garden</h3>
+              <p></p>
+            </div>
+            <a class="secondary-link" href="../outputs/2026-12-13_decay_phase_garden.html">開く / Open</a>
+          </div>
+        </article>
+      
+          </div>
+        </section>
+        
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">今日の重要トピック</span><span class="heading-pair-secondary">Key topics today</span></span></h2>
+          <p>1) three.js では 12 月12日に storage buffer と共に cached bind group を解放する PR #35943、RectAreaLight の shadow/map が出ている。長く残る残像ほど GPU 側でも寿命を明示する必要がある。2) GaussianSplat の base color への spherical harmonics と Mip-Splatting は、遠景を単に間引かず粗い影の雲へ遷移させる入口になる。3) Babylon.js 9.39.0 は WebGPU GPU pick の render-target 座標、XR texture usage、SOG v3 splat を更新した。4) Web Audio を作品内で生成し、粒子・雲・ジェスチャーを一つのスコアにする実例も確認した。</p>
+          <p class="en-copy">three.js has fresh work on bind-group lifetime, textured/shadowed area lights, Gaussian Splat SH and mip behavior. Babylon 9.39 improves WebGPU pick coordinates, XR texture usage and SOG v3 splats. Creator examples continue to join generated Web Audio and GPU imagery as one score.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://github.com/mrdoob/three.js/pulls" target="_blank" rel="noreferrer">three.js PR list</a></li>
+          
+            <li><a href="https://github.com/BabylonJS/Babylon.js/releases/tag/9.39.0" target="_blank" rel="noreferrer">Babylon.js release</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">注目事例と何が面白いか</span><span class="heading-pair-secondary">Notable example and why it matters</span></span></h2>
+          <p>Afterlight は drag、pulse、世界切替、音、PNG、URL を「正解のない光の楽器」として扱う。Resonance は raymarch、34万粒子、音反応 nebula を同じ GPU 体験に置き、ブラウザ内 synth を osc/envelope/convolver/step sequencer で組む。どちらも音を添え物にせず、視覚の状態を演奏する入力にしている。</p>
+          <p class="en-copy">Afterlight treats drag, pulse, world changes, sound, image save and URL state as one open light instrument. Resonance combines raymarching, a 340k particle field and an audio-reactive nebula with an in-browser synth. In both, sound is a way to perform visual state.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://dbaney.com/afterlight/" target="_blank" rel="noreferrer">Afterlight</a></li>
+          
+            <li><a href="https://amplifiedcreations.com/lab/resonance" target="_blank" rel="noreferrer">Resonance</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">表現・インタラクションのアイデア</span><span class="heading-pair-secondary">Expression and interaction ideas</span></span></h2>
+          <p>「減衰リレー」では、クリックの一回を event として、低音の 5.6 秒 envelope、輪の半径、粒の不透明度、霧の拡散へ同時に送る。後から増やすなら scene depth を低音の release、pick ID を残像の色相、splat footprint を reverb send にする。「影のオーケストラ」では面光源の接触影を発火点にし、他者が残した影の層と合奏する。</p>
+          <p class="en-copy">In Decay Relay one click becomes an event sent simultaneously to a 5.6s bass envelope, ring radius, particle opacity and cloud spread. Next map scene depth to release, pick ID to hue and splat footprint to reverb send. A Shadow Orchestra can use area-light contact shadows as triggers shared by visitors.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">制作に使えそうな技術メモ</span><span class="heading-pair-secondary">Production notes</span></span></h2>
+          <p>Web Audio は user gesture 後に開始し、sub sine と小さな square の倍音を low-pass へ通し、compressor の後で出力する。delay の feedback は低くし、長い convolver IR は send を小さくする。今回の本命は 32–60 Hz を基音に、左右で panner と delay、上下で cutoff/brightness を動かし、音と画面の寿命を 5.6 秒へ揃えた。three.js/ Babylon 実装では pick の CSS pixel→physical render target 変換、古い bind group/texture/voice の dispose、低頻度 readback を徹底する。</p>
+          <p class="en-copy">Start Web Audio after gesture; route sine sub plus a restrained square harmonic through a low-pass and compressor. Keep delay feedback and convolver send conservative. This prototype shares a 5.6s audio/visual lifetime. In engine work, make CSS-to-physical pick conversion and disposal/readback cadence explicit.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">明日以降ウォッチする対象</span><span class="heading-pair-secondary">Watch next</span></span></h2>
+          <p>three.js の #35943、RectAreaLight shadow/map、GaussianSplat SH/影、Babylon SOG v3 と WebGPU XR target の実装成熟度、PlayCanvas の WebGPU/WebGL2 差を追う。作品側は複数人の event score を URL または小さな room に重ね、実際の scene depth/normal/motion で release と残像の採否を決める。</p>
+          <p class="en-copy">Watch three.js bind-group, area-light and GaussianSplat work; Babylon SOG v3 and WebGPU XR maturity; and PlayCanvas WebGPU/WebGL2 differences. On the art side, merge visitor event scores and let scene depth/normal/motion choose release and history retention.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">試すならこれ</span><span class="heading-pair-secondary">If you try one thing</span></span></h2>
+          <p>本命は `outputs/2026-12-13_subshadow_decay_relay.html`。音を有効にしてクリックすると、重低音、短いディレイ、4 秒 IR の残響と、リング／粒子の光が同じ 5.6 秒で消える。ドラッグで雲を曲げられる。昨日の `resonant_shadow_cloud` から、音を単に足すのではなく、残像寿命の基準値にした発展版である。次は実 scene depth と URL event score を加える。</p>
+          <p class="en-copy">Try `outputs/2026-12-13_subshadow_decay_relay.html`. Enable audio and click: sub-bass, short delay, 4s IR reverb and ring/particle light share a 5.6s fade. This advances yesterday's Resonant Shadow Cloud by using audio decay as the afterimage lifetime.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="../outputs/2026-12-13_subshadow_decay_relay.html" target="_blank" rel="noreferrer">Open Subshadow Decay Relay</a></li>
+          
+            <li><a href="../outputs/2026-12-13_decay_phase_garden.html" target="_blank" rel="noreferrer">Open Decay Phase Garden</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">進行マップ</span><span class="heading-pair-secondary">Progress map</span></span></h2>
+          <p>ネタ収集：three.js bind-group/area light/GaussianSplat、Babylon pick/SOG、Web Audio 事例。アイデア検討：音の envelope を残像の共通 timebase にする。サンプル実装：本命 Subshadow Decay Relay、派生 Decay Phase Garden。結果の検証：依存なしの単一 HTML とし、前者は gesture 後の音、後者は無音で同じ減衰値の見せ方を比較する。短期は event schema と scene depth、長期は共有スコアと XR 視線、寝かせる案件は巨大 splat stream／production multiview／BVH GI。</p>
+          <p class="en-copy">Collection: engine changes and Web Audio cases. Ideation: an audio envelope as shared visual timebase. Implementation: Subshadow Decay Relay and silent Decay Phase Garden. Validation: dependency-free HTML compares sonic and silent decay mapping. Short term: event schema and scene depth; long term: shared score and XR gaze; defer huge streams, multiview and BVH GI.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">俯瞰メモ</span><span class="heading-pair-secondary">Bird's-eye memo</span></span></h2>
+          <p>11月末からの再投影・確信度・深度拒否は、「何を残すか」から「残したものをどの時間で消すか」へ移っている。今日の bind-group 解放と area-light/SH は、見え方と寿命を結ぶ技術的な裏付けになる。最も育てる価値が高いのは event schema を共通化し、各 event が position/depth/velocity/pick ID/footprint/decay/voice state を持つ設計だ。</p>
+          <p class="en-copy">The line from reprojection, confidence and depth rejection has moved from what to retain to how retained information disappears. Bind-group disposal plus area-light/SH work provides a technical counterpart. The highest-value next theme is one event schema with position, depth, velocity, pick ID, footprint, decay and voice state.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">今日のミニ試作候補</span><span class="heading-pair-secondary">Today's mini prototype candidates</span></span></h2>
+          <p>本命 `Subshadow Decay Relay` は、次回必須だった重低音＋残響＋ディレイを実装し、操作位置で音色・音程・空間効果を変える。派生 `Decay Phase Garden` は同じ decay を輪・粒・霧へ割当てる無音の比較器で、音がなくても時間設計が成立するかを確認する。どちらも card UI ではなく、全画面の光／残像／空間演出である。</p>
+          <p class="en-copy">The main prototype fulfills the required sub-bass/reverb/delay with position-controlled tone, pitch and space. The companion silently compares the same decay across ring, particles and haze, testing whether the temporal design stands on its own.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="../outputs/2026-12-13_subshadow_decay_relay.html" target="_blank" rel="noreferrer">Main</a></li>
+          
+            <li><a href="../outputs/2026-12-13_decay_phase_garden.html" target="_blank" rel="noreferrer">Companion</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">サンプルデータの可能性と組み合わせ考察</span><span class="heading-pair-secondary">Possibilities for the sample data and combinations</span></span></h2>
+          <p>クリック時刻、x/y、基本周波数、cutoff、delay time、pan、visual decay は、そのまま持ち運べる演奏ログになる。scene depth/normal と組めば空間の壁ほど低音を長く残せ、MediaPipe の手首速度は decay を短縮し、WebXR gaze は声部の選択にできる。ブランド展示なら色相を ID に固定し、来場者の event log を会期中に重ねて「影の地図」として可視化できる。</p>
+          <p class="en-copy">Click time, x/y, fundamental, cutoff, delay time, pan and visual decay form a portable score. Combine with scene depth/normal for architectural bass reflections, MediaPipe wrist speed for decay shortening and WebXR gaze for voice choice. A brand installation can accumulate fixed-ID hues into a shadow map.</p>
+          
+        </section>
+      
+        
+              <section class="detail-block">
+                <h2><span class="heading-pair"><span class="heading-pair-primary">参考リンク</span><span class="heading-pair-secondary">Reference links</span></span></h2>
+                
+    <ul class="link-list">
+      
+            <li><a href="https://github.com/mrdoob/three.js/pulls" target="_blank" rel="noreferrer">three.js pull requests</a></li>
+          
+            <li><a href="https://github.com/BabylonJS/Babylon.js/releases/tag/9.39.0" target="_blank" rel="noreferrer">Babylon.js 9.39.0 release</a></li>
+          
+            <li><a href="https://dbaney.com/afterlight/" target="_blank" rel="noreferrer">Afterlight interactive work</a></li>
+          
+            <li><a href="https://amplifiedcreations.com/lab/resonance" target="_blank" rel="noreferrer">Resonance WebGL/Web Audio case study</a></li>
+          
+            <li><a href="../outputs/2026-12-13_subshadow_decay_relay.html" target="_blank" rel="noreferrer">Main prototype</a></li>
+          
+            <li><a href="../outputs/2026-12-13_decay_phase_garden.html" target="_blank" rel="noreferrer">Companion prototype</a></li>
+          
+    </ul>
+  
+              </section>
+            
+      </div>
+
+      <aside class="preview">
+        <h2><span class="heading-pair"><span class="heading-pair-primary">サンプルプレビュー</span><span class="heading-pair-secondary">Sample preview</span></span></h2>
+        <iframe src="../outputs/2026-12-13_subshadow_decay_relay.html" loading="lazy" title="Subshadow Decay Relay"></iframe>
+      </aside>
+    </section>
+  </main>
+</body>
+</html>
