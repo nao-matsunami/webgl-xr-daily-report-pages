@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-11",
+  "headline": "深度ピックとGPU時間を、重低音の残響で触れる影の地図へ",
+  "headlineEn": "Turn depth picks and GPU time into a shadow atlas played through sub-bass reverb",
+  "summary": "Babylon.js 9.39 の WebGPU ピッキング／フレームタイマー、three.js の timestamp API、そして操作をそのまま共有可能な作品の設計をつなぐ。主試作は深度・負荷・ポインタを低域、ディレイ、コンボリューション残響へ割り当てた影の地図、派生はピック結果を履歴として残すレンズである。",
+  "summaryEn": "This report connects Babylon.js 9.39 WebGPU picking/frame timing, three.js timestamp APIs, and shareable playable-art design. The main prototype maps depth, load, and gestures to sub-bass, delay and convolution reverb; the companion preserves picks as a history lens.",
+  "links": [
+    {
+      "label": "Babylon.js 9.39.0 release notes",
+      "url": "https://github.com/BabylonJS/Babylon.js/releases/tag/9.39.0"
+    },
+    {
+      "label": "three.js TimestampQueryPool documentation",
+      "url": "https://threejs.org/docs/pages/TimestampQueryPool.html"
+    },
+    {
+      "label": "three.js WebGPU renderer documentation",
+      "url": "https://threejs.org/docs/pages/WebGPU.html"
+    },
+    {
+      "label": "PlayCanvas engine repository",
+      "url": "https://github.com/playcanvas/engine"
+    },
+    {
+      "label": "Afterlight — interactive WebGL/Web Audio artwork",
+      "url": "https://dbaney.com/afterlight/"
+    },
+    {
+      "label": "Main prototype: Subbass Shadow Atlas",
+      "url": "../outputs/2026-12-11_subbass_shadow_atlas.html"
+    },
+    {
+      "label": "Companion prototype: Pick History Lens",
+      "url": "../outputs/2026-12-11_pick_history_lens.html"
+    }
+  ],
+  "sections": [
+    {
+      "title": "今日の重要トピック",
+      "titleEn": "Key topics today",
+      "body": "1) Babylon.js 9.39.0 は WebGPU GPU-picking の render-target 座標、フレーム境界での timer 開始、XR/WebGPU の資源解放を更新した。表現側では「見ている一点」の座標を色や音のイベントへ確実に渡す土台になる。2) three.js の TimestampQueryPool はコンテキスト別の timestamp を保持し、非同期 resolve の重複を避ける設計になっている。品質を一律に下げるのでなく、時間の余ったフレームだけ残響尾・粒子数・履歴ゲインを増やせる。3) PlayCanvas engine は WebGPU/WebGL2 の両対応を継続しており、実作では GPU 機能を必須にせず、同じ状態スコアを WebGL2 に落とせる形が重要。4) Babylon 9.39 は SOG v3 Gaussian splat も追加しており、ピックした splat の深度・密度を音源位置にする接続が現実的になった。",
+      "bodyEn": "Babylon 9.39 improves WebGPU picking coordinates, frame-boundary timers and XR resource release. three.js timestamp pools enable per-context timing without duplicate resolves. PlayCanvas keeps a WebGPU/WebGL2 route useful for graceful fallbacks. Babylon also adds SOG v3 Gaussian splats, making picked depth and density a plausible audio-source input.",
+      "links": [
+        {
+          "label": "Babylon.js 9.39.0",
+          "url": "https://github.com/BabylonJS/Babylon.js/releases/tag/9.39.0"
+        },
+        {
+          "label": "TimestampQueryPool",
+          "url": "https://threejs.org/docs/pages/TimestampQueryPool.html"
+        },
+        {
+          "label": "PlayCanvas Engine",
+          "url": "https://github.com/playcanvas/engine"
+        }
+      ]
+    },
+    {
+      "title": "注目事例と何が面白いか",
+      "titleEn": "Notable example and why it matters",
+      "body": "Afterlight は、ドラッグで光を曲げ、パルスを送り、音を鳴らし、同じ状態をリンクで共有する。重要なのは派手な単発エフェクトではなく、操作・見た目・音・共有状態がひとつの小さなスコアになっている点だ。今日の二本も、ピック座標と深度を「見つけた対象」ではなく、時間を持つ演奏記号として扱う。",
+      "bodyEn": "Afterlight lets a visitor bend light, send pulses, add sound and share its state via a link. Its key lesson is a small score shared by gesture, visuals, audio and URL state, not an isolated effect. Today's studies treat picked coordinates and depth as time-bearing performance marks.",
+      "links": [
+        {
+          "label": "Afterlight live work",
+          "url": "https://dbaney.com/afterlight/"
+        }
+      ]
+    },
+    {
+      "title": "表現・インタラクションのアイデア",
+      "titleEn": "Expression and interaction ideas",
+      "body": "影の譜面：GPU ピックの座標を一拍のアンカーにし、深いほど低い音程、明るいほど倍音、カメラから遠いほど長い残響にする。観客が同じ物体を連続して指すと、履歴は単に明るくなるのではなく、遅延した別の定位へ移る。もう一案は「品質を楽器にする」こと。GPU 時間が閾値を超えた瞬間だけ粒子を減らすのではなく、密度を間引きながら残響を広げて、負荷変動を呼吸として聴かせる。",
+      "bodyEn": "Shadow score: every GPU pick becomes an anchor—deeper means lower pitch, brighter means more harmonics, farther means longer reverb. Repeated picks migrate history into delayed spatial positions. A second idea makes quality audible: when GPU time rises, thin particles while widening reverb so performance variation becomes breathing rather than a visible downgrade."
+    },
+    {
+      "title": "制作に使えそうな技術メモ",
+      "titleEn": "Production notes",
+      "body": "three.js では timestamp を pass/renderer ごとに読んで EMA とヒステリシスを掛け、quality を splat 数、ポスト解像度、history gain に別々に割り当てる。Babylon の GPU ピックは render target と CSS pixel/physical pixel の変換を明示し、XR では view ごとに pick 結果を持つ。音は AudioContext をユーザー操作で開始し、低域の oscillator を波形整形→low-pass→StereoPanner→feedback delay→Convolver と流す。フィードバックは 0.7 未満程度に抑え、音量を低くして重さを作る。",
+      "bodyEn": "In three.js, read timestamps per pass/renderer, smooth with EMA/hysteresis, then split quality across splat count, post resolution and history gain. For Babylon GPU picking, make CSS-to-physical-pixel conversion explicit and retain per-view XR results. Start AudioContext from a gesture; route bass oscillators through shaping, low-pass, stereo panning, feedback delay and convolution, keeping feedback safely bounded."
+    },
+    {
+      "title": "明日以降ウォッチする対象",
+      "titleEn": "Watch next",
+      "body": "three.js の WebGPU/WebGL timestamp 実装、r188 系の LightProbeGridVoxelBaker と Gaussian splat 周辺、Babylon の SOG v3 と WebXR render-target 解放、PlayCanvas の reverse-Z/splat 更新リストを追う。作品面では、URL に anchor の時刻・座標・深度・音色を保存し、複数来場者の譜面を合成する方式を優先する。",
+      "bodyEn": "Watch three.js WebGPU/WebGL timestamps, r188 LightProbeGridVoxelBaker and splat work, Babylon SOG v3/XR target release, and PlayCanvas reverse-Z/splat update lists. On the artwork side, prioritize serializing anchor time, position, depth and timbre into a URL, then merging multiple visitor scores."
+    },
+    {
+      "title": "試すならこれ",
+      "titleEn": "If you try one thing",
+      "body": "本命は `outputs/2026-12-11_subbass_shadow_atlas.html`。ドラッグで深度・cutoff・左右定位・delay 時間を変え、クリックで 38–86Hz 程度の低域を中心とする gate を鳴らす。12/09 の sine dub、12/10 の saw/triangle organ と異なり、今回は深い sine sub と高めの triangle 成分を同じ飽和器に通し、座標で stereo delay、速度で feedback を変える。コンボリューション残響は約3.8秒の暗いノイズ IR。次はこれを実シーンの depth/pick と GPU timestamp に差し替える。",
+      "bodyEn": "Try `outputs/2026-12-11_subbass_shadow_atlas.html`. Drag changes depth, cutoff, stereo position and delay; clicks gate a 38–86Hz bass-centered voice. Unlike the recent sine dub and saw/triangle organ, it shares a saturator between a deep sine sub and higher triangle component, maps position to stereo delay and velocity to feedback, with a roughly 3.8-second dark convolution IR. Next, replace synthetic inputs with scene depth/picks and GPU timestamps.",
+      "links": [
+        {
+          "label": "Open main prototype",
+          "url": "../outputs/2026-12-11_subbass_shadow_atlas.html"
+        }
+      ]
+    },
+    {
+      "title": "進行マップ",
+      "titleEn": "Progress map",
+      "body": "ネタ収集：Babylon 9.39 の pick/timer/XR 解放、three.js timestamp、PlayCanvas の WebGPU/WebGL2。アイデア検討：影のアンカーを低域・残響・履歴へ変換する共通スコア。サンプル実装：本命は Subbass Shadow Atlas、派生は Pick History Lens。結果の検証：二本とも依存なしの単一 HTML で動作し、ポインタ／クリック／キーボード操作が表示される。短期は WebGL2 depth texture と query timer 接続、中長期は URL 譜面の合成と WebXR gaze/hand input。寝かせる案件は重い BVH GI、production multiview、巨大 splat streaming。",
+      "bodyEn": "Collection: Babylon 9.39 picking/timers/XR release, three.js timestamps, PlayCanvas WebGPU/WebGL2. Ideation: a shared score that maps shadow anchors to bass, reverb and history. Implementation: Subbass Shadow Atlas plus Pick History Lens. Validation: both are dependency-free HTML studies with pointer/click/key inputs. Short term: real WebGL2 depth textures and query timing; long term: merged URL scores and WebXR gaze/hand input. Defer BVH GI, production multiview and massive splat streaming."
+    },
+    {
+      "title": "俯瞰メモ",
+      "titleEn": "Bird's-eye memo",
+      "body": "11月末からの再投影／深度拒否／確信度の流れは、今週「どの情報を残すか」から「残した情報を誰が演奏するか」へ移った。reverse-Z、正常・法線、影、pick は別々の最適化情報ではなく、同じ空間スコアの入力層になり得る。育てる価値が最も高いのは、scene depth・normal・motion・GPU time・visitor anchor を一つの小さな schema に正規化し、WebGL/three.js/Babylon/PlayCanvas のいずれにも載せ替えられる作品基盤である。",
+      "bodyEn": "The late-November thread of reprojection, depth rejection and confidence has shifted from what to retain to who performs retained information. Reverse-Z, normals, shadows and picks are not separate optimization data; they can be input layers of one spatial score. The highest-value theme is a compact schema for scene depth, normals, motion, GPU time and visitor anchors that can travel across WebGL, three.js, Babylon and PlayCanvas."
+    },
+    {
+      "title": "今日のミニ試作候補",
+      "titleEn": "Today's mini prototype candidates",
+      "body": "本命：`outputs/2026-12-11_subbass_shadow_atlas.html` は、フレーム時間 EMA を使い描画トレース数を自動調整しつつ、重低音＋残響＋ディレイをポインタ操作に結ぶ。派生：`outputs/2026-12-11_pick_history_lens.html` は、ピック候補の atlas とクリック履歴を可視化する。H で履歴を保持し、将来の GPU pick readback の置き換え点を明確にした。次に足すなら前者に URL event score、後者に actual pick ID/depth と小さな音の定位を加える。",
+      "bodyEn": "Main: `outputs/2026-12-11_subbass_shadow_atlas.html` automatically adjusts trace count with an EMA of frame time while mapping heavy bass, reverb and delay to gestures. Companion: `outputs/2026-12-11_pick_history_lens.html` visualizes a pick atlas and click history; H holds the trail and makes the future GPU-pick readback seam explicit. Next add URL event scores to the first and real pick ID/depth plus subtle spatial audio to the second.",
+      "links": [
+        {
+          "label": "Subbass Shadow Atlas",
+          "url": "../outputs/2026-12-11_subbass_shadow_atlas.html"
+        },
+        {
+          "label": "Pick History Lens",
+          "url": "../outputs/2026-12-11_pick_history_lens.html"
+        }
+      ]
+    },
+    {
+      "title": "サンプルデータの可能性と組み合わせ考察",
+      "titleEn": "Possibilities for the sample data and combinations",
+      "body": "この二本が持つ pointer 座標、速度、クリック時刻、擬似深度、フレーム時間、品質値は、作品のログであると同時に展示の編曲データになる。WebXR の gaze/hand ray と scene depth を同じ anchor schema に入れれば、視線で見つけた空間が低音の定位として残る。MediaPipe の手首向きは stereo pan、カメラ画像の明度は倍音、ブランドの色は再投影履歴の色相、来場人数は粒子密度にできる。URL/QR を介して観客ごとの譜面を持ち寄れば、Web 上の短い試作を会場用の分散オーケストラへ育てられる。",
+      "bodyEn": "Pointer coordinates, velocity, click time, synthetic depth, frame time and quality are both artwork logs and arrangement data. Put WebXR gaze/hand rays and scene depth into the same anchor schema and a looked-at place can persist as bass spatialization. MediaPipe wrist orientation can drive pan, camera luminance harmonics, brand colors history hue, and attendance particle density. Shared through URL/QR, visitor scores can grow a short web study into a distributed venue orchestra."
+    }
+  ]
+}

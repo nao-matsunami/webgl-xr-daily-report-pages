@@ -1,0 +1,131 @@
+{
+  "date": "2026-12-12",
+  "headline": "Mip-Splat とピックの残像を、深い低音で織る影の楽器へ",
+  "headlineEn": "Turn mip-splats and picked afterimages into a shadow instrument woven with deep bass",
+  "summary": "three.js の Mip-Splatting／3DMExporter／WebGL Nodes の更新、Babylon.js の GPU ピック座標と effect cache 解放、PlayCanvas の WebGL2/WebGPU 両対応を、位置情報を音と残像へ変える小さな楽器として接続する。本命は操作で低域・遅延・定位を変える音響試作、派生は GLSL だけで splat の残像を描く試作である。",
+  "summaryEn": "This report connects three.js Mip-Splatting, 3DMExporter and WebGL Nodes changes, Babylon GPU-pick coordinates/effect-cache release, and PlayCanvas WebGL2/WebGPU portability as a compact instrument that turns location into sound and afterimage. The main study controls deep bass, delay and position; the companion renders splat echoes in GLSL.",
+  "links": [
+    {
+      "label": "three.js pull requests (Mip-Splatting, 3DMExporter, WebGL Nodes)",
+      "url": "https://github.com/mrdoob/three.js/pulls"
+    },
+    {
+      "label": "three.js commits (Mip-Splatting merged)",
+      "url": "https://github.com/mrdoob/three.js/commits"
+    },
+    {
+      "label": "Babylon.js 9.39.0 release notes",
+      "url": "https://github.com/BabylonJS/Babylon.js/releases/tag/9.39.0"
+    },
+    {
+      "label": "PlayCanvas WebGL2 / WebGPU migration guide",
+      "url": "https://github.com/playcanvas/developer-site/blob/main/docs/user-manual/engine/migrations.md"
+    },
+    {
+      "label": "Afterlight — creator page",
+      "url": "https://dbaney.com/projects/afterlight/"
+    },
+    {
+      "label": "Main prototype: Pick Delay Bass Loom",
+      "url": "../outputs/2026-12-12_pick_delay_bass_loom.html"
+    },
+    {
+      "label": "Companion prototype: Mip Splat Shadow Echo",
+      "url": "../outputs/2026-12-12_mipsplat_shadow_echo.html"
+    }
+  ],
+  "sections": [
+    {
+      "title": "今日の重要トピック",
+      "titleEn": "Key topics today",
+      "body": "1) three.js では GaussianSplat の Mip-Splatting が取り込まれ、遠景の粒を単に消すのでなく、画面上の密度を保ちながら描く方向が具体化した。2) 新しい 3DMExporter は、空間作品の小さな形状スケッチを Web から制作ツールへ渡す出口になり得る。3) WebGLNodesHandler の mesh/geometry 参照と shader 選択の修正は、インタラクティブ作品で素材を差し替えるときの寿命管理を再び重要にする。4) Babylon 9.39 の GPU-picking 座標修正と effect cache 解放は、選んだ一点を継続的な音・光イベントにする際の基礎である。",
+      "bodyEn": "three.js has merged GaussianSplat Mip-Splatting, keeping perceived density rather than merely deleting distant points. A new 3DMExporter creates an exit from web sketches to production tools. WebGLNodesHandler fixes make resource lifetime salient for changing materials. Babylon 9.39 fixes GPU-pick coordinates and effect-cache release, foundations for making a selected point into a sustained audio/visual event.",
+      "links": [
+        {
+          "label": "three.js PR feed",
+          "url": "https://github.com/mrdoob/three.js/pulls"
+        },
+        {
+          "label": "Babylon.js 9.39.0",
+          "url": "https://github.com/BabylonJS/Babylon.js/releases/tag/9.39.0"
+        }
+      ]
+    },
+    {
+      "title": "注目事例と何が面白いか",
+      "titleEn": "Notable example and why it matters",
+      "body": "Afterlight は、独自 WebGL shader と小さな Web Audio synth で、光を曲げる操作・パルス・音・URL共有を一つの作品スコアとして結んでいる。今日の示唆は、GPU pick や splat は「ヒットテストの結果」だけで終えず、観客が残す演奏記号として保存すると作品の密度が増す、という点だ。",
+      "bodyEn": "Afterlight joins custom WebGL shaders, a compact Web Audio synth, light-bending gestures, pulses and URL sharing as one score. The lesson is to retain GPU picks or splats not merely as hit-test results but as visitor performance marks.",
+      "links": [
+        {
+          "label": "Afterlight live work and notes",
+          "url": "https://dbaney.com/projects/afterlight/"
+        }
+      ]
+    },
+    {
+      "title": "表現・インタラクションのアイデア",
+      "titleEn": "Expression and interaction ideas",
+      "body": "「影の採譜」では、pick の画面座標を音源の左右定位、深度を基音、splat の projected size を残響時間へ写す。繰り返し指された領域は明度を増やすのではなく、mip を下げて粗い雲のような残像へほどく。もう一案は 3DM で書き出した粗い会場模型を読み戻し、壁や柱の pick を低音の反射点として使うもの。",
+      "bodyEn": "In Shadow Notation, screen position becomes stereo placement, depth the fundamental, and projected splat size the reverb time. Repeatedly chosen areas do not just brighten: they descend in mip level into cloudlike coarse afterimages. Another route exports a rough venue model as 3DM and uses picked walls or columns as bass reflection points."
+    },
+    {
+      "title": "制作に使えそうな技術メモ",
+      "titleEn": "Production notes",
+      "body": "Mip-Splatting は粒のサイズだけを急に切らず、screen-space footprint に応じて alpha と半径を連続的に調整する入口になる。pick は CSS pixel と render-target physical pixel の変換を明示し、readback を毎フレーム行わず、pointer-down または低頻度サンプルに絞る。音はユーザー操作後に AudioContext を起動し、sub oscillator → waveshaper → low-pass → stereo panner → feedback delay → convolver の順にし、feedback を 0.7 未満、音量を低く保つ。",
+      "bodyEn": "Mip-Splatting suggests continuous alpha/radius adjustment by screen-space footprint instead of abrupt point-size cuts. Make CSS-pixel to render-target-pixel conversion explicit for picks, and avoid per-frame readback. Start AudioContext only after a gesture, then route sub oscillator → waveshaper → low-pass → stereo panner → feedback delay → convolver, with feedback below 0.7 and conservative level."
+    },
+    {
+      "title": "明日以降ウォッチする対象",
+      "titleEn": "Watch next",
+      "body": "three.js の r188 仕上げ、GaussianSplat の SH／影／reverse depth 周辺、3DMExporter の利用例、Babylon の SOG v3 と XR render-target 修正、PlayCanvas の WebGPU と WebGL2 での splat 差分を追う。表現側は、pick event を URL に保存して、別の観客の残像と合成する設計を優先する。",
+      "bodyEn": "Watch the three.js r188 finish, GaussianSplat SH/shadow/reverse-depth work, 3DMExporter examples, Babylon SOG v3/XR target fixes, and PlayCanvas WebGPU vs WebGL2 splat differences. Prioritize URL-stored pick events that can merge with another visitor's afterimages."
+    },
+    {
+      "title": "試すならこれ",
+      "titleEn": "If you try one thing",
+      "body": "本命は `outputs/2026-12-12_pick_delay_bass_loom.html`。ドラッグで擬似深度・cutoff・左右定位・delay 時間を動かし、クリックで約39–94Hzの sub bass を鳴らす。12/09 の sine dub と 12/10/11 の音からさらに音像を変え、今回は waveshaper を通した短い低音アンカーと、座標依存のステレオ遅延を中心にした。約3.4秒の暗いノイズ IR により、クリックが空間に沈む。次は実際の pick depth と timestamp に置き換える。",
+      "bodyEn": "The main study is `outputs/2026-12-12_pick_delay_bass_loom.html`. Drag changes synthetic depth, cutoff, pan and delay; clicks trigger a roughly 39–94Hz sub-bass anchor. It differs from recent sketches by centering short waveshaped bass anchors and coordinate-dependent stereo delay. A roughly 3.4-second dark noise IR lets each click sink into space. Next replace synthetic values with real pick depth and timestamps.",
+      "links": [
+        {
+          "label": "Open Pick Delay Bass Loom",
+          "url": "../outputs/2026-12-12_pick_delay_bass_loom.html"
+        }
+      ]
+    },
+    {
+      "title": "進行マップ",
+      "titleEn": "Progress map",
+      "body": "ネタ収集：Mip-Splatting、3DMExporter、Babylon pick、PlayCanvas 移行情報。アイデア検討：位置・深度・mip を共有スコアへ正規化。サンプル実装：本命は Pick Delay Bass Loom、派生は Mip Splat Shadow Echo。結果の検証：依存なし単一 HTML で、前者は drag/click/M/Q、後者は pointer/click を表示する。短期は本物の depth/ID/timestamp を接続、中長期は URL score 合成と WebXR gaze/hand、寝かせる案件は巨大 streaming、production multiview、BVH GI。",
+      "bodyEn": "Collection: Mip-Splatting, 3DMExporter, Babylon picks and PlayCanvas migration. Ideation: normalize position, depth and mip into one shared score. Implementation: Pick Delay Bass Loom plus Mip Splat Shadow Echo. Validation: dependency-free single HTML files expose the noted controls. Short term: real depth/ID/timestamp; long term: merged URL scores and WebXR gaze/hand; defer huge streaming, production multiview and BVH GI."
+    },
+    {
+      "title": "俯瞰メモ",
+      "titleEn": "Bird's-eye memo",
+      "body": "11月末から続いた再投影・確信度・深度拒否は、今週「残す情報をどう聴かせるか」へ進んでいる。Mip-Splatting はこの流れに新しい時間スケールを与える。細部を維持できない遠景を、低解像度の失敗としてではなく、残響や影の雲として見せられる。最も育てる価値が高いのは、scene depth、normal、motion、pick ID、projected footprint、GPU time、visitor action を一つの軽量 event schema にすること。",
+      "bodyEn": "The continuing reprojection/confidence/depth-rejection line is becoming a question of how retained information can be heard. Mip-Splatting adds a time scale: distant detail that cannot remain sharp becomes a reverberant shadow cloud rather than a failure. The highest-value theme is a lightweight event schema for scene depth, normal, motion, pick ID, projected footprint, GPU time and visitor action."
+    },
+    {
+      "title": "今日のミニ試作候補",
+      "titleEn": "Today's mini prototype candidates",
+      "body": "本命 `outputs/2026-12-12_pick_delay_bass_loom.html` は、フレーム時間 EMA で可視粒子数を自動調整しながら、操作の深さを重い低域と残響へ変える。派生 `outputs/2026-12-12_mipsplat_shadow_echo.html` は、GLSL だけで pointer に追従する粒の雲と8個のクリック残像を描く。前者には URL event score、後者には actual Gaussian splat の深度・半径を次に足す。",
+      "bodyEn": "Main `outputs/2026-12-12_pick_delay_bass_loom.html` uses frame-time EMA to adapt visual density while mapping gesture depth into heavy low end and reverb. Companion `outputs/2026-12-12_mipsplat_shadow_echo.html` uses GLSL alone for a pointer-following cloud and eight click afterimages. Add URL event scoring to the former and real Gaussian-splat depth/radius to the latter.",
+      "links": [
+        {
+          "label": "Main study",
+          "url": "../outputs/2026-12-12_pick_delay_bass_loom.html"
+        },
+        {
+          "label": "Companion study",
+          "url": "../outputs/2026-12-12_mipsplat_shadow_echo.html"
+        }
+      ]
+    },
+    {
+      "title": "サンプルデータの可能性と組み合わせ考察",
+      "titleEn": "Possibilities for the sample data and combinations",
+      "body": "二本の pointer 座標、速度、クリック時刻、擬似深度、frame-time、品質値、残像位置は、演出パラメータであると同時に来場者の編曲ログでもある。WebXR gaze ray と scene depth を同じ event schema に入れれば、視線が見つけた場所を低音の残響として残せる。MediaPipe の手首角度は panner、カメラ画像の明度は倍音、ブランド色は mip ごとの hue、会場模型の 3DM は反射点にできる。QR/URL で score を持ち寄れば、個人の短いジェスチャーを会場全体の遅延合奏へ発展させられる。",
+      "bodyEn": "Pointer position, speed, click time, synthetic depth, frame time, quality and afterimage positions are both staging parameters and visitor arrangement logs. Put WebXR gaze rays and scene depth into the same event schema and a looked-at place remains as bass reverb. MediaPipe wrist angle can control pan, camera luminance harmonics, brand color mip hue, and a 3DM venue model reflection points. QR/URL score sharing can expand individual gestures into delayed ensemble performance."
+    }
+  ]
+}
