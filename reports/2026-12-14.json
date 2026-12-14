@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-14",
+  "headline": "深度とPick IDを、低音の残響と残像の共通譜にする",
+  "headlineEn": "Turn depth and pick IDs into a shared score for sub-bass, reverb and afterimages",
+  "summary": "three.js の bind-group寿命・面光源影・Gaussian Splat更新、PlayCanvasのWebGL2/WebGPU移行、BabylonのWebGPU pick/XRを追い、深度を低音のrelease、pick IDを色相、同じ値を残像寿命へ接続する2本の軽量試作を作成した。",
+  "summaryEn": "Following three.js lifetime, area-light and Gaussian Splat work, PlayCanvas migration, and Babylon WebGPU picking/XR, two lightweight studies connect depth to sub-bass release and pick IDs to hue and afterimage lifetime.",
+  "links": [
+    {
+      "label": "three.js pull requests",
+      "url": "https://github.com/mrdoob/three.js/pulls"
+    },
+    {
+      "label": "PlayCanvas migration guide",
+      "url": "https://github.com/playcanvas/developer-site/blob/main/docs/user-manual/engine/migrations.md"
+    },
+    {
+      "label": "Babylon.js releases",
+      "url": "https://github.com/BabylonJS/Babylon.js/releases"
+    },
+    {
+      "label": "Afterlight",
+      "url": "https://dbaney.com/projects/afterlight/"
+    },
+    {
+      "label": "Main prototype: Depth Echo Chamber",
+      "url": "../outputs/2026-12-14_depth_echo_chamber.html"
+    },
+    {
+      "label": "Companion: Pick ID Afterglow",
+      "url": "../outputs/2026-12-14_pick_id_afterglow.html"
+    }
+  ],
+  "sections": [
+    {
+      "title": "今日の重要トピック",
+      "titleEn": "Key topics today",
+      "body": "1) three.js は cached bind group と storage buffer の寿命、RectAreaLight の shadow/map、GaussianSplat の SH/Mip を継続更新中。残像やsplatを作品化するほど、GPU資源の明示的な解放が表現の安定性に直結する。2) PlayCanvas は WebGL1 を終え WebGL2 / beta WebGPU へ寄せており、二経路の描画差を早い段階で検証すべき段階にある。3) Babylon.js 9.39系は WebGPU GPU-pick 座標・XR texture usage・SOG v3 を整備し、画面上のクリックを空間データへ渡す足場になる。4) Afterlight のようにWeb AudioとGPU絵を一つの楽器として扱う事例は、操作ログを単なるUIイベントでなく演奏譜にできる。",
+      "bodyEn": "three.js continues lifetime, area-light and Gaussian Splat work; PlayCanvas is oriented around WebGL2 and beta WebGPU; Babylon 9.39 improves WebGPU pick and XR plumbing. Creator work such as Afterlight frames Web Audio and GPU imagery as one instrument.",
+      "links": [
+        {
+          "label": "three.js PR list",
+          "url": "https://github.com/mrdoob/three.js/pulls"
+        },
+        {
+          "label": "PlayCanvas migrations",
+          "url": "https://github.com/playcanvas/developer-site/blob/main/docs/user-manual/engine/migrations.md"
+        },
+        {
+          "label": "Babylon releases",
+          "url": "https://github.com/BabylonJS/Babylon.js/releases"
+        }
+      ]
+    },
+    {
+      "title": "注目事例と何が面白いか",
+      "titleEn": "Notable example and why it matters",
+      "body": "Afterlight はブラウザで動くWebGL / Web Audio作品で、操作、光、音、保存を一つの連続した演奏として扱う。今日の試作ではこの考え方を縮め、クリックを event として記録し、同じdepth値が低音の長さと光の寿命を決める。描画で得たpick IDを声部や色へ割り当てれば、何を触ったかがそのまま作品の記憶になる。",
+      "bodyEn": "Afterlight treats manipulation, light, sound and saving as one performance. Here a click is an event whose depth controls both bass duration and image lifetime; a render-derived pick ID can become a voice or hue.",
+      "links": [
+        {
+          "label": "Afterlight",
+          "url": "https://dbaney.com/projects/afterlight/"
+        }
+      ]
+    },
+    {
+      "title": "表現・インタラクションのアイデア",
+      "titleEn": "Expression and interaction ideas",
+      "body": "「深度エコー室」では、近い入力を短く硬い低音、遠い入力を長い暗い残響にし、そのreleaseと同じ時間だけ光の楕円を残す。次に実scene depthを渡せば、壁・床・人物で時間の地形を作れる。「Pick ID残光」は、ID→色相、深度→残存時間という最小の辞書。複数人なら同じIDへの再クリックを和音または濃い残像にして、場所ごとの合奏密度を見せられる。",
+      "bodyEn": "Depth Echo Chamber makes near inputs short and hard, far inputs long and dark, with matching light release. Pick ID Afterglow is a minimal ID-to-hue/depth-to-persistence dictionary that can become collaborative density or harmony."
+    },
+    {
+      "title": "制作に使えそうな技術メモ",
+      "titleEn": "Production notes",
+      "body": "Web Audioは必ずクリック後に生成する。今回の本命は34–80Hzのsineに小さいtriangle倍音を足し、low-pass、stereo panner、低いfeedback delayへ送る。12/13の共通5.6秒減衰から変え、今回は画面の縦位置（代理depth）で2.8–6.3秒のrelease・cutoff・delayを連続的に変える。実装時は CSS座標をdrawingBuffer座標へ変換し、ID/depth readbackを低頻度にまとめ、voice・texture・bind groupは寿命ごとにdisposeする。",
+      "bodyEn": "Create Web Audio after gesture. This uses a 34–80Hz sine plus subtle triangle, low-pass, stereo panner and restrained feedback delay; unlike Dec 13's fixed 5.6s envelope, proxy depth continuously selects 2.8–6.3s release, cutoff and delay. Convert CSS to drawing-buffer coordinates and batch low-rate readbacks/disposal."
+    },
+    {
+      "title": "明日以降ウォッチする対象",
+      "titleEn": "Watch next",
+      "body": "three.js の #35943、RectAreaLight shadow/map、GaussianSplat SH/Mip の実装成熟度、PlayCanvasのWebGPU実機差、BabylonのGPU-pick/XR更新を追う。作品側は synthetic depth を実scene depth/normal/motion と pick ID へ置換し、event scoreをURL化して複数訪問者分を合成する。",
+      "bodyEn": "Watch three.js #35943, area-light and Gaussian Splat maturation, PlayCanvas WebGPU behavior and Babylon GPU-pick/XR. Replace synthetic inputs with scene depth/normal/motion and portable multi-visitor event scores."
+    },
+    {
+      "title": "試すならこれ",
+      "titleEn": "If you try one thing",
+      "body": "本命は `outputs/2026-12-14_depth_echo_chamber.html`。クリックで低音アンカーを置くと、画面上側（遠い代理深度）ほど長い重低音・遅いディレイ・長い楕円の残像になる。ドラッグで雲の焦点を動かせる。次はこのdepthを本物のdepth textureに替え、pick IDで音色を分ける。",
+      "bodyEn": "Try `outputs/2026-12-14_depth_echo_chamber.html`: clicks place bass anchors; upper screen positions mean deeper proxy depth, longer bass/delay and longer afterimages. Next replace proxy depth with a real texture and use pick ID for timbre.",
+      "links": [
+        {
+          "label": "Open Depth Echo Chamber",
+          "url": "../outputs/2026-12-14_depth_echo_chamber.html"
+        },
+        {
+          "label": "Open Pick ID Afterglow",
+          "url": "../outputs/2026-12-14_pick_id_afterglow.html"
+        }
+      ]
+    },
+    {
+      "title": "進行マップ",
+      "titleEn": "Progress map",
+      "body": "ネタ収集：three.jsの資源寿命/面光源/splat、PlayCanvas移行、Babylon pick/XR、Web作品。アイデア検討：depth・ID・音・残像を同じevent schemaに置く。サンプル実装：本命Depth Echo Chamber、派生Pick ID Afterglow。結果の検証：依存なしHTMLで、音のreleaseと画面寿命の同期、ID→色の判読性を比較する。短期は実depth/pickへの接続、長期はURL共有譜と複数人の空間合奏、寝かせる案件は巨大splat stream、production multiview、BVH GI。",
+      "bodyEn": "Collection: engine/lifetime/pick developments and art cases. Ideation: one event schema for depth, ID, sound and afterimage. Implementation: Depth Echo Chamber plus Pick ID Afterglow. Short term: real depth/pick; long term: portable shared scores; defer huge streaming, production multiview and BVH GI."
+    },
+    {
+      "title": "俯瞰メモ",
+      "titleEn": "Bird's-eye memo",
+      "body": "11月末の再投影・確信度・深度拒否から、12月は「残すものの寿命」を音と同期する段階へ進んだ。bind-group解放とGPU-pick座標は目立たないが、この方向を壊さず運用する基盤である。組み合わせとしては、Gaussian Splatのprojected footprint→残響send、area-light contact shadow→発音トリガ、XR gaze→声部選択、手首速度→短いreleaseが筋がよい。最も育てる価値が高いのは position/depth/normal/motion/pickId/footprint/decay/voice を持つ小さなevent schemaである。",
+      "bodyEn": "The work has moved from reprojection confidence to the life of retained information synchronized with sound. Pick coordinates and disposal are unglamorous but foundational. Strong combinations: splat footprint to reverb send, contact shadow to trigger, XR gaze to voice and wrist speed to short release."
+    },
+    {
+      "title": "今日のミニ試作候補",
+      "titleEn": "Today's mini prototype candidates",
+      "body": "本命 `Depth Echo Chamber` は必須の重低音＋残響＋ディレイを、12/13の光の雲と残像から発展させ、深度ごとに減衰時間を変える。派生 `Pick ID Afterglow` は無音でID→色・depth→残像の辞書を確かめる。どちらもカードUIではなく、全画面の光・空間・粒子表現である。",
+      "bodyEn": "Depth Echo Chamber evolves the Dec 13 cloud by depth-varying sub-bass/reverb/delay decay. Pick ID Afterglow silently validates the ID-to-hue/depth-to-afterimage dictionary. Both are full-screen spatial studies, not card UI.",
+      "links": [
+        {
+          "label": "Main",
+          "url": "../outputs/2026-12-14_depth_echo_chamber.html"
+        },
+        {
+          "label": "Companion",
+          "url": "../outputs/2026-12-14_pick_id_afterglow.html"
+        }
+      ]
+    },
+    {
+      "title": "サンプルデータの可能性と組み合わせ考察",
+      "titleEn": "Possibilities for the sample data and combinations",
+      "body": "eventの時刻、screen座標、depth、ID、基本周波数、filter、pan、delay、decayはポータブルな演奏ログになる。カメラ深度・MediaPipe手首・WebXR gaze・3D splatを繋げば、場所の厚み、身体の勢い、注視、点群の密度を同じ譜面にできる。展示ではIDごとにブランド色や展示物を固定し、会期中のeventを影の地図として蓄積できる。",
+      "bodyEn": "Event time, screen position, depth, ID, frequency, filter, pan, delay and decay form a portable score. Camera depth, MediaPipe wrist motion, WebXR gaze and splats can share it; an installation can accumulate it as a branded shadow map."
+    }
+  ]
+}

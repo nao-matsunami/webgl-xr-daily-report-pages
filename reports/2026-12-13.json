@@ -106,7 +106,7 @@
     {
       "title": "俯瞰メモ",
       "titleEn": "Bird's-eye memo",
-      "body": "11月末からの再投影・確信度・深度拒否は、「何を残すか」から「残したものをどの時間で消すか」へ移っている。今日の bind-group 解放と area-light/SH は、見え方と寿命を結ぶ技術的な裏付けになる。最も育てる価値が高いのは event schema を共通化し、各 event が position/depth/velocity/pick ID/footprint/decay/voice state を持つ設計だ。",
+      "body": "11月末からの再投影・確信度・深度拒否は、「何を残すか」から「残したものをどの時間で消すか」へ移っている。今日の bind-group 解放と area-light/SH は、見え方と寿命を結ぶ技術的な裏付けになる。ユーザーの感想：派生 Decay Phase Garden のビジュアルと音が好評。今の2Dの光の輪を保ちながら、実際の奥行きとカメラ移動を持つ3D版へ発展させる。輪を異なる深さや角度に置き、カメラが通り抜ける演出、距離と低音・残響の連動を検討する。音は低音＋3音、長いドローン、短いパルスなど複数パターンを比較する。最も育てる価値が高いのは event schema を共通化し、各 event が position/depth/velocity/pick ID/footprint/decay/voice state を持つ設計だ。",
       "bodyEn": "The line from reprojection, confidence and depth rejection has moved from what to retain to how retained information disappears. Bind-group disposal plus area-light/SH work provides a technical counterpart. The highest-value next theme is one event schema with position, depth, velocity, pick ID, footprint, decay and voice state."
     },
     {

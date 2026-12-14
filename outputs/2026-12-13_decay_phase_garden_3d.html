@@ -1,0 +1,104 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Decay Phase Garden 3D</title><style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#04040c;color:#e7eafa;font:13px/1.6 system-ui}canvas{display:block;width:100%;height:100%;touch-action:none}.hud{position:fixed;top:16px;left:16px;max-width:calc(100% - 32px);padding:12px 15px;border:1px solid #a5a0dd44;border-radius:12px;background:#0a0b19c9;backdrop-filter:blur(10px)}b{letter-spacing:.14em;color:#fff}button{margin:7px 5px 0 0;padding:6px 11px;border-radius:7px;border:1px solid #9890c4;background:#24213e;color:white;cursor:pointer}.status{color:#afc7d7} </style></head><body><canvas></canvas><div class="hud"><b>DECAY PHASE GARDEN / 3D</b><br>ドラッグ：カメラ回転　スクロール：距離<br>クリック／タップ：空間に光と音を残す<br><button id="sound">音を有効にする</button><button id="auto">自動移動：ON</button><span class="status" id="status">音はオフです</span></div><script>
+const canvas=document.querySelector('canvas'),gl=canvas.getContext('webgl',{antialias:true}),status=document.querySelector('#status');
+if(!gl){status.textContent='このブラウザでは WebGL を利用できません';throw Error('WebGL unavailable')}
+function shader(type,source){let s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
+const program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,`attribute vec3 p;attribute vec4 color;uniform mat4 matrix;uniform float pointSize;varying vec4 v;void main(){gl_Position=matrix*vec4(p,1.);gl_PointSize=pointSize*clamp(5./gl_Position.w,.5,2.);v=color;}`));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,`precision mediump float;varying vec4 v;void main(){gl_FragColor=v;}`));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);
+const buffer=gl.createBuffer(),position=gl.getAttribLocation(program,'p'),color=gl.getAttribLocation(program,'color'),matrix=gl.getUniformLocation(program,'matrix'),pointSize=gl.getUniformLocation(program,'pointSize');gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.enableVertexAttribArray(position);gl.enableVertexAttribArray(color);gl.vertexAttribPointer(position,3,gl.FLOAT,false,28,0);gl.vertexAttribPointer(color,4,gl.FLOAT,false,28,12);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.disable(gl.DEPTH_TEST);
+let yaw=.35,pitch=.23,distance=9,automatic=true,events=[],drag=null,audio=null;const seeds=Array.from({length:12},(_,i)=>({x:Math.sin(i*12.3)*3,y:Math.cos(i*8.7)*2,z:(i-6)*1.15,angle:i*.83,r:.35+(i%4)*.12,created:-1,life:1}));
+function setupAudio(){if(audio)return;const ac=new AudioContext(),master=ac.createGain(),compressor=ac.createDynamicsCompressor(),delay=ac.createDelay(1),feedback=ac.createGain(),wet=ac.createGain(),verb=ac.createConvolver();master.gain.value=.42;compressor.threshold.value=-15;compressor.ratio.value=10;feedback.gain.value=.27;wet.gain.value=.22;delay.delayTime.value=.38;delay.connect(feedback).connect(delay);delay.connect(wet).connect(compressor);const ir=ac.createBuffer(2,ac.sampleRate*4,ac.sampleRate);for(let ch=0;ch<2;ch++){let d=ir.getChannelData(ch),z=0;for(let i=0;i<d.length;i++){z=z*.72+(Math.random()*2-1)*.28;d[i]=z*Math.pow(1-i/d.length,2.1)}}verb.buffer=ir;verb.connect(compressor);compressor.connect(master).connect(ac.destination);audio={ac,compressor,delay,verb}}
+document.querySelector('#sound').onclick=async e=>{const first=!audio;setupAudio();if(!first&&audio.ac.state==='running'){await audio.ac.suspend();e.target.textContent='音を有効にする';status.textContent='音は停止中'}else{await audio.ac.resume();e.target.textContent='音を停止';status.textContent='クリックで光と音が生まれます'}};
+document.querySelector('#auto').onclick=e=>{automatic=!automatic;e.target.textContent='自動移動：'+(automatic?'ON':'OFF')};
+function note(px,py){if(!audio||audio.ac.state!=='running')return;const {ac,compressor,delay,verb}=audio,t=ac.currentTime,f=36+(1-py)*24;delay.delayTime.setTargetAtTime(.26+px*.28,t,.04);function voice(freq,offset,duration,level,type,panValue){let osc=ac.createOscillator(),filter=ac.createBiquadFilter(),env=ac.createGain(),pan=ac.createStereoPanner(),at=t+offset;osc.type=type;osc.frequency.setValueAtTime(freq*1.035,at);osc.frequency.exponentialRampToValueAtTime(freq,at+.35);filter.type='lowpass';filter.frequency.setValueAtTime(type==='sine'?150:900+(1-py)*900,at);filter.frequency.exponentialRampToValueAtTime(type==='sine'?70:280,at+duration);env.gain.setValueAtTime(.0001,at);env.gain.exponentialRampToValueAtTime(level,at+.08);env.gain.exponentialRampToValueAtTime(.0001,at+duration);pan.pan.value=Math.max(-1,Math.min(1,panValue));osc.connect(filter).connect(env).connect(pan);pan.connect(compressor);pan.connect(delay);pan.connect(verb);osc.start(at);osc.stop(at+duration+.05)}voice(f,0,5.4,.3,'sine',px*2-1);[1,1.5,2].forEach((ratio,i)=>voice(f*ratio*2,.12+i*.34,2.5,.06,'triangle',(px*2-1)*.5+(i-1)*.45));status.textContent=Math.round(f)+' Hz · 音と光が減衰します'}
+canvas.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,moved:false};canvas.setPointerCapture(e.pointerId)};canvas.onpointermove=e=>{if(!drag)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>5)drag.moved=true;if(drag.moved){yaw+=dx*.006;pitch=Math.max(-1.15,Math.min(1.15,pitch+dy*.006))}drag.x=e.clientX;drag.y=e.clientY};canvas.onpointerup=e=>{if(drag&&!drag.moved){let px=e.clientX/innerWidth,py=e.clientY/innerHeight;let right=[Math.cos(yaw),0,-Math.sin(yaw)],up=[-Math.sin(yaw)*Math.sin(pitch),Math.cos(pitch),-Math.cos(yaw)*Math.sin(pitch)],sx=(px-.5)*8,sy=(.5-py)*6;events.push({x:right[0]*sx+up[0]*sy,y:up[1]*sy,z:right[2]*sx+up[2]*sy,angle:Math.random()*3,r:.4,created:performance.now(),life:1});if(events.length>24)events.shift();note(px,py)}drag=null};canvas.onpointercancel=()=>drag=null;canvas.onwheel=e=>{e.preventDefault();distance=Math.max(4,Math.min(18,distance+e.deltaY*.008))};
+function mat(){let aspect=canvas.width/canvas.height,f=1/Math.tan(Math.PI/6),near=.1,far=100;let proj=[f/aspect,0,0,0,0,f,0,0,0,0,(far+near)/(near-far),-1,0,0,2*far*near/(near-far),0];let cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);let view=[cy,-sy*sp,sy*cp,0,0,cp,sp,0,-sy,-cy*sp,cy*cp,0,0,0,-distance,1];let out=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)for(let k=0;k<4;k++)out[c*4+r]+=proj[k*4+r]*view[c*4+k];return out}
+function frame(t){const dpr=Math.min(devicePixelRatio||1,2),w=Math.round(innerWidth*dpr),h=Math.round(innerHeight*dpr);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}gl.viewport(0,0,w,h);gl.clearColor(.015,.015,.04,1);gl.clear(gl.COLOR_BUFFER_BIT);if(automatic&&!drag)yaw+=.0012;events=events.filter(q=>t-q.created<6200);let data=[],pts=[];function vertex(arr,x,y,z,r,g,b,a){arr.push(x,y,z,r,g,b,a)}for(const q of [...seeds,...events]){let life=q.created<0?.23:Math.max(0,1-(t-q.created)/6200),R=q.r+(q.created<0?.12*Math.sin(t*.0005+q.angle):(1-life)*1.5),a=q.angle+Math.sin(t*.0003+q.z)*.2;for(let i=0;i<128;i++){let u=i/128*Math.PI*2,v=(i+1)/128*Math.PI*2;for(let s of [u,v]){let X=Math.cos(s)*R,Y=Math.sin(s)*R;vertex(data,q.x+X*Math.cos(a),q.y+Y*.48,q.z+X*Math.sin(a),.36,.55,1,life*.32)}}for(let i=0;i<14;i++){let s=i/14*Math.PI*2+t*.0003;let X=Math.cos(s)*R,Y=Math.sin(s)*R;vertex(pts,q.x+X*Math.cos(a),q.y+Y*.48,q.z+X*Math.sin(a),.7,.63,1,life*.35)}}gl.uniformMatrix4fv(matrix,false,mat());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.DYNAMIC_DRAW);gl.uniform1f(pointSize,2*dpr);gl.drawArrays(gl.LINES,0,data.length/7);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(pts),gl.DYNAMIC_DRAW);gl.uniform1f(pointSize,3*dpr);gl.drawArrays(gl.POINTS,0,pts.length/7);requestAnimationFrame(frame)}requestAnimationFrame(frame);
+</script><!-- mobile-preset-controls:v1 -->
+<style>
+  .mobile-preset-controls {
+    position: fixed;
+    left: max(10px, env(safe-area-inset-left));
+    right: max(10px, env(safe-area-inset-right));
+    bottom: max(10px, env(safe-area-inset-bottom));
+    z-index: 2147483647;
+    display: flex;
+    justify-content: center;
+    gap: 7px;
+    pointer-events: none;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .mobile-preset-controls button {
+    pointer-events: auto;
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 999px;
+    min-width: 38px;
+    height: 38px;
+    padding: 0 12px;
+    background: rgba(8, 10, 14, 0.68);
+    color: rgba(255, 255, 255, 0.92);
+    font: 700 13px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.34);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    touch-action: manipulation;
+  }
+  .mobile-preset-controls button:active,
+  .mobile-preset-controls button.is-active {
+    background: rgba(255, 221, 128, 0.86);
+    color: #101014;
+    border-color: rgba(255, 255, 255, 0.72);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .mobile-preset-controls { opacity: 0.42; transition: opacity 160ms ease; }
+    .mobile-preset-controls:hover { opacity: 1; }
+  }
+  @media (max-width: 520px) {
+    .mobile-preset-controls { gap: 6px; }
+    .mobile-preset-controls button { min-width: 34px; height: 36px; padding: 0 10px; font-size: 12px; }
+  }
+</style>
+<div class="mobile-preset-controls" aria-label="Preset controls">
+  <button type="button" data-mobile-key="1" aria-label="Preset 1">1</button>
+  <button type="button" data-mobile-key="2" aria-label="Preset 2">2</button>
+  <button type="button" data-mobile-key="3" aria-label="Preset 3">3</button>
+  <button type="button" data-mobile-key="4" aria-label="Preset 4">4</button>
+  <button type="button" data-mobile-key="5" aria-label="Preset 5">5</button>
+  <button type="button" data-mobile-key="Space" aria-label="Pulse">Pulse</button>
+</div>
+<script>
+(() => {
+  const dock = document.currentScript.previousElementSibling;
+  if (!dock || dock.dataset.ready === 'true') return;
+  dock.dataset.ready = 'true';
+  const sendKey = (keyName) => {
+    const isSpace = keyName === 'Space';
+    const key = isSpace ? ' ' : keyName;
+    const code = isSpace ? 'Space' : 'Digit' + keyName;
+    const eventInit = { key, code, bubbles: true, cancelable: true };
+    window.dispatchEvent(new KeyboardEvent('keydown', eventInit));
+    document.dispatchEvent(new KeyboardEvent('keydown', eventInit));
+    if (isSpace) {
+      window.setTimeout(() => {
+        window.dispatchEvent(new KeyboardEvent('keyup', eventInit));
+        document.dispatchEvent(new KeyboardEvent('keyup', eventInit));
+      }, 140);
+    }
+  };
+  dock.querySelectorAll('button').forEach((button) => {
+    const keyName = button.dataset.mobileKey;
+    button.addEventListener('pointerdown', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      dock.querySelectorAll('button').forEach((item) => item.classList.remove('is-active'));
+      button.classList.add('is-active');
+      sendKey(keyName);
+    });
+    button.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+    });
+  });
+})();
+</script>
+</body></html>
