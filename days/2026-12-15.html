@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LODの切替境界を、重低音と残像の減衰譜にする | 2026-12-15</title>
+  <style>
+    :root {
+      --bg0: #07111a;
+      --bg1: #102338;
+      --panel: rgba(9, 20, 31, 0.84);
+      --panel-2: rgba(255, 255, 255, 0.04);
+      --line: rgba(126, 228, 255, 0.12);
+      --text: #ebf8ff;
+      --muted: #9ab6c8;
+      --accent: #7ce4ff;
+      --accent2: #ffd868;
+      --shadow: rgba(0, 0, 0, 0.32);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Avenir Next", "Hiragino Sans", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 16% 18%, rgba(124, 228, 255, 0.16), transparent 24%),
+        radial-gradient(circle at 84% 10%, rgba(255, 216, 104, 0.12), transparent 20%),
+        linear-gradient(180deg, var(--bg1), var(--bg0));
+    }
+
+    .shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    .hero,
+    .detail-block,
+    .preview,
+    .day-nav {
+      border-radius: 24px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: 0 18px 42px var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .hero {
+      padding: 28px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      line-height: 1.15;
+    }
+
+    .hero p,
+    .detail-block p,
+    .detail-block li {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .en-copy,
+    .heading-pair-secondary,
+    .hero-subtitle {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .heading-pair {
+      display: grid;
+      gap: 4px;
+    }
+
+    .hero-subtitle {
+      margin: 0 0 12px;
+      font-size: 1rem;
+    }
+
+    .date {
+      margin: 0 0 10px;
+      color: var(--accent2);
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .actions,
+    .day-nav {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .actions {
+      margin-top: 18px;
+    }
+
+    .primary,
+    .secondary-link,
+    .day-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 14px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .primary {
+      background: linear-gradient(135deg, var(--accent), #8effc8);
+      color: #062334;
+    }
+
+    .secondary-link,
+    .day-link {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .day-nav {
+      justify-content: space-between;
+      margin-top: 18px;
+      padding: 18px;
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+    .stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .detail-block {
+      padding: 22px;
+    }
+
+    .detail-block h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    .link-list {
+      display: grid;
+      gap: 8px;
+      padding-left: 18px;
+      margin: 12px 0 0;
+    }
+
+    .link-list a {
+      color: var(--accent);
+    }
+
+    .sample-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .sample-item {
+      padding: 16px;
+      border-radius: 18px;
+      background: var(--panel-2);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .sample-item-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sample-item h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .sample-item p {
+      margin: 0;
+    }
+
+    .preview {
+      padding: 18px;
+      position: sticky;
+      top: 20px;
+      height: fit-content;
+    }
+
+    .preview h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    iframe {
+      width: 100%;
+      height: 520px;
+      border: 0;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.25);
+    }
+
+    @media (max-width: 960px) {
+      .content {
+        grid-template-columns: 1fr;
+      }
+
+      .preview {
+        position: static;
+      }
+
+      iframe {
+        height: 420px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <p class="date">2026.12.15</p>
+      <h1>LODの切替境界を、重低音と残像の減衰譜にする</h1>
+      <p class="hero-subtitle">Turn LOD handoff boundaries into a decay score for sub-bass and afterimages</p>
+      <p>three.js の LOD crossfade/dither、voxel LightProbeGrid、stochastic SSR、Babylon.js 9.39 のWebGPU pick座標、PlayCanvasのWebGL2/WebGPU移行を追い、距離と操作速度が低音・ディレイ・残像を一緒に変える本命と、probe境界を可視化する派生を実装した。</p>
+      <p class="en-copy">Following three.js LOD crossfade/dither, voxel probes and stochastic SSR, Babylon 9.39 WebGPU picking and PlayCanvas migration, this report implements a shared distance/velocity score for bass, delay and afterimages plus a probe-handoff companion.</p>
+      <div class="actions">
+        <a class="primary" href="../outputs/2026-12-15_probe_dither_compass.html">代表サンプルを開く / Open sample</a>
+        <a class="secondary-link" href="../index.html">一覧へ戻る / Back to archive</a>
+      </div>
+    </section>
+
+    <nav class="day-nav" aria-label="日付移動">
+      <a class="day-link" href="../days/2026-12-14.html">← 2026.12.14</a>
+      <span class="day-link">最新日 / Latest</span>
+    </nav>
+
+    <section class="content">
+      <div class="stack">
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">この日のサンプル</span><span class="heading-pair-secondary">Samples for this day</span></span></h2>
+          <div class="sample-list">
+            
+        <article class="sample-item">
+          <div class="sample-item-head">
+            <div>
+              <h3>Probe Dither Compass</h3>
+              <p></p>
+            </div>
+            <a class="secondary-link" href="../outputs/2026-12-15_probe_dither_compass.html">開く / Open</a>
+          </div>
+        </article>
+      
+        <article class="sample-item">
+          <div class="sample-item-head">
+            <div>
+              <h3>LOD Subbass Afterimage</h3>
+              <p></p>
+            </div>
+            <a class="secondary-link" href="../outputs/2026-12-15_lod_subbass_afterimage.html">開く / Open</a>
+          </div>
+        </article>
+      
+          </div>
+        </section>
+        
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">今日の重要トピック</span><span class="heading-pair-secondary">Key topics today</span></span></h2>
+          <p>1) three.js の #35961 は LOD の crossfade 用 `transition` と TSL の `lodTransition` / `lodDither` を提案している。切替をポップではなく密度の移り変わりにできる。2) #35965 は LightProbeGrid を WebGPU の1 compute dispatchへ詰める方向で、空間の照明データを作品の局所パラメータとして扱いやすくする。3) #35966 は stochastic SSR を indirect specular context へ移す提案で、反射を後処理の飾りでなく材質側の信号に戻す。4) Babylon.js 9.39.0 は WebGPU GPU-pick render-target座標を修正し、描画された場所を音・記憶イベントへ安定して渡す基盤を整える。</p>
+          <p class="en-copy">three.js proposes crossfaded/dithered LOD transitions, single-dispatch voxel probe-grid packing and stochastic SSR within the indirect-specular context. Babylon 9.39 fixes WebGPU GPU-pick render-target coordinates.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://github.com/mrdoob/three.js/pulls" target="_blank" rel="noreferrer">three.js PRs</a></li>
+          
+            <li><a href="https://github.com/BabylonJS/Babylon.js/releases/tag/9.39.0" target="_blank" rel="noreferrer">Babylon 9.39.0</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">注目事例と何が面白いか</span><span class="heading-pair-secondary">Notable example and why it matters</span></span></h2>
+          <p>Afterlight は、カーソルで光の場を曲げ、音を鳴らし、同じ状態をリンクで共有できるWebGL/Web Audio作品である。今回の示唆は、品質やLODを隠れた最適化にせず、ditherの境界そのものを観客が聴き、触れる素材にすること。遠い層ほど長い余韻、速い操作ほど粗い境界という対応なら、性能制御も表現になる。</p>
+          <p class="en-copy">Afterlight makes light, audio and shareable state one playable field. The useful twist is to expose LOD dithering as material: farther layers sustain, while fast gestures roughen the boundary.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://dbaney.com/projects/afterlight/" target="_blank" rel="noreferrer">Afterlight</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">表現・インタラクションのアイデア</span><span class="heading-pair-secondary">Expression and interaction ideas</span></span></h2>
+          <p>「LOD残像の低音」は、クリックごとに代理depthと操作速度をeventへ記録する。depthは29–71Hzのsubのrelease（2.2–6.0秒）と残像寿命を、速度はゆっくりしたFMとディレイ量、ditherの切れ目を決める。派生「Probe Dither Compass」はprobeのhandoff帯を格子の欠落で見せる。次は実際のsplat projected footprintをdepth、カメラ速度をvelocity、LightProbeGridのSH係数を色・倍音へ置き換える。</p>
+          <p class="en-copy">LOD Subbass Afterimage records proxy depth and gesture speed per event. Depth sets a 29–71Hz release and image lifetime; speed controls gentle FM, delay and dither breakup. The companion visualizes a probe handoff band.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="../outputs/2026-12-15_lod_subbass_afterimage.html" target="_blank" rel="noreferrer">Open main prototype</a></li>
+          
+            <li><a href="../outputs/2026-12-15_probe_dither_compass.html" target="_blank" rel="noreferrer">Open companion prototype</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">制作に使えそうな技術メモ</span><span class="heading-pair-secondary">Production notes</span></span></h2>
+          <p>audio context は最初のclickで作成する。本命は直近の固定減衰／深度だけのサイン波から変え、29–71Hzのsineを低速FMし、操作速度をFM量・feedback delay・dither密度へ使う。subはlow-pass、stereo panner、上限付きfeedback delayを通す。実装でWebGL2に移すときは、LOD transitionをscreen-space footprintかdepth差で計算し、reprojection confidenceが低い画素ほどhistory gainではなくdither比を上げる。resource側はstatic bundleの再利用とbuffer/bind groupの寿命を明示する。</p>
+          <p class="en-copy">Create AudioContext on click. Unlike the recent fixed/depth-only sine studies, this uses a 29–71Hz sine with slow FM, mapping gesture speed to FM, bounded feedback delay and dither density. In WebGL2, derive transition from footprint/depth and raise dither rather than history gain at low reprojection confidence.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://github.com/mrdoob/three.js/commits/dev" target="_blank" rel="noreferrer">three.js commits</a></li>
+          
+            <li><a href="https://github.com/playcanvas/engine/pulls" target="_blank" rel="noreferrer">PlayCanvas PRs</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">明日以降ウォッチする対象</span><span class="heading-pair-secondary">Watch next</span></span></h2>
+          <p>three.js の #35961 / #35965 / #35966 の採否とAPI形状、r188のcompute PMREM・Gaussian Splat、PlayCanvasのWebGPU mipmap/bind-group再利用、BabylonのXR・pick更新を追う。作品側では本日のproxy値を実scene depth、motion、normal、pick ID、splat footprintへ段階的に差し替え、URLにevent scoreを保存する。</p>
+          <p class="en-copy">Watch the fate and API shape of #35961/#35965/#35966, r188 compute PMREM/Gaussian Splats, PlayCanvas WebGPU reuse and Babylon XR/pick work. Replace proxy values with real scene signals and serialize the score.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">試すならこれ</span><span class="heading-pair-secondary">If you try one thing</span></span></h2>
+          <p>本命は `outputs/2026-12-15_lod_subbass_afterimage.html`。クリックでdither状の影を置く。画面上側ほど低く長いsubと残像になり、素早いクリックほどFMとディレイ、境界の崩れが増える。ドラッグで照明の閾値を動かせる。次の一手は、同じevent schemaへ実depthとGPU-pick IDを接続すること。</p>
+          <p class="en-copy">Try `outputs/2026-12-15_lod_subbass_afterimage.html`. Click to place a dithered shadow: upper positions create lower, longer bass and afterimages; faster actions add FM, delay and breakup. Next connect real depth and GPU-pick IDs.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="../outputs/2026-12-15_lod_subbass_afterimage.html" target="_blank" rel="noreferrer">Open LOD Subbass Afterimage</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">進行マップ</span><span class="heading-pair-secondary">Progress map</span></span></h2>
+          <p>ネタ収集：LOD dither、voxel probe、SSR、pick座標、Web作品。アイデア検討：品質のhandoffを隠さず、音と残像の境界にする。サンプル実装：本命は `LOD Subbass Afterimage`、派生は `Probe Dither Compass`。結果の検証：同じdepth/releaseと画面寿命の同期、速い操作でのみ粗密が増す判読性を確認する。短期はscene texture/pick readback接続、中長期は複数訪問者のURL譜と実probe/splatへの接続。巨大streaming、production multiview、BVH GIは寝かせる。</p>
+          <p class="en-copy">Collection: LOD dithering, probes, SSR, picking and art. Ideation: expose quality handoff as sound/image boundary. Implemented main plus companion. Short term: scene textures and pick readback; longer term: shared URL scores with real probes/splats; defer huge streaming, production multiview and BVH GI.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">俯瞰メモ</span><span class="heading-pair-secondary">Bird's-eye memo</span></span></h2>
+          <p>11月の再投影の採否から、12月は「保持する信号の寿命」をdepth・ID・影・音で共有する方向へ進んだ。LOD transition、probe格子、SSRはいずれも連続／不連続の扱いであり、別々の機能ではなく同じ演出パラメータとして接続できる。最も育てる価値が高いのは `position, depth, motion, normal, pickId, footprint, probe, decay, voice` を持つ小さなevent schemaである。</p>
+          <p class="en-copy">Since November's reprojection acceptance work, December has shared retained-signal lifetime across depth, IDs, shadows and sound. LOD transitions, probe grids and SSR all negotiate continuity, making them one expressive parameter set.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">今日のミニ試作候補</span><span class="heading-pair-secondary">Today's mini prototype candidates</span></span></h2>
+          <p>本命は音ありの `LOD Subbass Afterimage`。12/12の光の雲／残像を引き継ぎつつ、重低音の減衰、残響、ディレイをdepthと操作速度に連動させた。派生 `Probe Dither Compass` は音なしでprobe handoffの見え方だけを検証する。カードUIではなく、いずれも全画面の光・粒子・空間表現である。</p>
+          <p class="en-copy">The audio main study inherits the Dec 12 cloud/afterimage direction but maps heavy-bass decay, reverb-like delay and breakup to depth and motion. The silent companion isolates probe handoff legibility.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="../outputs/2026-12-15_lod_subbass_afterimage.html" target="_blank" rel="noreferrer">Main</a></li>
+          
+            <li><a href="../outputs/2026-12-15_probe_dither_compass.html" target="_blank" rel="noreferrer">Companion</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">サンプルデータの可能性と組み合わせ考察</span><span class="heading-pair-secondary">Possibilities for the sample data and combinations</span></span></h2>
+          <p>eventの時刻、位置、depth、speed、dither量、基本周波数、delay、decayを保存すれば、性能状態まで含む可搬な演奏ログになる。WebXRの視線・空間meshの深度、MediaPipeの手首速度、splatのprojected footprint、ブランド映像の色抽出を同じschemaへ入れられる。展示では来場者が切り替えたLOD境界を累積して、空間がどこで「粗く鳴ったか」を可視化できる。</p>
+          <p class="en-copy">Time, position, depth, speed, dither, frequency, delay and decay form a portable score that includes performance state. It can combine WebXR gaze/depth, MediaPipe wrist speed, splat footprint and brand-image color; an installation can accumulate where the space sounded coarse.</p>
+          
+        </section>
+      
+        
+              <section class="detail-block">
+                <h2><span class="heading-pair"><span class="heading-pair-primary">参考リンク</span><span class="heading-pair-secondary">Reference links</span></span></h2>
+                
+    <ul class="link-list">
+      
+            <li><a href="https://github.com/mrdoob/three.js/pulls" target="_blank" rel="noreferrer">three.js pull requests</a></li>
+          
+            <li><a href="https://github.com/mrdoob/three.js/milestone/101" target="_blank" rel="noreferrer">three.js r188 milestone</a></li>
+          
+            <li><a href="https://github.com/BabylonJS/Babylon.js/releases/tag/9.39.0" target="_blank" rel="noreferrer">Babylon.js 9.39.0 release</a></li>
+          
+            <li><a href="https://github.com/playcanvas/engine/pulls" target="_blank" rel="noreferrer">PlayCanvas engine pull requests</a></li>
+          
+            <li><a href="https://dbaney.com/projects/afterlight/" target="_blank" rel="noreferrer">Afterlight</a></li>
+          
+            <li><a href="../outputs/2026-12-15_lod_subbass_afterimage.html" target="_blank" rel="noreferrer">Main prototype: LOD Subbass Afterimage</a></li>
+          
+            <li><a href="../outputs/2026-12-15_probe_dither_compass.html" target="_blank" rel="noreferrer">Companion: Probe Dither Compass</a></li>
+          
+    </ul>
+  
+              </section>
+            
+      </div>
+
+      <aside class="preview">
+        <h2><span class="heading-pair"><span class="heading-pair-primary">サンプルプレビュー</span><span class="heading-pair-secondary">Sample preview</span></span></h2>
+        <iframe src="../outputs/2026-12-15_probe_dither_compass.html" loading="lazy" title="Probe Dither Compass"></iframe>
+      </aside>
+    </section>
+  </main>
+</body>
+</html>

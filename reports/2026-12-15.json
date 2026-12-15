@@ -1,0 +1,151 @@
+{
+  "date": "2026-12-15",
+  "headline": "LODの切替境界を、重低音と残像の減衰譜にする",
+  "headlineEn": "Turn LOD handoff boundaries into a decay score for sub-bass and afterimages",
+  "summary": "three.js の LOD crossfade/dither、voxel LightProbeGrid、stochastic SSR、Babylon.js 9.39 のWebGPU pick座標、PlayCanvasのWebGL2/WebGPU移行を追い、距離と操作速度が低音・ディレイ・残像を一緒に変える本命と、probe境界を可視化する派生を実装した。",
+  "summaryEn": "Following three.js LOD crossfade/dither, voxel probes and stochastic SSR, Babylon 9.39 WebGPU picking and PlayCanvas migration, this report implements a shared distance/velocity score for bass, delay and afterimages plus a probe-handoff companion.",
+  "links": [
+    {
+      "label": "three.js pull requests",
+      "url": "https://github.com/mrdoob/three.js/pulls"
+    },
+    {
+      "label": "three.js r188 milestone",
+      "url": "https://github.com/mrdoob/three.js/milestone/101"
+    },
+    {
+      "label": "Babylon.js 9.39.0 release",
+      "url": "https://github.com/BabylonJS/Babylon.js/releases/tag/9.39.0"
+    },
+    {
+      "label": "PlayCanvas engine pull requests",
+      "url": "https://github.com/playcanvas/engine/pulls"
+    },
+    {
+      "label": "Afterlight",
+      "url": "https://dbaney.com/projects/afterlight/"
+    },
+    {
+      "label": "Main prototype: LOD Subbass Afterimage",
+      "url": "../outputs/2026-12-15_lod_subbass_afterimage.html"
+    },
+    {
+      "label": "Companion: Probe Dither Compass",
+      "url": "../outputs/2026-12-15_probe_dither_compass.html"
+    }
+  ],
+  "sections": [
+    {
+      "title": "今日の重要トピック",
+      "titleEn": "Key topics today",
+      "body": "1) three.js の #35961 は LOD の crossfade 用 `transition` と TSL の `lodTransition` / `lodDither` を提案している。切替をポップではなく密度の移り変わりにできる。2) #35965 は LightProbeGrid を WebGPU の1 compute dispatchへ詰める方向で、空間の照明データを作品の局所パラメータとして扱いやすくする。3) #35966 は stochastic SSR を indirect specular context へ移す提案で、反射を後処理の飾りでなく材質側の信号に戻す。4) Babylon.js 9.39.0 は WebGPU GPU-pick render-target座標を修正し、描画された場所を音・記憶イベントへ安定して渡す基盤を整える。",
+      "bodyEn": "three.js proposes crossfaded/dithered LOD transitions, single-dispatch voxel probe-grid packing and stochastic SSR within the indirect-specular context. Babylon 9.39 fixes WebGPU GPU-pick render-target coordinates.",
+      "links": [
+        {
+          "label": "three.js PRs",
+          "url": "https://github.com/mrdoob/three.js/pulls"
+        },
+        {
+          "label": "Babylon 9.39.0",
+          "url": "https://github.com/BabylonJS/Babylon.js/releases/tag/9.39.0"
+        }
+      ]
+    },
+    {
+      "title": "注目事例と何が面白いか",
+      "titleEn": "Notable example and why it matters",
+      "body": "Afterlight は、カーソルで光の場を曲げ、音を鳴らし、同じ状態をリンクで共有できるWebGL/Web Audio作品である。今回の示唆は、品質やLODを隠れた最適化にせず、ditherの境界そのものを観客が聴き、触れる素材にすること。遠い層ほど長い余韻、速い操作ほど粗い境界という対応なら、性能制御も表現になる。",
+      "bodyEn": "Afterlight makes light, audio and shareable state one playable field. The useful twist is to expose LOD dithering as material: farther layers sustain, while fast gestures roughen the boundary.",
+      "links": [
+        {
+          "label": "Afterlight",
+          "url": "https://dbaney.com/projects/afterlight/"
+        }
+      ]
+    },
+    {
+      "title": "表現・インタラクションのアイデア",
+      "titleEn": "Expression and interaction ideas",
+      "body": "「LOD残像の低音」は、クリックごとに代理depthと操作速度をeventへ記録する。depthは29–71Hzのsubのrelease（2.2–6.0秒）と残像寿命を、速度はゆっくりしたFMとディレイ量、ditherの切れ目を決める。派生「Probe Dither Compass」はprobeのhandoff帯を格子の欠落で見せる。次は実際のsplat projected footprintをdepth、カメラ速度をvelocity、LightProbeGridのSH係数を色・倍音へ置き換える。",
+      "bodyEn": "LOD Subbass Afterimage records proxy depth and gesture speed per event. Depth sets a 29–71Hz release and image lifetime; speed controls gentle FM, delay and dither breakup. The companion visualizes a probe handoff band.",
+      "links": [
+        {
+          "label": "Open main prototype",
+          "url": "../outputs/2026-12-15_lod_subbass_afterimage.html"
+        },
+        {
+          "label": "Open companion prototype",
+          "url": "../outputs/2026-12-15_probe_dither_compass.html"
+        }
+      ]
+    },
+    {
+      "title": "制作に使えそうな技術メモ",
+      "titleEn": "Production notes",
+      "body": "audio context は最初のclickで作成する。本命は直近の固定減衰／深度だけのサイン波から変え、29–71Hzのsineを低速FMし、操作速度をFM量・feedback delay・dither密度へ使う。subはlow-pass、stereo panner、上限付きfeedback delayを通す。実装でWebGL2に移すときは、LOD transitionをscreen-space footprintかdepth差で計算し、reprojection confidenceが低い画素ほどhistory gainではなくdither比を上げる。resource側はstatic bundleの再利用とbuffer/bind groupの寿命を明示する。",
+      "bodyEn": "Create AudioContext on click. Unlike the recent fixed/depth-only sine studies, this uses a 29–71Hz sine with slow FM, mapping gesture speed to FM, bounded feedback delay and dither density. In WebGL2, derive transition from footprint/depth and raise dither rather than history gain at low reprojection confidence.",
+      "links": [
+        {
+          "label": "three.js commits",
+          "url": "https://github.com/mrdoob/three.js/commits/dev"
+        },
+        {
+          "label": "PlayCanvas PRs",
+          "url": "https://github.com/playcanvas/engine/pulls"
+        }
+      ]
+    },
+    {
+      "title": "明日以降ウォッチする対象",
+      "titleEn": "Watch next",
+      "body": "three.js の #35961 / #35965 / #35966 の採否とAPI形状、r188のcompute PMREM・Gaussian Splat、PlayCanvasのWebGPU mipmap/bind-group再利用、BabylonのXR・pick更新を追う。作品側では本日のproxy値を実scene depth、motion、normal、pick ID、splat footprintへ段階的に差し替え、URLにevent scoreを保存する。",
+      "bodyEn": "Watch the fate and API shape of #35961/#35965/#35966, r188 compute PMREM/Gaussian Splats, PlayCanvas WebGPU reuse and Babylon XR/pick work. Replace proxy values with real scene signals and serialize the score."
+    },
+    {
+      "title": "試すならこれ",
+      "titleEn": "If you try one thing",
+      "body": "本命は `outputs/2026-12-15_lod_subbass_afterimage.html`。クリックでdither状の影を置く。画面上側ほど低く長いsubと残像になり、素早いクリックほどFMとディレイ、境界の崩れが増える。ドラッグで照明の閾値を動かせる。次の一手は、同じevent schemaへ実depthとGPU-pick IDを接続すること。",
+      "bodyEn": "Try `outputs/2026-12-15_lod_subbass_afterimage.html`. Click to place a dithered shadow: upper positions create lower, longer bass and afterimages; faster actions add FM, delay and breakup. Next connect real depth and GPU-pick IDs.",
+      "links": [
+        {
+          "label": "Open LOD Subbass Afterimage",
+          "url": "../outputs/2026-12-15_lod_subbass_afterimage.html"
+        }
+      ]
+    },
+    {
+      "title": "進行マップ",
+      "titleEn": "Progress map",
+      "body": "ネタ収集：LOD dither、voxel probe、SSR、pick座標、Web作品。アイデア検討：品質のhandoffを隠さず、音と残像の境界にする。サンプル実装：本命は `LOD Subbass Afterimage`、派生は `Probe Dither Compass`。結果の検証：同じdepth/releaseと画面寿命の同期、速い操作でのみ粗密が増す判読性を確認する。短期はscene texture/pick readback接続、中長期は複数訪問者のURL譜と実probe/splatへの接続。巨大streaming、production multiview、BVH GIは寝かせる。",
+      "bodyEn": "Collection: LOD dithering, probes, SSR, picking and art. Ideation: expose quality handoff as sound/image boundary. Implemented main plus companion. Short term: scene textures and pick readback; longer term: shared URL scores with real probes/splats; defer huge streaming, production multiview and BVH GI."
+    },
+    {
+      "title": "俯瞰メモ",
+      "titleEn": "Bird's-eye memo",
+      "body": "11月の再投影の採否から、12月は「保持する信号の寿命」をdepth・ID・影・音で共有する方向へ進んだ。LOD transition、probe格子、SSRはいずれも連続／不連続の扱いであり、別々の機能ではなく同じ演出パラメータとして接続できる。最も育てる価値が高いのは `position, depth, motion, normal, pickId, footprint, probe, decay, voice` を持つ小さなevent schemaである。",
+      "bodyEn": "Since November's reprojection acceptance work, December has shared retained-signal lifetime across depth, IDs, shadows and sound. LOD transitions, probe grids and SSR all negotiate continuity, making them one expressive parameter set."
+    },
+    {
+      "title": "今日のミニ試作候補",
+      "titleEn": "Today's mini prototype candidates",
+      "body": "本命は音ありの `LOD Subbass Afterimage`。12/12の光の雲／残像を引き継ぎつつ、重低音の減衰、残響、ディレイをdepthと操作速度に連動させた。派生 `Probe Dither Compass` は音なしでprobe handoffの見え方だけを検証する。カードUIではなく、いずれも全画面の光・粒子・空間表現である。",
+      "bodyEn": "The audio main study inherits the Dec 12 cloud/afterimage direction but maps heavy-bass decay, reverb-like delay and breakup to depth and motion. The silent companion isolates probe handoff legibility.",
+      "links": [
+        {
+          "label": "Main",
+          "url": "../outputs/2026-12-15_lod_subbass_afterimage.html"
+        },
+        {
+          "label": "Companion",
+          "url": "../outputs/2026-12-15_probe_dither_compass.html"
+        }
+      ]
+    },
+    {
+      "title": "サンプルデータの可能性と組み合わせ考察",
+      "titleEn": "Possibilities for the sample data and combinations",
+      "body": "eventの時刻、位置、depth、speed、dither量、基本周波数、delay、decayを保存すれば、性能状態まで含む可搬な演奏ログになる。WebXRの視線・空間meshの深度、MediaPipeの手首速度、splatのprojected footprint、ブランド映像の色抽出を同じschemaへ入れられる。展示では来場者が切り替えたLOD境界を累積して、空間がどこで「粗く鳴ったか」を可視化できる。",
+      "bodyEn": "Time, position, depth, speed, dither, frequency, delay and decay form a portable score that includes performance state. It can combine WebXR gaze/depth, MediaPipe wrist speed, splat footprint and brand-image color; an installation can accumulate where the space sounded coarse."
+    }
+  ]
+}
