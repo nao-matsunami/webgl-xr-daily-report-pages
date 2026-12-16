@@ -1,0 +1,151 @@
+{
+  "date": "2026-12-16",
+  "headline": "光の雲の残像を、重低音の減衰と同じ時間軸で鳴らす",
+  "headlineEn": "Sound a cloud's fading light on the same clock as sub-bass decay",
+  "summary": "three.js のr188周辺にあるGaussian Splat、compute PMREM、LightProbeGridの更新、PlayCanvasのWebGPU mipmap再利用、Babylon.jsの更新を追い、光の雲と重低音の寿命を連動させる音あり本命と、履歴の採否を色で検証するGLSL派生を実装した。",
+  "summaryEn": "Tracking three.js r188-era Gaussian Splats, compute PMREM and LightProbeGrid work, PlayCanvas WebGPU mipmap reuse and Babylon updates, this report implements an audio cloud whose light and sub-bass share a lifetime plus a GLSL history-gate companion.",
+  "links": [
+    {
+      "label": "three.js pull requests",
+      "url": "https://github.com/mrdoob/three.js/pulls"
+    },
+    {
+      "label": "three.js r188 milestone",
+      "url": "https://github.com/mrdoob/three.js/milestone/101"
+    },
+    {
+      "label": "PlayCanvas engine pull requests",
+      "url": "https://github.com/playcanvas/engine/pulls"
+    },
+    {
+      "label": "Babylon.js releases",
+      "url": "https://github.com/BabylonJS/Babylon.js/releases"
+    },
+    {
+      "label": "HAS STUDIO creative technology lab",
+      "url": "https://has.studio/"
+    },
+    {
+      "label": "Main prototype: Shadow Cloud Subbass Decay",
+      "url": "../outputs/2026-12-16_shadow_cloud_subbass_decay.html"
+    },
+    {
+      "label": "Companion: History Shadow Gate",
+      "url": "../outputs/2026-12-16_history_shadow_gate.html"
+    }
+  ],
+  "sections": [
+    {
+      "title": "今日の重要トピック",
+      "titleEn": "Key topics today",
+      "body": "1) three.js r188のマイルストーンにはWebGPU computeによるPMREM prefilterとglobally sorted Gaussian Splatがあり、反射と点群を時間表現の入力にできる。2) PR feedではLightProbeGridVoxelBakerのsingle-dispatch packingとGaussian Splatの球面調和が継続中で、局所照明をeventごとの色・倍音に変換しやすい。3) PlayCanvasはtextureごとのWebGPU mipmap view/bind group保持を進め、複数層の雲を毎フレーム作り直さないための実装上のヒントになる。4) Babylon.jsのrelease feedはWebGPU/XR/pickingの変化を追う入口として維持する。",
+      "bodyEn": "three.js r188 tracks compute PMREM and globally sorted Gaussian Splats, while active work includes single-dispatch probe packing and splat harmonics. PlayCanvas continues texture-level WebGPU mipmap-view and bind-group reuse; Babylon releases remain the WebGPU/XR/picking watchpoint.",
+      "links": [
+        {
+          "label": "r188 milestone",
+          "url": "https://github.com/mrdoob/three.js/milestone/101"
+        },
+        {
+          "label": "three.js PR feed",
+          "url": "https://github.com/mrdoob/three.js/pulls"
+        },
+        {
+          "label": "PlayCanvas PR feed",
+          "url": "https://github.com/playcanvas/engine/pulls"
+        }
+      ]
+    },
+    {
+      "title": "注目事例と何が面白いか",
+      "titleEn": "Notable example and why it matters",
+      "body": "HAS STUDIOはWebGPU compute、音反応、beat detection、画像モザイクを一体にしている。今回借りるべきは見た目ではなく、分析値を単発のエフェクト量で終わらせず、粒子の密度・残像寿命・音の空間感という複数の時間層へ配る態度だ。",
+      "bodyEn": "HAS STUDIO combines WebGPU compute, beat detection and audio-reactive image work. The transferable idea is to distribute one analysis signal across density, image lifetime and spatial audio rather than using it as one effect knob.",
+      "links": [
+        {
+          "label": "HAS STUDIO",
+          "url": "https://has.studio/"
+        }
+      ]
+    },
+    {
+      "title": "表現・インタラクションのアイデア",
+      "titleEn": "Expression and interaction ideas",
+      "body": "「Shadow Cloud / Subbass Decay」はクリック位置の縦軸を共通のdecayにする。画面上の雲は長い光の尾、画面下の雲は31–58Hz付近の深いsubになる。操作速度は音程ではなくtriangleの明るさ、filter cutoff、stereo幅、delay量へ回すため、音高と空間を混同しない。次は実depth、splat footprint、normalをこのproxy depthに差し替える。",
+      "bodyEn": "Shadow Cloud maps vertical position to a shared decay: upper clouds leave longer light while lower clouds play 31–58Hz sub. Gesture speed changes overtone brightness, filtering, stereo and delay rather than pitch. Replace proxy depth with scene depth, splat footprint and normals next.",
+      "links": [
+        {
+          "label": "Open main prototype",
+          "url": "../outputs/2026-12-16_shadow_cloud_subbass_decay.html"
+        },
+        {
+          "label": "Open companion prototype",
+          "url": "../outputs/2026-12-16_history_shadow_gate.html"
+        }
+      ]
+    },
+    {
+      "title": "制作に使えそうな技術メモ",
+      "titleEn": "Production notes",
+      "body": "AudioContextは最初の操作で生成し、sine subと小さなtriangle overtoneを同じgain envelopeへ入れる。Noise impulseのConvolverを短い残響、feedbackを0.18–0.34に制限したDelayNodeを奥行きに使う。視覚側も同じlifeを保持し、音だけが先に消えないようにする。12/15の低速FM＋dither構造とは異なり、今回はFMを使わず、深度を基音、速度を倍音・filter・空間へ分離した。",
+      "bodyEn": "Create AudioContext on interaction; route sine sub plus a quiet triangle overtone through one envelope. A noise impulse Convolver gives reverb and a bounded 0.18–0.34 feedback DelayNode adds depth. Unlike Dec 15's FM/dither study, pitch now follows depth while velocity controls brightness, filtering and space.",
+      "links": [
+        {
+          "label": "Web Audio API reference",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API"
+        }
+      ]
+    },
+    {
+      "title": "明日以降ウォッチする対象",
+      "titleEn": "Watch next",
+      "body": "three.jsのGaussian Splat/LightProbeGrid/PMREMのAPI確定、PlayCanvasのmipmap/bind-group cache、BabylonのGPU pickとXR depthを追う。作品側はクリックproxyをscene depth、motion、normal、pick ID、probe係数に順番に置換し、URLへevent scoreを保存する。",
+      "bodyEn": "Watch the API outcome of three.js splats, probes and PMREM, PlayCanvas mipmap/bind-group caching, and Babylon GPU pick/XR depth. Replace click proxies one by one with scene signals and serialize the event score."
+    },
+    {
+      "title": "試すならこれ",
+      "titleEn": "If you try one thing",
+      "body": "本命は `outputs/2026-12-16_shadow_cloud_subbass_decay.html`。クリックまたはドラッグで雲を置くと、光の尾と音のreleaseが同じ時間で薄れる。上側は長い残像、下側は重い低音、速い操作は明るい倍音と広い空間になる。次の一手はWebGL sceneのdepth textureをそのまま渡すこと。",
+      "bodyEn": "Try the main prototype. Click or drag to seed a cloud whose image tail and audio release fade on the same clock. Upper placements persist longer, lower placements are heavier, and faster gestures brighten and widen the sound.",
+      "links": [
+        {
+          "label": "Open Shadow Cloud Subbass Decay",
+          "url": "../outputs/2026-12-16_shadow_cloud_subbass_decay.html"
+        }
+      ]
+    },
+    {
+      "title": "進行マップ",
+      "titleEn": "Progress map",
+      "body": "ネタ収集：compute PMREM、splat SH、probe packing、mipmap再利用、音反応作品。アイデア検討：照明・点群の品質指標を「残る時間」の共通譜にする。サンプル実装：音あり本命はShadow Cloud、派生はHistory Shadow Gate。結果の検証：画像と音が同じlifeで収束するか、cyan/current・amber/history・magenta/rejectが読めるかを確認する。短期は実depth/pick接続、中長期はURL共有譜とWebXR/MediaPipe。巨大streaming、production multiview、BVH GIは寝かせる。",
+      "bodyEn": "Collect compute PMREM, splat SH, probe packing, mipmap reuse and audio art. The shared idea is retained lifetime. The main is Shadow Cloud and the companion is History Shadow Gate. Short term: depth/pick; longer term: shareable scores with WebXR/MediaPipe; defer huge streaming, production multiview and BVH GI."
+    },
+    {
+      "title": "俯瞰メモ",
+      "titleEn": "Bird's-eye memo",
+      "body": "11月のreprojection confidenceから12月はdepth、shadow、pick ID、LOD、probeを「何をどれだけ残すか」という一つの問題へまとめられている。Gaussian splatのfootprint、probeの局所照明、audioのvoiceはすべてevent schemaの入力候補である。最も育てる価値が高いのは `position, depth, motion, normal, pickId, footprint, probe, decay, voice` を持つ小さな記録形式で、視覚品質と演奏性を分離せずに扱える。",
+      "bodyEn": "December has unified reprojection confidence, depth, shadow, pick ID, LOD and probes around one question: what should remain and for how long. A compact event schema can join visual quality and playability."
+    },
+    {
+      "title": "今日のミニ試作候補",
+      "titleEn": "Today's mini prototype candidates",
+      "body": "本命 `Shadow Cloud / Subbass Decay` は12/12の光の雲と残像を出発点に、重低音の減衰と光の消え方を一つのlifeへ結合した。派生 `History Shadow Gate` は音を省き、current/history/rejectの色分けと境界の読め方だけをGLSLで検証する。いずれもカードUIでなく全画面の光・粒子・空間表現である。",
+      "bodyEn": "The main begins with Dec 12's luminous cloud and afterimage, joining sub-bass and light to one lifetime. The silent GLSL companion isolates current/history/reject legibility as a full-screen spatial field.",
+      "links": [
+        {
+          "label": "Main",
+          "url": "../outputs/2026-12-16_shadow_cloud_subbass_decay.html"
+        },
+        {
+          "label": "Companion",
+          "url": "../outputs/2026-12-16_history_shadow_gate.html"
+        }
+      ]
+    },
+    {
+      "title": "サンプルデータの可能性と組み合わせ考察",
+      "titleEn": "Possibilities for the sample data and combinations",
+      "body": "eventの時刻、位置、depth、speed、life、基音、filter、pan、delayを保存すると、映像と音の両方を再演できる空間譜になる。WebXRの視線・mesh深度、MediaPipeの手首速度、splat footprint、ブランド映像の色、会場マイクの低域を同じschemaに入れられる。展示では来場者の雲を累積し、どこに長い光と低音が滞留したかを地図として見せられる。",
+      "bodyEn": "Time, position, depth, speed, life, pitch, filter, pan and delay form a replayable spatial score. It can combine WebXR gaze/mesh depth, MediaPipe wrist velocity, splat footprint, brand color and venue bass; an installation can map where long light and low sound accumulated."
+    }
+  ]
+}
