@@ -1,0 +1,147 @@
+{
+  "date": "2026-12-17",
+  "headline": "TAAUの重みと重低音の減衰を、残像の軌道として結ぶ",
+  "headlineEn": "Bind TAAU weighting and sub-bass decay into an orbit of afterimages",
+  "summary": "three.jsのcompute順序保証・TAAU重み付け、PlayCanvasのgsplat LOD/CameraFrame、Babylon.jsのWebGPU pick修正を追い、光の残像と重低音のreleaseを同じ寿命で回す本命と、TAAUのcurrent/history/rejectをGLSLで読む派生試作を実装した。",
+  "summaryEn": "Following three.js compute ordering and TAAU weighting, PlayCanvas gsplat LOD/CameraFrame work, and Babylon WebGPU picking fixes, this report implements an orbit that shares a lifetime between light and sub-bass plus a GLSL TAAU weight companion.",
+  "links": [
+    {
+      "label": "three.js pull requests",
+      "url": "https://github.com/mrdoob/three.js/pulls"
+    },
+    {
+      "label": "PlayCanvas engine releases",
+      "url": "https://github.com/playcanvas/engine/releases"
+    },
+    {
+      "label": "Babylon.js releases",
+      "url": "https://github.com/BabylonJS/Babylon.js/releases"
+    },
+    {
+      "label": "Resonance — amplified creations",
+      "url": "https://amplifiedcreations.com/lab/resonance"
+    },
+    {
+      "label": "Main prototype: Afterimage Subbass Orbit",
+      "url": "../outputs/2026-12-17_afterimage_subbass_orbit.html"
+    },
+    {
+      "label": "Companion: TAAU Weight Afterimage",
+      "url": "../outputs/2026-12-17_taau_weight_afterimage.html"
+    }
+  ],
+  "sections": [
+    {
+      "title": "今日の重要トピック",
+      "titleEn": "Key topics today",
+      "body": "1) three.jsの最新PRでは、render pass中に発行したcomputeを順序どおり走らせるWebGPUBackendと、TAAUのper-pixel sample weight / Lanczos2再構成が進んでいる。静止時は履歴を残し、運動時には重みを落とす表現の足場になる。2) PlayCanvasのreleaseはgsplat LODを粗い層からストリームする仕組み、CameraFrameのTAA・bloom・depth/effect接続を示し、品質の段階を時間演出へ使える。3) Babylon.js 9.39.0はWebGPU GPU pickのrender-target座標を修正し、pick IDを音と残像に渡す現実的な入口になる。",
+      "bodyEn": "three.js is advancing ordered compute calls during a render pass and per-pixel TAAU weighting/Lanczos2 reconstruction. PlayCanvas exposes coarse-first gsplat LOD streaming and CameraFrame effects; Babylon 9.39 fixes WebGPU GPU-pick render-target coordinates.",
+      "links": [
+        {
+          "label": "three.js PR #36004 and TAAU PR feed",
+          "url": "https://github.com/mrdoob/three.js/pulls"
+        },
+        {
+          "label": "PlayCanvas releases",
+          "url": "https://github.com/playcanvas/engine/releases"
+        },
+        {
+          "label": "Babylon.js 9.39.0",
+          "url": "https://github.com/BabylonJS/Babylon.js/releases/tag/9.39.0"
+        }
+      ]
+    },
+    {
+      "title": "注目事例と何が面白いか",
+      "titleEn": "Notable example and why it matters",
+      "body": "amplified®のResonanceはraymarch、34万粒子、audio-reactive nebulaを一つのGPU体験として切り替え、各場面でロゴへ再収束する。学ぶべき点は粒子数ではなく、異なる描画技法に「戻る形」を与えて観客の記憶をつなぐこと。本日の試作ではそれを、音と光が同じ寿命で消える小さな軌道に圧縮した。",
+      "bodyEn": "Resonance moves between raymarching, a 340k-particle field and an audio-reactive nebula, all returning to one recognisable shape. The reusable lesson is the returning form, not the particle count.",
+      "links": [
+        {
+          "label": "Resonance live work",
+          "url": "https://amplifiedcreations.com/lab/resonance"
+        }
+      ]
+    },
+    {
+      "title": "表現・インタラクションのアイデア",
+      "titleEn": "Expression and interaction ideas",
+      "body": "本命ではクリック位置の縦軸を光と音の共通life（2.6–7.4秒）へ割り当て、下ほど34–65Hzの重いsubを長く残す。横軸はpitchとpan、操作速度はsawtoothの薄い倍音、cutoff、delay量へ分離した。次はscene depthやsplat footprintを縦軸、GPU pick IDを音色選択に置き換える。",
+      "bodyEn": "The main maps vertical position to a shared 2.6–7.4 s visual/audio lifetime; low points sustain a 34–65 Hz sub. Horizontal position controls pitch/pan and speed controls overtone, cutoff and delay.",
+      "links": [
+        {
+          "label": "Open main prototype",
+          "url": "../outputs/2026-12-17_afterimage_subbass_orbit.html"
+        },
+        {
+          "label": "Open GLSL companion",
+          "url": "../outputs/2026-12-17_taau_weight_afterimage.html"
+        }
+      ]
+    },
+    {
+      "title": "制作に使えそうな技術メモ",
+      "titleEn": "Production notes",
+      "body": "AudioContextは最初の操作で生成する。sine subはrelease中に基音を0.72倍まで下げ、低域の重さを保つ。薄いsawtoothを別gainで重ね、low-pass、StereoPanner、短いConvolver、feedbackを0.18–0.40に制限したDelayNodeへ送る。12/16のdepth→31–58Hz＋triangleとは違い、今回は横位置のpitch/panと、下降するsine pitch、sawの倍音で輪郭を作った。",
+      "bodyEn": "Create AudioContext on interaction. The sine sub falls to 0.72× during release; a quiet saw layer, low-pass, panner, short convolver and bounded delay provide contour and space. Unlike Dec 16, pitch/pan follow horizontal position and the sub falls during release.",
+      "links": [
+        {
+          "label": "Web Audio API",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API"
+        }
+      ]
+    },
+    {
+      "title": "明日以降ウォッチする対象",
+      "titleEn": "Watch next",
+      "body": "three.jsのTAAU重み・compute順序・dense moving-light grid、PlayCanvasのgsplat LODとdepth対応CameraFrame、BabylonのGPU pick/XR depthを追う。作品ではproxyの位置・速度をscene depth、motion vector、normal、pick ID、probe係数に一つずつ置換し、event scoreをURLへ保存する。",
+      "bodyEn": "Watch three.js TAAU weights, compute ordering and moving-light grids, PlayCanvas gsplat LOD/CameraFrame depth, and Babylon GPU pick/XR depth. Replace proxies with scene signals and serialize the score."
+    },
+    {
+      "title": "試すならこれ",
+      "titleEn": "If you try one thing",
+      "body": "本命は `outputs/2026-12-17_afterimage_subbass_orbit.html`。クリック/ドラッグで軌道を落とすと、光の尾とsub-bassのreleaseが同時に消える。画面下へ置くほど長く重く、横移動でpitch/pan、素早い操作で明るい反復音になる。次の一手は深度テクスチャをlifeへ直結すること。",
+      "bodyEn": "Try the main prototype: click or drag to drop an orbit whose light and sub-bass release end together. Lower points are longer/heavier; horizontal motion changes pitch/pan and speed brightens echoes.",
+      "links": [
+        {
+          "label": "Open Afterimage Subbass Orbit",
+          "url": "../outputs/2026-12-17_afterimage_subbass_orbit.html"
+        }
+      ]
+    },
+    {
+      "title": "進行マップ",
+      "titleEn": "Progress map",
+      "body": "ネタ収集：TAAU重み、compute順序、gsplat LOD、GPU pick、Resonance。アイデア検討：品質係数を残像と音の寿命に翻訳する。サンプル実装：音あり本命はAfterimage Subbass Orbit、派生はTAAU Weight Afterimage。結果の検証：低速ではamber/historyが残り、高速ではpink/rejectが増えるか、光と音のendが揃うか。短期は実depth/motion/pick接続、中長期はURL共有譜とWebXR/MediaPipe。巨大streaming、production multiview、BVH GIは寝かせる。",
+      "bodyEn": "Collect TAAU weights, ordered compute, gsplat LOD, GPU pick and Resonance. Implement the orbit and a GLSL weight view. Test whether history persists at low velocity and rejects at high velocity; short term is real depth/motion/pick, long term shared WebXR/MediaPipe scores."
+    },
+    {
+      "title": "俯瞰メモ",
+      "titleEn": "Bird's-eye memo",
+      "body": "12月前半のdepth、shadow、pick ID、LOD、probe、cloudを振り返ると、すべて「フレームの情報を何秒残すか」に合流している。TAAUのsample weightは画質だけでなく、音のrelease、粒子の寿命、観客の操作履歴の信頼度にもなり得る。`time, position, depth, motion, pickId, footprint, weight, decay, voice` を共通イベント形式として育てる価値が高い。",
+      "bodyEn": "Depth, shadow, pick ID, LOD, probes and clouds all converge on how long frame information should persist. TAAU sample weight can describe visual quality, audio release, particle life and interaction confidence."
+    },
+    {
+      "title": "今日のミニ試作候補",
+      "titleEn": "Today's mini prototype candidates",
+      "body": "本命 `Afterimage / Subbass Orbit` は12/12の光の雲と残像を起点に、重低音の下降releaseと光尾を一つのlifeにした。派生 `TAAU Weight / Afterimage` はcurrent/history/rejectをblue/amber/pinkで可視化し、速い移動で履歴の重みが落ちることを確認する。どちらもカードUIではなく全画面の光・粒子・音空間である。",
+      "bodyEn": "The main extends Dec 12's cloud/afterimage by joining a falling sub release and light tail. The companion visualises current/history/reject in blue/amber/pink and lets rapid motion drop history weight.",
+      "links": [
+        {
+          "label": "Main",
+          "url": "../outputs/2026-12-17_afterimage_subbass_orbit.html"
+        },
+        {
+          "label": "Companion",
+          "url": "../outputs/2026-12-17_taau_weight_afterimage.html"
+        }
+      ]
+    },
+    {
+      "title": "サンプルデータの可能性と組み合わせ考察",
+      "titleEn": "Possibilities for the sample data and combinations",
+      "body": "eventの時刻、位置、life、depth、speed、pitch、pan、delay、sample weightを保存すれば、画と音を同じ順序で再演する空間譜になる。WebXRのgaze/depth、MediaPipeの手首速度、gsplatのfootprint、ブランド映像の色、会場マイクの低域を加えると、来場者が残した光の軌道を、後から聴ける地図にできる。",
+      "bodyEn": "Saving time, position, life, depth, speed, pitch, pan, delay and sample weight makes a replayable spatial score. WebXR gaze/depth, MediaPipe wrist velocity, splat footprint, brand colour and venue bass can turn visitor traces into a map that can be heard."
+    }
+  ]
+}
