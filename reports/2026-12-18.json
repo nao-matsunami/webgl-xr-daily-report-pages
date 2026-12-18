@@ -1,0 +1,143 @@
+{
+  "date": "2026-12-18",
+  "headline": "影の彫刻と重低音を、形ごとに異なる残像へ拡張する",
+  "headlineEn": "Expand shadow sculptures and sub-bass into object-specific afterimages",
+  "summary": "three.js のvolume/shadow/LODとTAAU重み、Babylon.jsのWebGPU pick修正を追い、12/17の色残像を三角・四角・六角の彫刻へ展開した。音あり本命は重いドローンと太いパルスに金属倍音、残響、ディレイを組み、派生はGLSLで物体ごとの採用/拒否履歴を検証する。",
+  "summaryEn": "Following three.js volume/shadow/LOD and TAAU weighting plus Babylon WebGPU picking fixes, this report expands Dec 17 colour trails into triangular, square and hexagonal sculptures. The main adds spatial sub-bass, while a GLSL companion tests per-object accepted and rejected history.",
+  "links": [
+    {
+      "label": "three.js pull requests",
+      "url": "https://github.com/mrdoob/three.js/pulls"
+    },
+    {
+      "label": "PlayCanvas engine",
+      "url": "https://github.com/playcanvas/engine"
+    },
+    {
+      "label": "Babylon.js 9.39.0 release",
+      "url": "https://github.com/BabylonJS/Babylon.js/releases/tag/9.39.0"
+    },
+    {
+      "label": "Resonance — amplified creations",
+      "url": "https://amplifiedcreations.com/lab/resonance"
+    },
+    {
+      "label": "Main prototype: Shadow Sculpture / Bass Trails",
+      "url": "../outputs/2026-12-18_shadow_sculpture_bass_trails.html"
+    },
+    {
+      "label": "Companion: Weighted Object Afterimages",
+      "url": "../outputs/2026-12-18_weighted_object_afterimages.html"
+    }
+  ],
+  "sections": [
+    {
+      "title": "今日の重要トピック",
+      "titleEn": "Key topics today",
+      "body": "1) three.js では、emissive volume、opaque volumeでのray停止、影を一回だけsampleするcontext.shadowFilter、impostor atlas/LOD blendが同時に進行している。薄い光の雲を描く際、形・遮蔽・品質遷移を別々にせず一つの時間軸にまとめられる。2) TAAUのper-pixel sample weightは、物体別の『残してよい時間』へ転用できる。3) Babylon.js 9.39.0のWebGPU GPU-pick座標修正は、実際のobject IDを音色・形・残像ルールへ安全に渡す下地になる。",
+      "bodyEn": "three.js is advancing emissive volumes, opaque ray stopping, single-sample volume shadows and impostor LOD blending. TAAU sample weight can become object-specific persistence. Babylon 9.39 fixes WebGPU GPU-pick coordinates.",
+      "links": [
+        {
+          "label": "three.js PR feed (#36021, #36025, #36026, #36027)",
+          "url": "https://github.com/mrdoob/three.js/pulls"
+        },
+        {
+          "label": "Babylon 9.39.0",
+          "url": "https://github.com/BabylonJS/Babylon.js/releases/tag/9.39.0"
+        }
+      ]
+    },
+    {
+      "title": "注目事例と何が面白いか",
+      "titleEn": "Notable example and why it matters",
+      "body": "amplified®のResonanceはGPU上のraymarch、粒子、audio-reactive nebulaを横断しつつ、一つの記号性へ戻る。今回の示唆は『同じtrailを全物体にかけない』こと。三角・四角・六角が同じ色履歴を受けても、それぞれ輪郭・回転・遅れを持てば、空間は単なるポストエフェクトでなく演者の群れになる。",
+      "bodyEn": "Resonance crosses GPU raymarching, particles and audio-reactive nebula while returning to a signature form. The lesson: give each object its own outline, rotation and delay rather than applying one uniform trail.",
+      "links": [
+        {
+          "label": "Resonance live work",
+          "url": "https://amplifiedcreations.com/lab/resonance"
+        }
+      ]
+    },
+    {
+      "title": "表現・インタラクションのアイデア",
+      "titleEn": "Expression and interaction ideas",
+      "body": "本命はクリック/ドラッグで三種の影彫刻を落とす。縦位置が2.9–7.6秒の共通lifeと31–61Hzのsubの重さを決め、横位置はStereoPanner、速度は金属的square倍音、filter、delayを増す。色の追従だけだった12/17から、形状自身の遅れと回転へ拡張した。次はGPU pick ID→形、scene normal→回転軸、splat footprint→輪郭の粗密に置換する。",
+      "bodyEn": "Click/drag drops three shadow-sculpture types. Vertical position maps to a shared 2.9–7.6 second life and 31–61 Hz sub; horizontal position pans; speed adds metallic square harmonics, filtering and delay. This extends Dec 17 from colour following to shape-specific lag and rotation.",
+      "links": [
+        {
+          "label": "Open main prototype",
+          "url": "../outputs/2026-12-18_shadow_sculpture_bass_trails.html"
+        },
+        {
+          "label": "Open GLSL companion",
+          "url": "../outputs/2026-12-18_weighted_object_afterimages.html"
+        }
+      ]
+    },
+    {
+      "title": "制作に使えそうな技術メモ",
+      "titleEn": "Production notes",
+      "body": "AudioContextは最初の『音を開始』操作で生成し、停止と音量スライダを用意した。今回の音は31–61Hz sine droneを0.62倍へ下降させる太いパルスが軸で、速い操作時だけ弱いsquare（約4倍音）を足す。low-pass、左右定位、0.42秒のfeedback delay、3.8秒のnoise impulse convolverを共通lifeへ接続した。12/17のsaw倍音・0.72倍下降とは異なり、今回はより低い基音と短い金属アクセント、遅い空間尾を主役にした。",
+      "bodyEn": "Audio starts only after user input and offers volume/stop controls. A 31–61 Hz sine drone falls to 0.62×; fast movement adds a weak square harmonic. Low-pass, panning, 0.42 s feedback delay and a 3.8 s convolver share the same life. Compared with Dec 17, this uses a lower fundamental, short metallic accents and a slower spatial tail.",
+      "links": [
+        {
+          "label": "Web Audio API",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API"
+        }
+      ]
+    },
+    {
+      "title": "明日以降ウォッチする対象",
+      "titleEn": "Watch next",
+      "body": "three.jsのvolume shadow、impostorBlend/LOD transition、dense moving-light grid、TAAU重みを追う。PlayCanvasはWebGPU/WebGL2の共通パスとgsplat品質制御、BabylonはGPU pick/XR resource修正を観察する。試作側はproxy座標をscene depth、normal、motion、pick ID、splat footprintに順に置換する。",
+      "bodyEn": "Watch three.js volume shadows, impostor LOD transitions, moving-light grids and TAAU weighting; monitor PlayCanvas shared WebGPU/WebGL2 paths and Babylon GPU picking/XR fixes. Replace proxy inputs one scene signal at a time."
+    },
+    {
+      "title": "試すならこれ",
+      "titleEn": "If you try one thing",
+      "body": "本命 `outputs/2026-12-18_shadow_sculpture_bass_trails.html` を開き、音を開始してから画面下部をゆっくりクリックする。深い低音と大きな光の彫刻が長く残り、速くドラッグした時だけ金属的な縁と反復が混ざる。次の一手は、クリック位置でなく実scene depthでlifeを決めること。",
+      "bodyEn": "Open the main prototype, enable sound, then slowly click near the bottom. Deep bass and large sculptures persist; fast dragging alone adds metallic edges and repeats. Next, use actual scene depth rather than click position.",
+      "links": [
+        {
+          "label": "Open Shadow Sculpture / Bass Trails",
+          "url": "../outputs/2026-12-18_shadow_sculpture_bass_trails.html"
+        }
+      ]
+    },
+    {
+      "title": "進行マップ",
+      "titleEn": "Progress map",
+      "body": "ネタ収集：volume/shadow/LOD/TAAU、WebGPU pick、Resonance。アイデア検討：object IDごとのhistory weightを形と音に翻訳。サンプル実装：音あり本命はShadow Sculpture / Bass Trails、派生はWeighted Object Afterimages。結果の検証：低速時に琥珀の履歴が残り、高速時に桃の拒否へ移るか、形と低音の終端が揃うか。短期は実depth/motion/pick、中長期はURL event scoreとWebXR/MediaPipe。巨大streaming、production multiview、BVH GIは寝かせる。",
+      "bodyEn": "Collect volume/shadow/LOD/TAAU, WebGPU pick and Resonance. Translate object-specific history weight into shape and sound. Test accepted/rejected history and shared endings. Short term: real depth/motion/pick; long term: URL scores and WebXR/MediaPipe. Defer heavy streaming, production multiview and BVH GI."
+    },
+    {
+      "title": "俯瞰メモ",
+      "titleEn": "Bird's-eye memo",
+      "body": "12月のcloud、shadow、pick ID、LOD、TAAUを並べると、核は『何を、どの物体に、何秒だけ残すか』へ収束する。TAAUの重みを全画面の品質係数のままにせず、object IDで分けたvisual decay、音のrelease、reverb send、interaction confidenceへ分配すると、技術的な品質最適化が作曲のルールになる。共通イベント形式 `time, id, depth, normal, motion, footprint, weight, decay, voice` を育てる価値が高い。",
+      "bodyEn": "December's clouds, shadows, pick IDs, LOD and TAAU converge on what persists, for which object and for how long. Object-specific TAAU weight can allocate visual decay, audio release, reverb send and interaction confidence, turning quality optimisation into composition."
+    },
+    {
+      "title": "今日のミニ試作候補",
+      "titleEn": "Today's mini prototype candidates",
+      "body": "本命は音ありの `Shadow Sculpture / Bass Trails`。12/12の光雲、12/16の共通減衰、12/17の色追従を、三つの形の残像と重低音の空間処理へ統合した。派生 `Weighted Object Afterimages` は三角/四角/六角にTAAU風のcurrent/history/rejectを個別に当て、動きと合成の差を確認する。どちらもカードではなく全画面の光・形・音の試作である。",
+      "bodyEn": "The sound-enabled main integrates Dec 12 clouds, Dec 16 shared decay and Dec 17 colour following into shape trails and spatial sub-bass. The companion applies current/history/reject separately to triangle, square and hexagon.",
+      "links": [
+        {
+          "label": "Main",
+          "url": "../outputs/2026-12-18_shadow_sculpture_bass_trails.html"
+        },
+        {
+          "label": "Companion",
+          "url": "../outputs/2026-12-18_weighted_object_afterimages.html"
+        }
+      ]
+    },
+    {
+      "title": "サンプルデータの可能性と組み合わせ考察",
+      "titleEn": "Possibilities for the sample data and combinations",
+      "body": "生成したイベントの位置、速度、形ID、life、音声パラメータは、展示なら来場者の影譜、ブランド演出なら製品カテゴリ別の残響、WebXRなら注視した物体の記憶として再利用できる。深度画像をlife、MediaPipeの手速度をreject、カメラの人物segmentationを形ID、音楽の低域envelopeを輪郭の膨張へ接続すると、同じイベント形式で映像・空間・音を同期できる。",
+      "bodyEn": "Position, speed, shape ID, life and audio parameters can become visitor shadow scores, category-specific brand resonance or WebXR object memory. Depth can set life, MediaPipe hand speed can set rejection, segmentation can select shape and low-frequency audio envelopes can inflate outlines."
+    }
+  ]
+}
