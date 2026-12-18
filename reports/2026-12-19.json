@@ -1,0 +1,139 @@
+{
+  "date": "2026-12-19",
+  "headline": "残像の形と重低音の余韻を聴き比べる",
+  "headlineEn": "Comparing shapes, afterimages and bass decay",
+  "summary": "光の残像と低音の共通減衰を継続し、形状別の履歴合成を比較する。",
+  "summaryEn": "Continue comparing linked light and bass decay with shape-specific history.",
+  "links": [
+    {
+      "label": "PlayCanvas 2.25.0",
+      "url": "https://github.com/playcanvas/engine/releases/tag/v2.25.0"
+    },
+    {
+      "label": "Babylon.js versions",
+      "url": "https://www.npmjs.com/package/@babylonjs/core?activeTab=versions"
+    },
+    {
+      "label": "PlayCanvas splat renderers",
+      "url": "https://developer.playcanvas.com/user-manual/gaussian-splatting/rendering-architecture/renderers/"
+    },
+    {
+      "label": "本命試作",
+      "url": "../outputs/2026-12-19_cloud_bass_study.html"
+    },
+    {
+      "label": "派生試作",
+      "url": "../outputs/2026-12-19_shape_afterimage_study.html"
+    }
+  ],
+  "sections": [
+    {
+      "title": "今日の重要トピック",
+      "titleEn": "Key topics today",
+      "body": "PlayCanvas 2.25 のリリースノートを追跡。Babylon.js の npm に 9.40.0 が掲載。PlayCanvas の Splat 描画は WebGL 2 と WebGPU の経路があり、展示対象の端末ごとに比較したい。",
+      "bodyEn": "See the Japanese section for this run’s detailed notes.",
+      "links": [
+        {
+          "label": "three.js PR feed (#36021, #36025, #36026, #36027)",
+          "url": "https://github.com/mrdoob/three.js/pulls"
+        },
+        {
+          "label": "Babylon 9.39.0",
+          "url": "https://github.com/BabylonJS/Babylon.js/releases/tag/9.39.0"
+        }
+      ]
+    },
+    {
+      "title": "注目事例と何が面白いか",
+      "titleEn": "Notable example and why it matters",
+      "body": "PlayCanvas の Gaussian Splat 描画は実写空間をブラウザに持ち込める。手前から詳細を表示する設計と光の残像を組み合わせると、空間が記憶から立ち上がる演出になる。",
+      "bodyEn": "See the Japanese section for this run’s detailed notes.",
+      "links": [
+        {
+          "label": "Resonance live work",
+          "url": "https://amplifiedcreations.com/lab/resonance"
+        }
+      ]
+    },
+    {
+      "title": "表現・インタラクションのアイデア",
+      "titleEn": "Expression and interaction ideas",
+      "body": "継続：形ごとに色の追従速度をずらす。新規：観客の軌跡を雲の密度と重低音の位置に結ぶ。短期は2Dで重なりを比較し、中長期は実空間の深度を入力にする。",
+      "bodyEn": "See the Japanese section for this run’s detailed notes.",
+      "links": [
+        {
+          "label": "Open main prototype",
+          "url": "../outputs/2026-12-18_shadow_sculpture_bass_trails.html"
+        },
+        {
+          "label": "Open GLSL companion",
+          "url": "../outputs/2026-12-18_weighted_object_afterimages.html"
+        }
+      ]
+    },
+    {
+      "title": "制作に使えそうな技術メモ",
+      "titleEn": "Production notes",
+      "body": "残像は速度や深度で重みを変えると動く輪郭のにじみを抑えられる。今回のサンプルは簡易的な履歴表現であり、実際の深度・モーションベクトルによる再投影ではない。",
+      "bodyEn": "See the Japanese section for this run’s detailed notes.",
+      "links": [
+        {
+          "label": "Web Audio API",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API"
+        }
+      ]
+    },
+    {
+      "title": "明日以降ウォッチする対象",
+      "titleEn": "Watch next",
+      "body": "PlayCanvas 2.25 のリリース詳細、Babylon.js の更新、three.js の時間蓄積とボリューム表現を追う。",
+      "bodyEn": "See the Japanese section for this run’s detailed notes."
+    },
+    {
+      "title": "試すならこれ",
+      "titleEn": "If you try one thing",
+      "body": "本命を開き、音を開始してドラッグする。光と低音の消え方、音量と停止を確認する。次は位置による残響の変化と波形表示を加える。",
+      "bodyEn": "See the Japanese section for this run’s detailed notes.",
+      "links": [
+        {
+          "label": "Open Shadow Sculpture / Bass Trails",
+          "url": "../outputs/2026-12-18_shadow_sculpture_bass_trails.html"
+        }
+      ]
+    },
+    {
+      "title": "進行マップ",
+      "titleEn": "Progress map",
+      "body": "ネタ収集：Splat と深度。アイデア検討：形状別の残像。サンプル実装：光と低音、形状比較。結果の検証：ブラウザでの操作と実聴が未実施。寝かせる：実深度・XR と大規模 Splat。",
+      "bodyEn": "See the Japanese section for this run’s detailed notes."
+    },
+    {
+      "title": "俯瞰メモ",
+      "titleEn": "Bird's-eye memo",
+      "body": "12/16–18 の共通減衰と色追従を継続。速度、形、音の余韻を同一の操作データで結ぶ方向に育てる。",
+      "bodyEn": "See the Japanese section for this run’s detailed notes."
+    },
+    {
+      "title": "今日のミニ試作候補",
+      "titleEn": "Today's mini prototype candidates",
+      "body": "本命は12/18の雲と音の試作を引き継ぎディレイと残響時間を調整。派生は形別残像を引き継ぐ比較用。両方とも前回の実装を再利用した継続検討であり、新規の形状追加はない。音は低音と控えめな金属倍音、残響とディレイを使用。実聴未検証。",
+      "bodyEn": "See the Japanese section for this run’s detailed notes.",
+      "links": [
+        {
+          "label": "Main",
+          "url": "../outputs/2026-12-18_shadow_sculpture_bass_trails.html"
+        },
+        {
+          "label": "Companion",
+          "url": "../outputs/2026-12-18_weighted_object_afterimages.html"
+        }
+      ]
+    },
+    {
+      "title": "サンプルデータの可能性と組み合わせ考察",
+      "titleEn": "Possibilities for the sample data and combinations",
+      "body": "操作位置と速度を記録すれば、複数人の軌跡や空間音響の譜面に展開できる。",
+      "bodyEn": "See the Japanese section for this run’s detailed notes."
+    }
+  ]
+}
