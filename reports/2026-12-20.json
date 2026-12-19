@@ -1,0 +1,148 @@
+{
+  "date": "2026-12-20",
+  "headline": "雲の余韻と形を変える色の残像",
+  "headlineEn": "Cloud resonance and colored shape echoes",
+  "summary": "光の雲と重低音、形状ごとの色残像を2本の試作で探る。",
+  "summaryEn": "Two studies explore clouds, bass and colored shape echoes.",
+  "links": [
+    {
+      "label": "PlayCanvas v2.25.0",
+      "url": "https://github.com/playcanvas/engine/releases/tag/v2.25.0"
+    },
+    {
+      "label": "three.js emissive volumes PR",
+      "url": "https://github.com/mrdoob/three.js/pull/36021"
+    },
+    {
+      "label": "Babylon.js releases",
+      "url": "https://github.com/BabylonJS/Babylon.js/releases"
+    },
+    {
+      "label": "three.js sky demo",
+      "url": "https://threejs.org/examples/#webgl_shaders_sky"
+    },
+    {
+      "label": "本命：雲と低音",
+      "url": "../outputs/2026-12-20_bass_cloud_decay.html"
+    },
+    {
+      "label": "派生：形と色",
+      "url": "../outputs/2026-12-20_shape_color_echo.html"
+    }
+  ],
+  "sections": [
+    {
+      "title": "今日の重要トピック",
+      "titleEn": "Key topics",
+      "body": "PlayCanvas 2.25.0が公開。照明プローブなどの更新は空間の光を動的な演出に結びつける足場。three.jsの発光ボリューム提案は外部光なしの雲表現を検討する材料。Babylon.jsのリリース一覧も継続監視する。後二者は本日公開とは限らない。",
+      "bodyEn": "PlayCanvas 2.25.0 is out; monitor emissive volumes in three.js and Babylon releases.",
+      "links": [
+        {
+          "label": "PlayCanvas v2.25.0",
+          "url": "https://github.com/playcanvas/engine/releases/tag/v2.25.0"
+        },
+        {
+          "label": "three.js emissive volumes PR",
+          "url": "https://github.com/mrdoob/three.js/pull/36021"
+        },
+        {
+          "label": "Babylon.js releases",
+          "url": "https://github.com/BabylonJS/Babylon.js/releases"
+        },
+        {
+          "label": "three.js sky demo",
+          "url": "https://threejs.org/examples/#webgl_shaders_sky"
+        },
+        {
+          "label": "本命：雲と低音",
+          "url": "../outputs/2026-12-20_bass_cloud_decay.html"
+        },
+        {
+          "label": "派生：形と色",
+          "url": "../outputs/2026-12-20_shape_color_echo.html"
+        }
+      ]
+    },
+    {
+      "title": "注目事例と何が面白いか",
+      "titleEn": "Notable example",
+      "body": "three.jsのSkyデモは太陽方向と空色を連続的に変えられる。操作を光源の移動として見せる設計は、雲の音色や残響を観客に理解させる手掛かりになる。",
+      "bodyEn": "The three.js sky example maps direction to atmosphere.",
+      "links": []
+    },
+    {
+      "title": "表現・インタラクションのアイデア",
+      "titleEn": "Ideas",
+      "body": "雲を置く位置で低音の高さと定位、縦位置で残響とディレイを変える。楕円・五角形・曲線の残像は色をずらして重ね、形ごとの運動の読みやすさを比較する。",
+      "bodyEn": "Map gestures to bass and spatial effects; compare colored echoes across shapes.",
+      "links": []
+    },
+    {
+      "title": "制作に使えそうな技術メモ",
+      "titleEn": "Production notes",
+      "body": "音声はユーザー操作後にAudioContextを開始。delayの帰還は0.3に抑え、生成インパルスで残響を付ける。描画の指数減衰は寿命で正規化。実際のTAAや速度バッファは未使用。",
+      "bodyEn": "Start audio from a gesture; use bounded delay feedback and a generated impulse response.",
+      "links": []
+    },
+    {
+      "title": "明日以降ウォッチする対象",
+      "titleEn": "Watch next",
+      "body": "発光ボリュームPRの進展、PlayCanvasのプローブ導入事例、BabylonのGPU選択修正を追う。",
+      "bodyEn": "Track volume rendering, probe adoption and GPU picking.",
+      "links": []
+    },
+    {
+      "title": "試すならこれ",
+      "titleEn": "Try this",
+      "body": "本命で画面下部と上部に雲を置き、消える時間と重低音の余韻を比較。音量と停止ボタンを使用。音声は全体のドローンで、個々の雲に独立した音声エンベロープはないため、完全な一対一の減衰検証ではない。",
+      "bodyEn": "Compare cloud lifetimes and the global bass drone; individual cloud envelopes are not implemented.",
+      "links": []
+    },
+    {
+      "title": "進行マップ",
+      "titleEn": "Progress map",
+      "body": "ネタ収集：プローブと発光雲。アイデア検討：位置と音響空間の対応。サンプル実装：本命と派生を新規作成。結果の検証：構文検査のみ、視聴・実画面確認は未実施。継続：残像と音の共有時間軸。新規：曲線形状。寝かせる：XR深度・大規模splat。",
+      "bodyEn": "Collect probes; explore spatial mapping; implement two samples; audiovisual verification remains pending.",
+      "links": []
+    },
+    {
+      "title": "俯瞰メモ",
+      "titleEn": "Overview",
+      "body": "12/16–19は雲と低音、形ごとの色履歴を継続。短期は各雲に独立エンベロープを付ける。中長期は実際の深度・速度と観客の位置を共有し、空間全体の光と音に展開する。",
+      "bodyEn": "Continue the cloud/audio thread; add per-cloud envelopes, then real depth and motion.",
+      "links": []
+    },
+    {
+      "title": "今日のミニ試作候補",
+      "titleEn": "Mini prototypes",
+      "body": "本命：outputs/2026-12-20_bass_cloud_decay.html。雲をドラッグで配置し、三角波の低音と残響を操作。次は個別エンベロープを追加。派生：outputs/2026-12-20_shape_color_echo.html。楕円・五角形・曲線の色残像を比較。次は実移動速度に追従させる。12/18の下降サイン音と違い、今回は三角波の持続音と0.37Hzの緩い脈動。試聴結果は未確認。",
+      "bodyEn": "Main: cloud and pulsing triangle bass. Variant: colored shape echoes. Listening has not been verified.",
+      "links": [
+        {
+          "label": "PlayCanvas v2.25.0",
+          "url": "https://github.com/playcanvas/engine/releases/tag/v2.25.0"
+        },
+        {
+          "label": "three.js emissive volumes PR",
+          "url": "https://github.com/mrdoob/three.js/pull/36021"
+        },
+        {
+          "label": "Babylon.js releases",
+          "url": "https://github.com/BabylonJS/Babylon.js/releases"
+        },
+        {
+          "label": "three.js sky demo",
+          "url": "https://threejs.org/examples/#webgl_shaders_sky"
+        },
+        {
+          "label": "本命：雲と低音",
+          "url": "../outputs/2026-12-20_bass_cloud_decay.html"
+        },
+        {
+          "label": "派生：形と色",
+          "url": "../outputs/2026-12-20_shape_color_echo.html"
+        }
+      ]
+    }
+  ]
+}
