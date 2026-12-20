@@ -1,0 +1,89 @@
+{
+  "date": "2026-12-21",
+  "headline": "光の雲と形の残像を、個別の重低音で結ぶ",
+  "headlineEn": "Cloud and shape echoes with individual bass decay",
+  "summary": "雲ごとの減衰と、速度に連動する色ずれ・金属倍音を2本で試す。",
+  "summaryEn": "Two studies link individual decay and gesture-speed distortion.",
+  "links": [
+    {
+      "label": "PlayCanvas 2.25 release",
+      "url": "https://github.com/playcanvas/engine/releases/tag/v2.25.0"
+    },
+    {
+      "label": "three.js emissive volumes proposal",
+      "url": "https://github.com/mrdoob/three.js/pull/36021"
+    },
+    {
+      "label": "Babylon.js releases",
+      "url": "https://github.com/BabylonJS/Babylon.js/releases"
+    },
+    {
+      "label": "three.js sky demo",
+      "url": "https://threejs.org/examples/#webgl_shaders_sky"
+    },
+    {
+      "label": "本命：雲と低音",
+      "url": "../outputs/2026-12-21_cloud_decay_score.html"
+    },
+    {
+      "label": "派生：色ずれ彫刻",
+      "url": "../outputs/2026-12-21_glitch_shape_score.html"
+    }
+  ],
+  "sections": [
+    {
+      "title": "今日の重要トピック",
+      "titleEn": "Key topics",
+      "body": "PlayCanvas 2.25のprobe volumesは空間ごとに間接光を変える演出の候補。three.jsのemissive volumes提案は発光する霧の研究対象。Babylon.jsはリリース欄を継続監視。いずれも今日公開されたと断定せず、採用状況は各リンクで確認。",
+      "bodyEn": "PlayCanvas probe volumes, three.js emissive volume work, and Babylon release tracking."
+    },
+    {
+      "title": "注目事例と何が面白いか",
+      "titleEn": "Notable example",
+      "body": "three.jsのSkyデモは太陽方向の変化を空全体の色へ波及させる。雲の残像にも全体を貫く環境パラメータを加える発想につながる。",
+      "bodyEn": "The Sky demo connects a single sun direction to the entire atmosphere."
+    },
+    {
+      "title": "表現・インタラクションのアイデア",
+      "titleEn": "Ideas",
+      "body": "操作した場所に雲を生み、各雲の透明度と低音の音量を同じ寿命で減らす。速い動きでは色の分離と短い金属倍音を同時に増やす。形状ごとに線幅と回転方向を変え、同じ操作でも異なる記憶として見せる。",
+      "bodyEn": "Couple each cloud lifetime to its bass envelope; gesture speed adds color separation and metallic accents."
+    },
+    {
+      "title": "制作に使えそうな技術メモ",
+      "titleEn": "Technical notes",
+      "body": "Canvasの寿命とWeb Audioのゲインは同じ秒数を共有するが、視覚は二乗曲線、音は指数ランプなので知覚上の一致は未検証。ディレイの帰還は0.24、生成したインパルス応答で残響を作る。停止・音量を設置。",
+      "bodyEn": "Visual and audio envelopes share duration but differ in curve; perceived matching remains untested."
+    },
+    {
+      "title": "明日以降ウォッチする対象",
+      "titleEn": "Watch next",
+      "body": "発光ボリュームの提案とPlayCanvasのprobe volumesを追い、実際の深度や速度を利用する版に発展させる。",
+      "bodyEn": "Watch volume rendering and probe volumes; replace proxy values with real scene data."
+    },
+    {
+      "title": "試すならこれ",
+      "titleEn": "Try this",
+      "body": "本命を開き音開始後、画面の上下に雲を置く。上ほど長い余韻になる。速いドラッグで色ずれと控えめな金属音を比較。前回の全体ドローンから雲ごとの減衰に変更。聴感・画面表示は今回未検証。",
+      "bodyEn": "Start audio and compare clouds at different heights and gesture speeds. Listening and visual checks are pending."
+    },
+    {
+      "title": "進行マップ",
+      "titleEn": "Progress map",
+      "body": "ネタ収集：probeと発光霧。アイデア検討：速度と色ずれの共通制御。サンプル実装：雲と形状の2本。結果の検証：ブラウザ表示と聴感は未実施。継続：12/12の雲と12/18の彫刻。新規：個別エンベロープ。寝かせる：実深度・XR。",
+      "bodyEn": "Collect probes and fog; develop speed-linked distortion; build two studies; browser and listening validation pending."
+    },
+    {
+      "title": "俯瞰メモ",
+      "titleEn": "Overview",
+      "body": "12/17の色追従、12/18の形状差、12/20の雲を、同じ操作スコアでつなぐ方向が有望。短期は減衰曲線を聴感で調整、中長期は実際の深度・動きと空間照明を統合する。",
+      "bodyEn": "Unify shape, color, cloud and audio through a shared interaction score."
+    },
+    {
+      "title": "今日のミニ試作候補",
+      "titleEn": "Mini prototypes",
+      "body": "本命は雲ごとの重低音と残像。派生は三角・四角・六角形の線幅、回転方向、色ずれを比較する。次はパルスのリズムと形別の合成モードを追加する。",
+      "bodyEn": "Main: individual cloud bass decay. Variant: shape-dependent colored echoes. Next: pulse rhythm and per-shape blending."
+    }
+  ]
+}
