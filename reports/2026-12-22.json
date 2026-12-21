@@ -1,0 +1,89 @@
+{
+  "date": "2026-12-22",
+  "headline": "脈動する重低音と形ごとの光の残像",
+  "headlineEn": "Pulsing bass and shape-specific light trails",
+  "summary": "重低音のパルスと速度連動の色ずれを、形別の残像として試す。",
+  "summaryEn": "Explore bass pulses and motion-driven chromatic trails.",
+  "links": [
+    {
+      "label": "PlayCanvas 2.25公式リリース",
+      "url": "https://github.com/playcanvas/engine/releases/tag/v2.25.0"
+    },
+    {
+      "label": "three.js r188 開発状況",
+      "url": "https://github.com/mrdoob/three.js/milestone/89"
+    },
+    {
+      "label": "PlayCanvas ポストエフェクト",
+      "url": "https://developer.playcanvas.com/user-manual/graphics/posteffects/"
+    },
+    {
+      "label": "PlayCanvas公式サンプル",
+      "url": "https://playcanvas.com/examples"
+    },
+    {
+      "label": "本命：脈動する影",
+      "url": "../outputs/2026-12-22_pulse_sculpture.html"
+    },
+    {
+      "label": "派生：形別の残像",
+      "url": "../outputs/2026-12-22_shape_layers.html"
+    }
+  ],
+  "sections": [
+    {
+      "title": "今日の重要トピック",
+      "titleEn": "Key topics",
+      "body": "PlayCanvas 2.25のprobe volumesと描画準備、three.js r188開発、PlayCanvasのポスト処理を継続観測。リリース日と今日の発表は区別する。",
+      "bodyEn": "Track PlayCanvas 2.25, three.js development, and post effects."
+    },
+    {
+      "title": "注目事例と何が面白いか",
+      "titleEn": "Notable examples",
+      "body": "PlayCanvas公式サンプルでは光源や後処理を触って比較できる。環境光の変化を残像の色へ割り当てる展示が考えられる。",
+      "bodyEn": "Explore lighting and effects in official examples."
+    },
+    {
+      "title": "表現・インタラクションのアイデア",
+      "titleEn": "Ideas",
+      "body": "速い操作で色分離と控えめな金属音を増やし、形ごとの回転方向と線幅で彫刻の個性を表す。長期的には空間の光環境と連動。",
+      "bodyEn": "Map gesture speed to chromatic separation and metallic accents."
+    },
+    {
+      "title": "制作に使えそうな技術メモ",
+      "titleEn": "Technical notes",
+      "body": "Canvasの残像は半透明塗り重ねで近似し、実際のTAA再投影ではない。Web Audioのゲイン包絡を同じ寿命で減衰させ、短いフィードバックディレイと畳み込み残響を重ねる。",
+      "bodyEn": "Canvas accumulation approximates trails; audio uses delay and convolution reverb."
+    },
+    {
+      "title": "明日以降ウォッチする対象",
+      "titleEn": "Watch next",
+      "body": "r188の確定内容、PlayCanvasの光プローブ実装、Babylon.jsのリリースを確認。実深度・速度バッファは中長期。",
+      "bodyEn": "Watch releases and real depth integration."
+    },
+    {
+      "title": "試すならこれ",
+      "titleEn": "Try this",
+      "body": "本命を開いて音開始後にドラッグ。遅い動きと速い動き、形別の線幅と音の変化を比較する。音量と停止を用意。",
+      "bodyEn": "Drag after starting audio and compare gesture speeds."
+    },
+    {
+      "title": "進行マップ",
+      "titleEn": "Progress map",
+      "body": "収集：光プローブ／検討：環境光と残像／実装：脈動する彫刻と形別比較／検証：画面と聴感の実測待ち。短期はパルスの知覚比較、中長期は実深度接続。",
+      "bodyEn": "Research, ideas, prototypes and listening validation are tracked separately."
+    },
+    {
+      "title": "俯瞰メモ",
+      "titleEn": "Overview",
+      "body": "12/17の色追従、12/18の形別彫刻、12/21の個別減衰を結合。速度を色・倍音・ディレイの共通信号にする。重いXRや大量splatは寝かせる。",
+      "bodyEn": "Connect temporal color trails, sculpture and bass envelopes."
+    },
+    {
+      "title": "今日のミニ試作候補",
+      "titleEn": "Mini prototypes",
+      "body": "本命は三角波の32–48Hz低音に約0.7秒間隔のパルス、速度依存の金属倍音、残響とディレイ。12/21の単発サイン低音から音色とリズムを変更。派生は形別の線幅・濃淡・回転の比較。両方ともドラッグで生成し、次は実速度バッファと減衰曲線の比較を追加。聴感・画面の実機検証は未実施。",
+      "bodyEn": "Two interactive studies compare pulsing bass and shape-specific trails; listening is pending."
+    }
+  ]
+}
