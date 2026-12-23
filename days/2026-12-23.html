@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>光の彫刻に奥行きと重低音の余韻を与える | 2026-12-23</title>
+  <style>
+    :root {
+      --bg0: #07111a;
+      --bg1: #102338;
+      --panel: rgba(9, 20, 31, 0.84);
+      --panel-2: rgba(255, 255, 255, 0.04);
+      --line: rgba(126, 228, 255, 0.12);
+      --text: #ebf8ff;
+      --muted: #9ab6c8;
+      --accent: #7ce4ff;
+      --accent2: #ffd868;
+      --shadow: rgba(0, 0, 0, 0.32);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Avenir Next", "Hiragino Sans", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 16% 18%, rgba(124, 228, 255, 0.16), transparent 24%),
+        radial-gradient(circle at 84% 10%, rgba(255, 216, 104, 0.12), transparent 20%),
+        linear-gradient(180deg, var(--bg1), var(--bg0));
+    }
+
+    .shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    .hero,
+    .detail-block,
+    .preview,
+    .day-nav {
+      border-radius: 24px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: 0 18px 42px var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .hero {
+      padding: 28px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      line-height: 1.15;
+    }
+
+    .hero p,
+    .detail-block p,
+    .detail-block li {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .en-copy,
+    .heading-pair-secondary,
+    .hero-subtitle {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .heading-pair {
+      display: grid;
+      gap: 4px;
+    }
+
+    .hero-subtitle {
+      margin: 0 0 12px;
+      font-size: 1rem;
+    }
+
+    .date {
+      margin: 0 0 10px;
+      color: var(--accent2);
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .actions,
+    .day-nav {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .actions {
+      margin-top: 18px;
+    }
+
+    .primary,
+    .secondary-link,
+    .day-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 14px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .primary {
+      background: linear-gradient(135deg, var(--accent), #8effc8);
+      color: #062334;
+    }
+
+    .secondary-link,
+    .day-link {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .day-nav {
+      justify-content: space-between;
+      margin-top: 18px;
+      padding: 18px;
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+    .stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .detail-block {
+      padding: 22px;
+    }
+
+    .detail-block h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    .link-list {
+      display: grid;
+      gap: 8px;
+      padding-left: 18px;
+      margin: 12px 0 0;
+    }
+
+    .link-list a {
+      color: var(--accent);
+    }
+
+    .sample-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .sample-item {
+      padding: 16px;
+      border-radius: 18px;
+      background: var(--panel-2);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .sample-item-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sample-item h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .sample-item p {
+      margin: 0;
+    }
+
+    .preview {
+      padding: 18px;
+      position: sticky;
+      top: 20px;
+      height: fit-content;
+    }
+
+    .preview h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    iframe {
+      width: 100%;
+      height: 520px;
+      border: 0;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.25);
+    }
+
+    @media (max-width: 960px) {
+      .content {
+        grid-template-columns: 1fr;
+      }
+
+      .preview {
+        position: static;
+      }
+
+      iframe {
+        height: 420px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <p class="date">2026.12.23</p>
+      <h1>光の彫刻に奥行きと重低音の余韻を与える</h1>
+      <p class="hero-subtitle">Depth and bass resonance for light sculptures</p>
+      <p>形別の残像を前後の大きさ、ぼけ、動きで重ね、ドローンと操作に応じた重低音を結ぶ。</p>
+      <p class="en-copy">Layer shape trails with apparent depth and gesture-driven bass.</p>
+      <div class="actions">
+        <a class="primary" href="../outputs/2026-12-23_depth_echo_compare.html">代表サンプルを開く / Open sample</a>
+        <a class="secondary-link" href="../index.html">一覧へ戻る / Back to archive</a>
+      </div>
+    </section>
+
+    <nav class="day-nav" aria-label="日付移動">
+      <a class="day-link" href="../days/2026-12-22.html">← 2026.12.22</a>
+      <span class="day-link">最新日 / Latest</span>
+    </nav>
+
+    <section class="content">
+      <div class="stack">
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">この日のサンプル</span><span class="heading-pair-secondary">Samples for this day</span></span></h2>
+          <div class="sample-list">
+            
+        <article class="sample-item">
+          <div class="sample-item-head">
+            <div>
+              <h3>軌道とぼけの奥行き比較</h3>
+              <p></p>
+            </div>
+            <a class="secondary-link" href="../outputs/2026-12-23_depth_echo_compare.html">開く / Open</a>
+          </div>
+        </article>
+      
+        <article class="sample-item">
+          <div class="sample-item-head">
+            <div>
+              <h3>奥行きの彫刻と重低音</h3>
+              <p></p>
+            </div>
+            <a class="secondary-link" href="../outputs/2026-12-23_depth_bass_sculpture.html">開く / Open</a>
+          </div>
+        </article>
+      
+          </div>
+        </section>
+        
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">今日の重要トピック</span><span class="heading-pair-secondary">Key topics</span></span></h2>
+          <p>① three.js r188 がリリース済み。前回の「開発中」から状態が進んだ。② TAAUのネイティブ解像度でのサブピクセル補正はPR #36063として提案中で、確定機能ではない。③ PlayCanvas 2.25.0の公式リリースを継続確認。④ Babylon.js 9.40.0はGaussian Splatの初回ソートやドラッグ後の遅延ピッキングに変更。各項目は今日発表されたとは限らない。</p>
+          <p class="en-copy">three.js r188 is released; TAAU subpixel correction remains a proposal. Track PlayCanvas 2.25 and Babylon 9.40.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://github.com/mrdoob/three.js/releases/tag/r188" target="_blank" rel="noreferrer">three.js r188 公式リリース</a></li>
+          
+            <li><a href="https://github.com/mrdoob/three.js/pull/36063" target="_blank" rel="noreferrer">three.js TAAU subpixel 補正の提案</a></li>
+          
+            <li><a href="https://github.com/playcanvas/engine/releases/tag/v2.25.0" target="_blank" rel="noreferrer">PlayCanvas 2.25.0 公式リリース</a></li>
+          
+            <li><a href="https://github.com/BabylonJS/Babylon.js/releases/tag/9.40.0" target="_blank" rel="noreferrer">Babylon.js 9.40.0 公式リリース</a></li>
+          
+            <li><a href="https://epok.tech/work/tendrils/" target="_blank" rel="noreferrer">Tendrils 制作者・デモ</a></li>
+          
+            <li><a href="https://developer.playcanvas.com/user-manual/graphics/cameras/scene-picker/" target="_blank" rel="noreferrer">PlayCanvas Scene Picker</a></li>
+          
+            <li><a href="../outputs/2026-12-23_depth_bass_sculpture.html" target="_blank" rel="noreferrer">本命：奥行きの彫刻と重低音</a></li>
+          
+            <li><a href="../outputs/2026-12-23_depth_echo_compare.html" target="_blank" rel="noreferrer">派生：軌道とぼけの奥行き比較</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">注目事例と何が面白いか</span><span class="heading-pair-secondary">Notable example</span></span></h2>
+          <p>Eoghan O’KeeffeのTendrilsは粒子が速度場に痕跡を残し、その場が後続粒子に影響する音楽作品。カメラやマイク入力にも対応する。単なる残像を「次の運動を生む記憶」に変える発想が面白い。</p>
+          <p class="en-copy">Tendrils feeds particle velocity back into a shared field, turning motion into a memory that influences future motion.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://epok.tech/work/tendrils/" target="_blank" rel="noreferrer">Tendrils 制作者・デモ</a></li>
+          
+            <li><a href="https://developer.playcanvas.com/user-manual/graphics/cameras/scene-picker/" target="_blank" rel="noreferrer">PlayCanvas Scene Picker</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">表現・インタラクションのアイデア</span><span class="heading-pair-secondary">Ideas</span></span></h2>
+          <p>継続：12/22の形別残像を、手前ほど大きく鮮明・速く、奥ほど小さく暗くぼかす。色ずれの量と金属倍音を操作速度に連動。新規：残像そのものが次の図形を押し流す場を作る。短期はON/OFF比較、中長期は実深度と粒子場を組み合わせる。</p>
+          <p class="en-copy">Compare layered size, blur and speed, then use trails as a velocity field.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">制作に使えそうな技術メモ</span><span class="heading-pair-secondary">Technical notes</span></span></h2>
+          <p>両試作はCanvas 2Dの描画順と大きさ・明度・ぼけ・視差で擬似奥行きを作り、半透明の塗り重ねで残像を近似する。実際のZバッファ、TAAU、速度バッファではない。Web Audioはサイン波ドローンと入力時の低音パルス、短いフィードバックディレイ、合成インパルスの畳み込み残響を使用。パルス振幅と現在の光の減衰は同じ寿命・指数比率だが、残響と画面蓄積には別の余韻がある。</p>
+          <p class="en-copy">Canvas layer ordering approximates depth and trails, not real depth or TAAU. Bass pulse and current light share a decay lifetime; reverb and accumulated trails have separate tails.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">明日以降ウォッチする対象</span><span class="heading-pair-secondary">Watch next</span></span></h2>
+          <p>three.jsのTAAU PRの審査とr189収録、PlayCanvasの深度ピッキング、Babylonのsplatソートを追う。Tendrilsの速度場を小規模な2D格子で再現できるかも検討。</p>
+          <p class="en-copy">Watch TAAU review, depth picking and splat sorting.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">試すならこれ</span><span class="heading-pair-secondary">Try this</span></span></h2>
+          <p>本命を開き、音量を小さくして音開始。画面をゆっくり／素早くドラッグし、奥行きON/OFFを切り替える。手前と奥のサイズ・線幅・ぼけ、色ずれと倍音、パルスと光の消え方を比較。停止ボタンと音量調節あり。次はぼけ・視差を個別に切替し、寄与を切り分ける。</p>
+          <p class="en-copy">Start audio quietly, drag slowly and quickly, and compare depth ON/OFF, trails, bass and decay.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">進行マップ</span><span class="heading-pair-secondary">Progress map</span></span></h2>
+          <p>ネタ収集：TAAU補正、splatのソート、Tendrils。アイデア検討：形ごとの奥行きと操作速度から光・音への共通入力。サンプル実装：本命の多角形と派生の楕円軌道。結果の検証：構文確認済み、実画面と聴感の確認は未実施。短期はON/OFF比較、中長期は実深度・速度場。大量splatとXRは寝かせる。</p>
+          <p class="en-copy">Research: TAAU and velocity fields; ideas: depth and gesture; prototypes: polygons and ellipses; validation: syntax only, visual and listening checks pending.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">俯瞰メモ</span><span class="heading-pair-secondary">Overview</span></span></h2>
+          <p>12/17の色追従、12/18の形別線幅・回転、12/21の個別減衰、12/22の派生に重なりと奥行きを追加。残像を過去の記録から未来を動かす入力へ進めると、空間と音の双方を育てられる。重いドローンと太いパルスを基準に金属音は補助に留めた。</p>
+          <p class="en-copy">Connect prior color trails, shape rotations and individual decay; develop memory into a force field.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">今日のミニ試作候補</span><span class="heading-pair-secondary">Mini prototypes</span></span></h2>
+          <p>本命 outputs/2026-12-23_depth_bass_sculpture.html は多角形の前後感と低音。派生 outputs/2026-12-23_depth_echo_compare.html は楕円を加えた形別比較。どちらもドラッグ、奥行きON/OFF、音量・音停止を備える。12/17試聴結果の重いドローンと太いパルスを採用し、12/22の三角波・約0.7秒パルス列から、今回は持続サイン波＋操作で発生する減衰パルスへ変更。聴感と画面は未検証。次は形ごとの透明度とぼけを個別比較し、実深度に接続する。</p>
+          <p class="en-copy">Both prototypes have depth toggles, gesture-driven bass and controls. They replace the previous periodic triangle pulse with a sine drone and gesture-triggered decays; listening remains pending.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://github.com/mrdoob/three.js/releases/tag/r188" target="_blank" rel="noreferrer">three.js r188 公式リリース</a></li>
+          
+            <li><a href="https://github.com/mrdoob/three.js/pull/36063" target="_blank" rel="noreferrer">three.js TAAU subpixel 補正の提案</a></li>
+          
+            <li><a href="https://github.com/playcanvas/engine/releases/tag/v2.25.0" target="_blank" rel="noreferrer">PlayCanvas 2.25.0 公式リリース</a></li>
+          
+            <li><a href="https://github.com/BabylonJS/Babylon.js/releases/tag/9.40.0" target="_blank" rel="noreferrer">Babylon.js 9.40.0 公式リリース</a></li>
+          
+            <li><a href="https://epok.tech/work/tendrils/" target="_blank" rel="noreferrer">Tendrils 制作者・デモ</a></li>
+          
+            <li><a href="https://developer.playcanvas.com/user-manual/graphics/cameras/scene-picker/" target="_blank" rel="noreferrer">PlayCanvas Scene Picker</a></li>
+          
+            <li><a href="../outputs/2026-12-23_depth_bass_sculpture.html" target="_blank" rel="noreferrer">本命：奥行きの彫刻と重低音</a></li>
+          
+            <li><a href="../outputs/2026-12-23_depth_echo_compare.html" target="_blank" rel="noreferrer">派生：軌道とぼけの奥行き比較</a></li>
+          
+    </ul>
+  
+        </section>
+      
+        
+              <section class="detail-block">
+                <h2><span class="heading-pair"><span class="heading-pair-primary">参考リンク</span><span class="heading-pair-secondary">Reference links</span></span></h2>
+                
+    <ul class="link-list">
+      
+            <li><a href="https://github.com/mrdoob/three.js/releases/tag/r188" target="_blank" rel="noreferrer">three.js r188 公式リリース</a></li>
+          
+            <li><a href="https://github.com/mrdoob/three.js/pull/36063" target="_blank" rel="noreferrer">three.js TAAU subpixel 補正の提案</a></li>
+          
+            <li><a href="https://github.com/playcanvas/engine/releases/tag/v2.25.0" target="_blank" rel="noreferrer">PlayCanvas 2.25.0 公式リリース</a></li>
+          
+            <li><a href="https://github.com/BabylonJS/Babylon.js/releases/tag/9.40.0" target="_blank" rel="noreferrer">Babylon.js 9.40.0 公式リリース</a></li>
+          
+            <li><a href="https://epok.tech/work/tendrils/" target="_blank" rel="noreferrer">Tendrils 制作者・デモ</a></li>
+          
+            <li><a href="https://developer.playcanvas.com/user-manual/graphics/cameras/scene-picker/" target="_blank" rel="noreferrer">PlayCanvas Scene Picker</a></li>
+          
+            <li><a href="../outputs/2026-12-23_depth_bass_sculpture.html" target="_blank" rel="noreferrer">本命：奥行きの彫刻と重低音</a></li>
+          
+            <li><a href="../outputs/2026-12-23_depth_echo_compare.html" target="_blank" rel="noreferrer">派生：軌道とぼけの奥行き比較</a></li>
+          
+    </ul>
+  
+              </section>
+            
+      </div>
+
+      <aside class="preview">
+        <h2><span class="heading-pair"><span class="heading-pair-primary">サンプルプレビュー</span><span class="heading-pair-secondary">Sample preview</span></span></h2>
+        <iframe src="../outputs/2026-12-23_depth_echo_compare.html" loading="lazy" title="軌道とぼけの奥行き比較"></iframe>
+      </aside>
+    </section>
+  </main>
+</body>
+</html>

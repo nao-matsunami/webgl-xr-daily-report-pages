@@ -1,0 +1,181 @@
+{
+  "date": "2026-12-23",
+  "headline": "光の彫刻に奥行きと重低音の余韻を与える",
+  "headlineEn": "Depth and bass resonance for light sculptures",
+  "summary": "形別の残像を前後の大きさ、ぼけ、動きで重ね、ドローンと操作に応じた重低音を結ぶ。",
+  "summaryEn": "Layer shape trails with apparent depth and gesture-driven bass.",
+  "links": [
+    {
+      "label": "three.js r188 公式リリース",
+      "url": "https://github.com/mrdoob/three.js/releases/tag/r188"
+    },
+    {
+      "label": "three.js TAAU subpixel 補正の提案",
+      "url": "https://github.com/mrdoob/three.js/pull/36063"
+    },
+    {
+      "label": "PlayCanvas 2.25.0 公式リリース",
+      "url": "https://github.com/playcanvas/engine/releases/tag/v2.25.0"
+    },
+    {
+      "label": "Babylon.js 9.40.0 公式リリース",
+      "url": "https://github.com/BabylonJS/Babylon.js/releases/tag/9.40.0"
+    },
+    {
+      "label": "Tendrils 制作者・デモ",
+      "url": "https://epok.tech/work/tendrils/"
+    },
+    {
+      "label": "PlayCanvas Scene Picker",
+      "url": "https://developer.playcanvas.com/user-manual/graphics/cameras/scene-picker/"
+    },
+    {
+      "label": "本命：奥行きの彫刻と重低音",
+      "url": "../outputs/2026-12-23_depth_bass_sculpture.html"
+    },
+    {
+      "label": "派生：軌道とぼけの奥行き比較",
+      "url": "../outputs/2026-12-23_depth_echo_compare.html"
+    }
+  ],
+  "sections": [
+    {
+      "title": "今日の重要トピック",
+      "titleEn": "Key topics",
+      "body": "① three.js r188 がリリース済み。前回の「開発中」から状態が進んだ。② TAAUのネイティブ解像度でのサブピクセル補正はPR #36063として提案中で、確定機能ではない。③ PlayCanvas 2.25.0の公式リリースを継続確認。④ Babylon.js 9.40.0はGaussian Splatの初回ソートやドラッグ後の遅延ピッキングに変更。各項目は今日発表されたとは限らない。",
+      "bodyEn": "three.js r188 is released; TAAU subpixel correction remains a proposal. Track PlayCanvas 2.25 and Babylon 9.40.",
+      "links": [
+        {
+          "label": "three.js r188 公式リリース",
+          "url": "https://github.com/mrdoob/three.js/releases/tag/r188"
+        },
+        {
+          "label": "three.js TAAU subpixel 補正の提案",
+          "url": "https://github.com/mrdoob/three.js/pull/36063"
+        },
+        {
+          "label": "PlayCanvas 2.25.0 公式リリース",
+          "url": "https://github.com/playcanvas/engine/releases/tag/v2.25.0"
+        },
+        {
+          "label": "Babylon.js 9.40.0 公式リリース",
+          "url": "https://github.com/BabylonJS/Babylon.js/releases/tag/9.40.0"
+        },
+        {
+          "label": "Tendrils 制作者・デモ",
+          "url": "https://epok.tech/work/tendrils/"
+        },
+        {
+          "label": "PlayCanvas Scene Picker",
+          "url": "https://developer.playcanvas.com/user-manual/graphics/cameras/scene-picker/"
+        },
+        {
+          "label": "本命：奥行きの彫刻と重低音",
+          "url": "../outputs/2026-12-23_depth_bass_sculpture.html"
+        },
+        {
+          "label": "派生：軌道とぼけの奥行き比較",
+          "url": "../outputs/2026-12-23_depth_echo_compare.html"
+        }
+      ]
+    },
+    {
+      "title": "注目事例と何が面白いか",
+      "titleEn": "Notable example",
+      "body": "Eoghan O’KeeffeのTendrilsは粒子が速度場に痕跡を残し、その場が後続粒子に影響する音楽作品。カメラやマイク入力にも対応する。単なる残像を「次の運動を生む記憶」に変える発想が面白い。",
+      "bodyEn": "Tendrils feeds particle velocity back into a shared field, turning motion into a memory that influences future motion.",
+      "links": [
+        {
+          "label": "Tendrils 制作者・デモ",
+          "url": "https://epok.tech/work/tendrils/"
+        },
+        {
+          "label": "PlayCanvas Scene Picker",
+          "url": "https://developer.playcanvas.com/user-manual/graphics/cameras/scene-picker/"
+        }
+      ]
+    },
+    {
+      "title": "表現・インタラクションのアイデア",
+      "titleEn": "Ideas",
+      "body": "継続：12/22の形別残像を、手前ほど大きく鮮明・速く、奥ほど小さく暗くぼかす。色ずれの量と金属倍音を操作速度に連動。新規：残像そのものが次の図形を押し流す場を作る。短期はON/OFF比較、中長期は実深度と粒子場を組み合わせる。",
+      "bodyEn": "Compare layered size, blur and speed, then use trails as a velocity field.",
+      "links": []
+    },
+    {
+      "title": "制作に使えそうな技術メモ",
+      "titleEn": "Technical notes",
+      "body": "両試作はCanvas 2Dの描画順と大きさ・明度・ぼけ・視差で擬似奥行きを作り、半透明の塗り重ねで残像を近似する。実際のZバッファ、TAAU、速度バッファではない。Web Audioはサイン波ドローンと入力時の低音パルス、短いフィードバックディレイ、合成インパルスの畳み込み残響を使用。パルス振幅と現在の光の減衰は同じ寿命・指数比率だが、残響と画面蓄積には別の余韻がある。",
+      "bodyEn": "Canvas layer ordering approximates depth and trails, not real depth or TAAU. Bass pulse and current light share a decay lifetime; reverb and accumulated trails have separate tails.",
+      "links": []
+    },
+    {
+      "title": "明日以降ウォッチする対象",
+      "titleEn": "Watch next",
+      "body": "three.jsのTAAU PRの審査とr189収録、PlayCanvasの深度ピッキング、Babylonのsplatソートを追う。Tendrilsの速度場を小規模な2D格子で再現できるかも検討。",
+      "bodyEn": "Watch TAAU review, depth picking and splat sorting.",
+      "links": []
+    },
+    {
+      "title": "試すならこれ",
+      "titleEn": "Try this",
+      "body": "本命を開き、音量を小さくして音開始。画面をゆっくり／素早くドラッグし、奥行きON/OFFを切り替える。手前と奥のサイズ・線幅・ぼけ、色ずれと倍音、パルスと光の消え方を比較。停止ボタンと音量調節あり。次はぼけ・視差を個別に切替し、寄与を切り分ける。",
+      "bodyEn": "Start audio quietly, drag slowly and quickly, and compare depth ON/OFF, trails, bass and decay.",
+      "links": []
+    },
+    {
+      "title": "進行マップ",
+      "titleEn": "Progress map",
+      "body": "ネタ収集：TAAU補正、splatのソート、Tendrils。アイデア検討：形ごとの奥行きと操作速度から光・音への共通入力。サンプル実装：本命の多角形と派生の楕円軌道。結果の検証：構文確認済み、実画面と聴感の確認は未実施。短期はON/OFF比較、中長期は実深度・速度場。大量splatとXRは寝かせる。",
+      "bodyEn": "Research: TAAU and velocity fields; ideas: depth and gesture; prototypes: polygons and ellipses; validation: syntax only, visual and listening checks pending.",
+      "links": []
+    },
+    {
+      "title": "俯瞰メモ",
+      "titleEn": "Overview",
+      "body": "12/17の色追従、12/18の形別線幅・回転、12/21の個別減衰、12/22の派生に重なりと奥行きを追加。残像を過去の記録から未来を動かす入力へ進めると、空間と音の双方を育てられる。重いドローンと太いパルスを基準に金属音は補助に留めた。",
+      "bodyEn": "Connect prior color trails, shape rotations and individual decay; develop memory into a force field.",
+      "links": []
+    },
+    {
+      "title": "今日のミニ試作候補",
+      "titleEn": "Mini prototypes",
+      "body": "本命 outputs/2026-12-23_depth_bass_sculpture.html は多角形の前後感と低音。派生 outputs/2026-12-23_depth_echo_compare.html は楕円を加えた形別比較。どちらもドラッグ、奥行きON/OFF、音量・音停止を備える。12/17試聴結果の重いドローンと太いパルスを採用し、12/22の三角波・約0.7秒パルス列から、今回は持続サイン波＋操作で発生する減衰パルスへ変更。聴感と画面は未検証。次は形ごとの透明度とぼけを個別比較し、実深度に接続する。",
+      "bodyEn": "Both prototypes have depth toggles, gesture-driven bass and controls. They replace the previous periodic triangle pulse with a sine drone and gesture-triggered decays; listening remains pending.",
+      "links": [
+        {
+          "label": "three.js r188 公式リリース",
+          "url": "https://github.com/mrdoob/three.js/releases/tag/r188"
+        },
+        {
+          "label": "three.js TAAU subpixel 補正の提案",
+          "url": "https://github.com/mrdoob/three.js/pull/36063"
+        },
+        {
+          "label": "PlayCanvas 2.25.0 公式リリース",
+          "url": "https://github.com/playcanvas/engine/releases/tag/v2.25.0"
+        },
+        {
+          "label": "Babylon.js 9.40.0 公式リリース",
+          "url": "https://github.com/BabylonJS/Babylon.js/releases/tag/9.40.0"
+        },
+        {
+          "label": "Tendrils 制作者・デモ",
+          "url": "https://epok.tech/work/tendrils/"
+        },
+        {
+          "label": "PlayCanvas Scene Picker",
+          "url": "https://developer.playcanvas.com/user-manual/graphics/cameras/scene-picker/"
+        },
+        {
+          "label": "本命：奥行きの彫刻と重低音",
+          "url": "../outputs/2026-12-23_depth_bass_sculpture.html"
+        },
+        {
+          "label": "派生：軌道とぼけの奥行き比較",
+          "url": "../outputs/2026-12-23_depth_echo_compare.html"
+        }
+      ]
+    }
+  ]
+}
