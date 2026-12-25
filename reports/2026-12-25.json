@@ -1,0 +1,99 @@
+{
+  "date": "2026-12-25",
+  "headline": "図形の残像に奥行きを与える：視差とぼけの比較",
+  "headlineEn": "Giving shape trails depth: comparing parallax and blur",
+  "summary": "12/22の派生を発展させ、平面・視差・ぼけを比較する2本の試作。音素材の取得は403で失敗。",
+  "summaryEn": "Two depth comparisons extend the December 22 study; the audio asset download failed with HTTP 403.",
+  "links": [
+    {
+      "label": "PlayCanvas v2.25.0 公式",
+      "url": "https://github.com/playcanvas/engine/releases/tag/v2.25.0"
+    },
+    {
+      "label": "three.js リリース",
+      "url": "https://github.com/mrdoob/three.js/releases"
+    },
+    {
+      "label": "Babylon.js リリース",
+      "url": "https://github.com/BabylonJS/Babylon.js/releases"
+    },
+    {
+      "label": "Afterlight 作者デモ",
+      "url": "https://dbaney.com/afterlight/"
+    },
+    {
+      "label": "Afterlight 実装",
+      "url": "https://github.com/baney75/afterlight"
+    },
+    {
+      "label": "本命：奥行き比較",
+      "url": "../outputs/2026-12-25_depth_layers_compare.html"
+    },
+    {
+      "label": "派生：形の軌道",
+      "url": "../outputs/2026-12-25_shape_depth_orbits.html"
+    }
+  ],
+  "sections": [
+    {
+      "title": "今日の重要トピック",
+      "titleEn": "Key topics today",
+      "body": "①PlayCanvas 2.25.0はベイク済み間接光のprobe volume、アプリのフレームパスからのscene depth公開、WebGPUのreverse-Zを追加。②three.jsは公式リリース一覧と開発動向を継続監視。③Babylon.jsも公式リリースでGPU pickingとWebGPU周辺を追跡。④Afterlightは入力、色、粒子、共有状態を一体化したブラウザ作品。これらは本日発表とは限らない。",
+      "bodyEn": "PlayCanvas 2.25.0 adds probe volumes, published scene depth and WebGPU reverse-Z. Monitor three.js and Babylon.js releases; Afterlight demonstrates a shared interactive state. These are not necessarily new today."
+    },
+    {
+      "title": "注目事例と何が面白いか",
+      "titleEn": "Notable example",
+      "body": "Afterlightはドラッグで光を引き寄せ、波を送り、シーン設定を共有できる。小さな操作が空間全体を変える構造が、12/22の図形レイヤーを展示へ育てる参考になる。",
+      "bodyEn": "Afterlight turns a drag into a field-wide change and shares scene state."
+    },
+    {
+      "title": "表現・インタラクションのアイデア",
+      "titleEn": "Expression and interaction",
+      "body": "継続：12/22派生の図形に前後差を加える。近景は大きく速く、遠景は小さく暗く柔らかく。新規：三角・四角・六角で回転方向と線幅を変え、ドラッグの視差に残像を重ねる。中長期は観客の移動と空間の記憶を接続。",
+      "bodyEn": "Continue depth layers with size, speed and blur; explore shape-specific rotation and trails."
+    },
+    {
+      "title": "制作に使えそうな技術メモ",
+      "titleEn": "Production notes",
+      "body": "Canvas 2Dで疑似深度を0〜1に割り当て、半径・速度・明度・視差・ぼけに同じ値を渡す。比較Aは平面、Bは視差とサイズ、Cはさらにぼけ。実際の深度バッファやTAAではない。PlayCanvasのscene depthを使う次段階では遮蔽判定と被写界深度を別々に検証する。",
+      "bodyEn": "Map a synthetic depth to radius, velocity, brightness, parallax and blur. The comparison is not a real depth buffer or TAA."
+    },
+    {
+      "title": "明日以降ウォッチする対象",
+      "titleEn": "Watch next",
+      "body": "PlayCanvasのscene depthとprobe volume、three.jsの時間履歴やGaussian splat、Babylon.jsのGPU picking。APIの公開状態とWebGL/WebGPU差を確認してから移植する。",
+      "bodyEn": "Watch scene depth, probe volumes, temporal history, Gaussian splats and GPU picking."
+    },
+    {
+      "title": "試すならこれ",
+      "titleEn": "If you try one thing",
+      "body": "本命を開き、同じ操作でA→B→Cを切り替える。まず視差・サイズだけで奥行きが出るか、次にぼけが奥行きを増すかを比較。派生では形別の回転と線幅が空間の読み取りを助けるか確認。",
+      "bodyEn": "Toggle A, B and C with the same gesture to compare parallax and blur; then test shape-specific motion."
+    },
+    {
+      "title": "進行マップ",
+      "titleEn": "Progress map",
+      "body": "ネタ収集：scene depthと空間照明を継続。アイデア検討：色・形・前後の組合せは新規。サンプル実装：本命と派生の2本を作成。結果の検証：構文確認のみ、実画面・聴感は未検証。寝かせる：実深度、XR、複数観客。短期はA/B比較、中長期は実空間の深度との接続。",
+      "bodyEn": "Research depth and lighting; develop layer ideas; two prototypes built; visual and listening validation pending. Defer real depth and XR."
+    },
+    {
+      "title": "俯瞰メモ",
+      "titleEn": "Overview",
+      "body": "12/17の色追従、12/18の形別残像、12/22の好評だった派生レイヤー、12/23の深度比較が合流。色ずれ単体より、運動視差・遮蔽・残響を共通の深度で制御する方向に育てる価値がある。",
+      "bodyEn": "Color history, shape trails and layer depth converge on a shared spatial parameter."
+    },
+    {
+      "title": "今日のミニ試作候補",
+      "titleEn": "Mini prototypes",
+      "body": "本命：2026-12-25_depth_layers_compare.html。A/B/C切替とドラッグで奥行きを比較。次は実深度と遮蔽を追加。派生：2026-12-25_shape_depth_orbits.html。形別線幅・逆回転・色残像を比較。次は速度による色ずれと音を連動。Soundで重低音素材を生成したが取得時HTTP 403となり、両試作は無音。12/17試聴結果の重いドローンと太いパルスを音設計の基準にし、12/23の持続ドローン＋操作パルスとの差を聴感で確認する予定だったが未実施。",
+      "bodyEn": "Two silent depth studies were built. Sound generated a bass asset, but its download failed with HTTP 403; listening remains pending."
+    },
+    {
+      "title": "サンプルデータの可能性と組み合わせ考察",
+      "titleEn": "Sample data",
+      "body": "操作位置、疑似深度、形ID、速度を記録すれば展示の軌道を再生可能。将来は実際の深度・音声解析・WebXR視線と接続し、観客ごとの光の記憶に発展できる。",
+      "bodyEn": "Record gesture, depth, shape and velocity; later connect real depth, audio analysis and WebXR gaze."
+    }
+  ]
+}

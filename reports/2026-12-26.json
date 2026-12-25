@@ -1,0 +1,157 @@
+{
+  "date": "2026-12-26",
+  "headline": "重低音と光の残像を、奥行きのある図形へ",
+  "headlineEn": "Depth-shaped light trails and sub-bass decay",
+  "summary": "図形の視差とぼけを比較し、操作に応じた重低音と光の減衰を共有する2試作。",
+  "summaryEn": "Two studies compare shape depth cues and link sub-bass decay to fading light.",
+  "links": [
+    {
+      "label": "three.js r188 公式",
+      "url": "https://github.com/mrdoob/three.js/releases/tag/r188"
+    },
+    {
+      "label": "PlayCanvas 2.25.0 公式",
+      "url": "https://github.com/playcanvas/engine/releases/tag/v2.25.0"
+    },
+    {
+      "label": "Babylon.js 9.40.0 公式",
+      "url": "https://github.com/BabylonJS/Babylon.js/releases/tag/9.40.0"
+    },
+    {
+      "label": "PlayCanvas 公式デモ一覧",
+      "url": "https://forum.playcanvas.com/t/engine-v2-24-0/42778"
+    },
+    {
+      "label": "本命：重低音と光の深度残響",
+      "url": "../outputs/2026-12-26_bass_depth_echo.html"
+    },
+    {
+      "label": "派生：図形の奥行き A/B",
+      "url": "../outputs/2026-12-26_shape_depth_ab.html"
+    }
+  ],
+  "sections": [
+    {
+      "title": "今日の重要トピック",
+      "titleEn": "Key topics",
+      "body": "①three.js r188は12/21公開。移行ガイドと描画関連変更を確認。②PlayCanvas 2.25.0はprobe volume、scene depth公開、WebGPU reverse-Zを追加。③Babylon.js 9.40.0はGaussian Splatの初回ソートやXRレイヤーの扱いを改善。④PlayCanvas公式例には深度と明度で線を描くInk Outlineや光跡をテクスチャに描く例がある。いずれも本日発表とは限らない。",
+      "bodyEn": "three.js r188, PlayCanvas 2.25 and Babylon 9.40 provide rendering and interaction changes; PlayCanvas examples demonstrate depth outlines and light trails.",
+      "links": [
+        {
+          "label": "three.js r188 公式",
+          "url": "https://github.com/mrdoob/three.js/releases/tag/r188"
+        },
+        {
+          "label": "PlayCanvas 2.25.0 公式",
+          "url": "https://github.com/playcanvas/engine/releases/tag/v2.25.0"
+        },
+        {
+          "label": "Babylon.js 9.40.0 公式",
+          "url": "https://github.com/BabylonJS/Babylon.js/releases/tag/9.40.0"
+        },
+        {
+          "label": "PlayCanvas 公式デモ一覧",
+          "url": "https://forum.playcanvas.com/t/engine-v2-24-0/42778"
+        }
+      ]
+    },
+    {
+      "title": "注目事例と何が面白いか",
+      "titleEn": "Notable examples",
+      "body": "PlayCanvasのInk Outlineは深度・明度の急変を線に変える。Render Pass Shader Quadは光跡をテクスチャに蓄える。遮蔽と時間の記憶を別の層として設計できる点が面白い。",
+      "bodyEn": "Ink Outline and Render Pass Shader Quad separate spatial edges from temporal light traces.",
+      "links": [
+        {
+          "label": "three.js r188 公式",
+          "url": "https://github.com/mrdoob/three.js/releases/tag/r188"
+        },
+        {
+          "label": "PlayCanvas 2.25.0 公式",
+          "url": "https://github.com/playcanvas/engine/releases/tag/v2.25.0"
+        },
+        {
+          "label": "Babylon.js 9.40.0 公式",
+          "url": "https://github.com/BabylonJS/Babylon.js/releases/tag/9.40.0"
+        },
+        {
+          "label": "PlayCanvas 公式デモ一覧",
+          "url": "https://forum.playcanvas.com/t/engine-v2-24-0/42778"
+        }
+      ]
+    },
+    {
+      "title": "表現・インタラクションのアイデア",
+      "titleEn": "Expression and interaction",
+      "body": "継続：12/22の好評な図形層を前後差に展開。ドラッグ速度を色ずれと控えめな倍音に結び、近景は大きく鮮明、遠景は小さく柔らかく動かす。新規：線の形ごとに逆回転と幅を与え、空間を通り抜ける光の彫刻にする。",
+      "bodyEn": "Extend layered shapes with depth, speed-driven color shifts and restrained harmonics.",
+      "links": []
+    },
+    {
+      "title": "制作に使えそうな技術メモ",
+      "titleEn": "Production notes",
+      "body": "各点の疑似深度からサイズ・視差・明度・ぼけを算出。光の不透明度exp(-経過秒/τ)と低音の減衰時定数τを共有する。音のアタックと残響・ディレイは別なので、聴こえる最終尾まで完全一致はしない。実深度バッファやTAAではない。",
+      "bodyEn": "Synthetic depth drives visual cues; the light and direct bass share a decay time constant. Delay and reverb tails differ.",
+      "links": []
+    },
+    {
+      "title": "明日以降ウォッチする対象",
+      "titleEn": "Watch next",
+      "body": "three.jsの時間履歴と移行ガイド、PlayCanvasのscene depthとprobe volume、Babylon.jsのsplatとXR。実深度を使う際はWebGL/WebGPU対応差を確認する。",
+      "bodyEn": "Watch temporal history, published scene depth, splats and XR.",
+      "links": []
+    },
+    {
+      "title": "試すならこれ",
+      "titleEn": "Try this",
+      "body": "本命で音を開始し、ゆっくりと速くドラッグして低音の長さと光の消え方を比べる。派生では同じ点を残したままA/Bを切り替え、視差・ぼけ・大きさの組合せが奥行きを増すか確認する。",
+      "bodyEn": "Start audio and compare slow and fast gestures; toggle A/B while preserving the same marks.",
+      "links": [
+        {
+          "label": "本命：重低音と光の深度残響",
+          "url": "../outputs/2026-12-26_bass_depth_echo.html"
+        },
+        {
+          "label": "派生：図形の奥行き A/B",
+          "url": "../outputs/2026-12-26_shape_depth_ab.html"
+        }
+      ]
+    },
+    {
+      "title": "進行マップ",
+      "titleEn": "Progress map",
+      "body": "ネタ収集：深度と時間履歴を継続。アイデア検討：速度による色と音の崩れを継続、形別の逆回転は新規。サンプル実装：本命と比較用の2本。結果検証：構文確認のみ、実画面と聴感は未検証。短期はA/Bと音の減衰比較。寝かせる：実深度、XR、複数観客。",
+      "bodyEn": "Research and ideation continue; two samples built; browser and listening validation pending. Defer real depth and XR.",
+      "links": []
+    },
+    {
+      "title": "俯瞰メモ",
+      "titleEn": "Overview",
+      "body": "12/17の色追従、12/18の形別残像、12/22の図形層、12/25の視差比較を接続。音と光を同じ時間変数で扱う方向は育てる価値が高い。実際の見え方と聴感の評価を先に行う。",
+      "bodyEn": "Color history, shape-specific trails and depth comparisons converge on a shared audio-visual decay.",
+      "links": []
+    },
+    {
+      "title": "今日のミニ試作候補",
+      "titleEn": "Mini prototypes",
+      "body": "本命：2026-12-26_bass_depth_echo.html。ドラッグで光と低音パルス、速度で色ずれと倍音、位置で音程と定位を変える。次は深度による遮蔽。派生：2026-12-26_shape_depth_ab.html。残した図形を平面と疑似深度で切替。次は視差とぼけを個別に切替。音は12/17試聴結果の重いドローンと太いパルスを基準に、39Hz三角波ドローン＋下降サイン、速度時のみ控えめな矩形倍音、0.23〜0.58秒のディレイと3秒残響。12/18の常時ではない操作音と異なり持続ドローンを併用。音量・停止あり。聴感は未検証。",
+      "bodyEn": "Main: shared bass/light decay and gesture-driven harmonics. Companion: flat/depth comparison. Listening remains unverified.",
+      "links": [
+        {
+          "label": "本命：重低音と光の深度残響",
+          "url": "../outputs/2026-12-26_bass_depth_echo.html"
+        },
+        {
+          "label": "派生：図形の奥行き A/B",
+          "url": "../outputs/2026-12-26_shape_depth_ab.html"
+        }
+      ]
+    },
+    {
+      "title": "サンプルデータの可能性と組み合わせ考察",
+      "titleEn": "Sample data",
+      "body": "位置、速度、形ID、深度、減衰時間を記録すれば操作を再演できる。将来は実深度や身体位置と組み合わせ、観客が残した空間の記憶へ発展できる。",
+      "bodyEn": "Gesture, shape, depth and decay can form a replayable score for future spatial installations.",
+      "links": []
+    }
+  ]
+}

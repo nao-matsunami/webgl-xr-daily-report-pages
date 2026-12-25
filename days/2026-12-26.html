@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>重低音と光の残像を、奥行きのある図形へ | 2026-12-26</title>
+  <style>
+    :root {
+      --bg0: #07111a;
+      --bg1: #102338;
+      --panel: rgba(9, 20, 31, 0.84);
+      --panel-2: rgba(255, 255, 255, 0.04);
+      --line: rgba(126, 228, 255, 0.12);
+      --text: #ebf8ff;
+      --muted: #9ab6c8;
+      --accent: #7ce4ff;
+      --accent2: #ffd868;
+      --shadow: rgba(0, 0, 0, 0.32);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Avenir Next", "Hiragino Sans", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 16% 18%, rgba(124, 228, 255, 0.16), transparent 24%),
+        radial-gradient(circle at 84% 10%, rgba(255, 216, 104, 0.12), transparent 20%),
+        linear-gradient(180deg, var(--bg1), var(--bg0));
+    }
+
+    .shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    .hero,
+    .detail-block,
+    .preview,
+    .day-nav {
+      border-radius: 24px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: 0 18px 42px var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .hero {
+      padding: 28px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      line-height: 1.15;
+    }
+
+    .hero p,
+    .detail-block p,
+    .detail-block li {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .en-copy,
+    .heading-pair-secondary,
+    .hero-subtitle {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .heading-pair {
+      display: grid;
+      gap: 4px;
+    }
+
+    .hero-subtitle {
+      margin: 0 0 12px;
+      font-size: 1rem;
+    }
+
+    .date {
+      margin: 0 0 10px;
+      color: var(--accent2);
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .actions,
+    .day-nav {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .actions {
+      margin-top: 18px;
+    }
+
+    .primary,
+    .secondary-link,
+    .day-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 14px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .primary {
+      background: linear-gradient(135deg, var(--accent), #8effc8);
+      color: #062334;
+    }
+
+    .secondary-link,
+    .day-link {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .day-nav {
+      justify-content: space-between;
+      margin-top: 18px;
+      padding: 18px;
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+    .stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .detail-block {
+      padding: 22px;
+    }
+
+    .detail-block h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    .link-list {
+      display: grid;
+      gap: 8px;
+      padding-left: 18px;
+      margin: 12px 0 0;
+    }
+
+    .link-list a {
+      color: var(--accent);
+    }
+
+    .sample-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .sample-item {
+      padding: 16px;
+      border-radius: 18px;
+      background: var(--panel-2);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .sample-item-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sample-item h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .sample-item p {
+      margin: 0;
+    }
+
+    .preview {
+      padding: 18px;
+      position: sticky;
+      top: 20px;
+      height: fit-content;
+    }
+
+    .preview h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    iframe {
+      width: 100%;
+      height: 520px;
+      border: 0;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.25);
+    }
+
+    @media (max-width: 960px) {
+      .content {
+        grid-template-columns: 1fr;
+      }
+
+      .preview {
+        position: static;
+      }
+
+      iframe {
+        height: 420px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <p class="date">2026.12.26</p>
+      <h1>重低音と光の残像を、奥行きのある図形へ</h1>
+      <p class="hero-subtitle">Depth-shaped light trails and sub-bass decay</p>
+      <p>図形の視差とぼけを比較し、操作に応じた重低音と光の減衰を共有する2試作。</p>
+      <p class="en-copy">Two studies compare shape depth cues and link sub-bass decay to fading light.</p>
+      <div class="actions">
+        <a class="primary" href="../outputs/2026-12-26_shape_depth_ab.html">代表サンプルを開く / Open sample</a>
+        <a class="secondary-link" href="../index.html">一覧へ戻る / Back to archive</a>
+      </div>
+    </section>
+
+    <nav class="day-nav" aria-label="日付移動">
+      <a class="day-link" href="../days/2026-12-25.html">← 2026.12.25</a>
+      <span class="day-link">最新日 / Latest</span>
+    </nav>
+
+    <section class="content">
+      <div class="stack">
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">この日のサンプル</span><span class="heading-pair-secondary">Samples for this day</span></span></h2>
+          <div class="sample-list">
+            
+        <article class="sample-item">
+          <div class="sample-item-head">
+            <div>
+              <h3>図形の奥行き A/B 比較</h3>
+              <p></p>
+            </div>
+            <a class="secondary-link" href="../outputs/2026-12-26_shape_depth_ab.html">開く / Open</a>
+          </div>
+        </article>
+      
+        <article class="sample-item">
+          <div class="sample-item-head">
+            <div>
+              <h3>重低音と光の深度残響</h3>
+              <p></p>
+            </div>
+            <a class="secondary-link" href="../outputs/2026-12-26_bass_depth_echo.html">開く / Open</a>
+          </div>
+        </article>
+      
+          </div>
+        </section>
+        
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">今日の重要トピック</span><span class="heading-pair-secondary">Key topics</span></span></h2>
+          <p>①three.js r188は12/21公開。移行ガイドと描画関連変更を確認。②PlayCanvas 2.25.0はprobe volume、scene depth公開、WebGPU reverse-Zを追加。③Babylon.js 9.40.0はGaussian Splatの初回ソートやXRレイヤーの扱いを改善。④PlayCanvas公式例には深度と明度で線を描くInk Outlineや光跡をテクスチャに描く例がある。いずれも本日発表とは限らない。</p>
+          <p class="en-copy">three.js r188, PlayCanvas 2.25 and Babylon 9.40 provide rendering and interaction changes; PlayCanvas examples demonstrate depth outlines and light trails.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://github.com/mrdoob/three.js/releases/tag/r188" target="_blank" rel="noreferrer">three.js r188 公式</a></li>
+          
+            <li><a href="https://github.com/playcanvas/engine/releases/tag/v2.25.0" target="_blank" rel="noreferrer">PlayCanvas 2.25.0 公式</a></li>
+          
+            <li><a href="https://github.com/BabylonJS/Babylon.js/releases/tag/9.40.0" target="_blank" rel="noreferrer">Babylon.js 9.40.0 公式</a></li>
+          
+            <li><a href="https://forum.playcanvas.com/t/engine-v2-24-0/42778" target="_blank" rel="noreferrer">PlayCanvas 公式デモ一覧</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">注目事例と何が面白いか</span><span class="heading-pair-secondary">Notable examples</span></span></h2>
+          <p>PlayCanvasのInk Outlineは深度・明度の急変を線に変える。Render Pass Shader Quadは光跡をテクスチャに蓄える。遮蔽と時間の記憶を別の層として設計できる点が面白い。</p>
+          <p class="en-copy">Ink Outline and Render Pass Shader Quad separate spatial edges from temporal light traces.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://github.com/mrdoob/three.js/releases/tag/r188" target="_blank" rel="noreferrer">three.js r188 公式</a></li>
+          
+            <li><a href="https://github.com/playcanvas/engine/releases/tag/v2.25.0" target="_blank" rel="noreferrer">PlayCanvas 2.25.0 公式</a></li>
+          
+            <li><a href="https://github.com/BabylonJS/Babylon.js/releases/tag/9.40.0" target="_blank" rel="noreferrer">Babylon.js 9.40.0 公式</a></li>
+          
+            <li><a href="https://forum.playcanvas.com/t/engine-v2-24-0/42778" target="_blank" rel="noreferrer">PlayCanvas 公式デモ一覧</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">表現・インタラクションのアイデア</span><span class="heading-pair-secondary">Expression and interaction</span></span></h2>
+          <p>継続：12/22の好評な図形層を前後差に展開。ドラッグ速度を色ずれと控えめな倍音に結び、近景は大きく鮮明、遠景は小さく柔らかく動かす。新規：線の形ごとに逆回転と幅を与え、空間を通り抜ける光の彫刻にする。</p>
+          <p class="en-copy">Extend layered shapes with depth, speed-driven color shifts and restrained harmonics.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">制作に使えそうな技術メモ</span><span class="heading-pair-secondary">Production notes</span></span></h2>
+          <p>各点の疑似深度からサイズ・視差・明度・ぼけを算出。光の不透明度exp(-経過秒/τ)と低音の減衰時定数τを共有する。音のアタックと残響・ディレイは別なので、聴こえる最終尾まで完全一致はしない。実深度バッファやTAAではない。</p>
+          <p class="en-copy">Synthetic depth drives visual cues; the light and direct bass share a decay time constant. Delay and reverb tails differ.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">明日以降ウォッチする対象</span><span class="heading-pair-secondary">Watch next</span></span></h2>
+          <p>three.jsの時間履歴と移行ガイド、PlayCanvasのscene depthとprobe volume、Babylon.jsのsplatとXR。実深度を使う際はWebGL/WebGPU対応差を確認する。</p>
+          <p class="en-copy">Watch temporal history, published scene depth, splats and XR.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">試すならこれ</span><span class="heading-pair-secondary">Try this</span></span></h2>
+          <p>本命で音を開始し、ゆっくりと速くドラッグして低音の長さと光の消え方を比べる。派生では同じ点を残したままA/Bを切り替え、視差・ぼけ・大きさの組合せが奥行きを増すか確認する。</p>
+          <p class="en-copy">Start audio and compare slow and fast gestures; toggle A/B while preserving the same marks.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="../outputs/2026-12-26_bass_depth_echo.html" target="_blank" rel="noreferrer">本命：重低音と光の深度残響</a></li>
+          
+            <li><a href="../outputs/2026-12-26_shape_depth_ab.html" target="_blank" rel="noreferrer">派生：図形の奥行き A/B</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">進行マップ</span><span class="heading-pair-secondary">Progress map</span></span></h2>
+          <p>ネタ収集：深度と時間履歴を継続。アイデア検討：速度による色と音の崩れを継続、形別の逆回転は新規。サンプル実装：本命と比較用の2本。結果検証：構文確認のみ、実画面と聴感は未検証。短期はA/Bと音の減衰比較。寝かせる：実深度、XR、複数観客。</p>
+          <p class="en-copy">Research and ideation continue; two samples built; browser and listening validation pending. Defer real depth and XR.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">俯瞰メモ</span><span class="heading-pair-secondary">Overview</span></span></h2>
+          <p>12/17の色追従、12/18の形別残像、12/22の図形層、12/25の視差比較を接続。音と光を同じ時間変数で扱う方向は育てる価値が高い。実際の見え方と聴感の評価を先に行う。</p>
+          <p class="en-copy">Color history, shape-specific trails and depth comparisons converge on a shared audio-visual decay.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">今日のミニ試作候補</span><span class="heading-pair-secondary">Mini prototypes</span></span></h2>
+          <p>本命：2026-12-26_bass_depth_echo.html。ドラッグで光と低音パルス、速度で色ずれと倍音、位置で音程と定位を変える。次は深度による遮蔽。派生：2026-12-26_shape_depth_ab.html。残した図形を平面と疑似深度で切替。次は視差とぼけを個別に切替。音は12/17試聴結果の重いドローンと太いパルスを基準に、39Hz三角波ドローン＋下降サイン、速度時のみ控えめな矩形倍音、0.23〜0.58秒のディレイと3秒残響。12/18の常時ではない操作音と異なり持続ドローンを併用。音量・停止あり。聴感は未検証。</p>
+          <p class="en-copy">Main: shared bass/light decay and gesture-driven harmonics. Companion: flat/depth comparison. Listening remains unverified.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="../outputs/2026-12-26_bass_depth_echo.html" target="_blank" rel="noreferrer">本命：重低音と光の深度残響</a></li>
+          
+            <li><a href="../outputs/2026-12-26_shape_depth_ab.html" target="_blank" rel="noreferrer">派生：図形の奥行き A/B</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">サンプルデータの可能性と組み合わせ考察</span><span class="heading-pair-secondary">Sample data</span></span></h2>
+          <p>位置、速度、形ID、深度、減衰時間を記録すれば操作を再演できる。将来は実深度や身体位置と組み合わせ、観客が残した空間の記憶へ発展できる。</p>
+          <p class="en-copy">Gesture, shape, depth and decay can form a replayable score for future spatial installations.</p>
+          
+        </section>
+      
+        
+              <section class="detail-block">
+                <h2><span class="heading-pair"><span class="heading-pair-primary">参考リンク</span><span class="heading-pair-secondary">Reference links</span></span></h2>
+                
+    <ul class="link-list">
+      
+            <li><a href="https://github.com/mrdoob/three.js/releases/tag/r188" target="_blank" rel="noreferrer">three.js r188 公式</a></li>
+          
+            <li><a href="https://github.com/playcanvas/engine/releases/tag/v2.25.0" target="_blank" rel="noreferrer">PlayCanvas 2.25.0 公式</a></li>
+          
+            <li><a href="https://github.com/BabylonJS/Babylon.js/releases/tag/9.40.0" target="_blank" rel="noreferrer">Babylon.js 9.40.0 公式</a></li>
+          
+            <li><a href="https://forum.playcanvas.com/t/engine-v2-24-0/42778" target="_blank" rel="noreferrer">PlayCanvas 公式デモ一覧</a></li>
+          
+            <li><a href="../outputs/2026-12-26_bass_depth_echo.html" target="_blank" rel="noreferrer">本命：重低音と光の深度残響</a></li>
+          
+            <li><a href="../outputs/2026-12-26_shape_depth_ab.html" target="_blank" rel="noreferrer">派生：図形の奥行き A/B</a></li>
+          
+    </ul>
+  
+              </section>
+            
+      </div>
+
+      <aside class="preview">
+        <h2><span class="heading-pair"><span class="heading-pair-primary">サンプルプレビュー</span><span class="heading-pair-secondary">Sample preview</span></span></h2>
+        <iframe src="../outputs/2026-12-26_shape_depth_ab.html" loading="lazy" title="図形の奥行き A/B 比較"></iframe>
+      </aside>
+    </section>
+  </main>
+</body>
+</html>
