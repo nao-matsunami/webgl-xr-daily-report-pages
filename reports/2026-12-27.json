@@ -1,0 +1,166 @@
+{
+  "date": "2026-12-27",
+  "headline": "奥行きの手掛かりと重低音の余韻を分けて聴く",
+  "headlineEn": "Isolating depth cues and sub-bass afterglow",
+  "summary": "図形ごとの色残像と重低音を結び、視差・ぼけ・大きさを個別に比較する。",
+  "summaryEn": "Shape-specific trails and sub-bass, plus isolated depth-cue comparisons.",
+  "links": [
+    {
+      "label": "three.js r188",
+      "url": "https://github.com/mrdoob/three.js/releases/tag/r188"
+    },
+    {
+      "label": "PlayCanvas 2.25.0",
+      "url": "https://github.com/playcanvas/engine/releases/tag/v2.25.0"
+    },
+    {
+      "label": "Babylon.js 9.40.0",
+      "url": "https://github.com/BabylonJS/Babylon.js/releases/tag/9.40.0"
+    },
+    {
+      "label": "PlayCanvas デモ一覧",
+      "url": "https://forum.playcanvas.com/t/engine-v2-24-0/42778"
+    },
+    {
+      "label": "本命：深度の影と低音の余韻",
+      "url": "../outputs/2026-12-27_depth_shadow_bass.html"
+    },
+    {
+      "label": "派生：奥行き手掛かりの個別比較",
+      "url": "../outputs/2026-12-27_depth_cues_isolated.html"
+    }
+  ],
+  "sections": [
+    {
+      "title": "今日の重要トピック",
+      "titleEn": "Key topics",
+      "body": "①three.js r188（12/21）の時間的アンチエイリアス関連変更を追う。②PlayCanvas 2.25（12/17）はscene depth公開とWebGPUのreverse-Z、probe volumeを追加。③Babylon.js 9.40はsplatの初回ソート待機とドラッグ後の遅延ピッキングを改善。④PlayCanvas公式例はTAAと時間的アップスケーリングを比較できる。発表日は今日とは限らない。",
+      "bodyEn": "Recent releases offer temporal AA, scene depth, probe volumes and improved splat and pointer behavior.",
+      "links": [
+        {
+          "label": "three.js r188",
+          "url": "https://github.com/mrdoob/three.js/releases/tag/r188"
+        },
+        {
+          "label": "PlayCanvas 2.25.0",
+          "url": "https://github.com/playcanvas/engine/releases/tag/v2.25.0"
+        },
+        {
+          "label": "Babylon.js 9.40.0",
+          "url": "https://github.com/BabylonJS/Babylon.js/releases/tag/9.40.0"
+        },
+        {
+          "label": "PlayCanvas デモ一覧",
+          "url": "https://forum.playcanvas.com/t/engine-v2-24-0/42778"
+        },
+        {
+          "label": "本命：深度の影と低音の余韻",
+          "url": "../outputs/2026-12-27_depth_shadow_bass.html"
+        },
+        {
+          "label": "派生：奥行き手掛かりの個別比較",
+          "url": "../outputs/2026-12-27_depth_cues_isolated.html"
+        }
+      ]
+    },
+    {
+      "title": "注目事例と何が面白いか",
+      "titleEn": "Notable example",
+      "body": "PlayCanvasのAnti Aliasing公式例はSMAA・TAA・時間的アップスケーリングを切替可能。動く輪郭の安定と尾を見比べる設計は、残像を意図的な表現にする際の対照になる。",
+      "bodyEn": "The PlayCanvas anti-aliasing example compares SMAA, TAA and temporal upscaling.",
+      "links": [
+        {
+          "label": "three.js r188",
+          "url": "https://github.com/mrdoob/three.js/releases/tag/r188"
+        },
+        {
+          "label": "PlayCanvas 2.25.0",
+          "url": "https://github.com/playcanvas/engine/releases/tag/v2.25.0"
+        },
+        {
+          "label": "Babylon.js 9.40.0",
+          "url": "https://github.com/BabylonJS/Babylon.js/releases/tag/9.40.0"
+        },
+        {
+          "label": "PlayCanvas デモ一覧",
+          "url": "https://forum.playcanvas.com/t/engine-v2-24-0/42778"
+        },
+        {
+          "label": "本命：深度の影と低音の余韻",
+          "url": "../outputs/2026-12-27_depth_shadow_bass.html"
+        },
+        {
+          "label": "派生：奥行き手掛かりの個別比較",
+          "url": "../outputs/2026-12-27_depth_cues_isolated.html"
+        }
+      ]
+    },
+    {
+      "title": "表現・インタラクションのアイデア",
+      "titleEn": "Ideas",
+      "body": "継続：12/22の図形層と12/18の色ずれを接続。近い図形は太く鮮やか、遠い図形は小さく柔らかく、形ごとに回転方向と線幅を変える。速い操作だけに控えめな倍音を加える。新規：光の減衰を音の直接音と共有し、残響だけが空間に残る彫刻。",
+      "bodyEn": "Connect shape-specific rotation, depth and velocity-driven color and sound.",
+      "links": []
+    },
+    {
+      "title": "制作に使えそうな技術メモ",
+      "titleEn": "Production notes",
+      "body": "疑似深度を奥から順に描画し、視差・サイズ・明度・ぼけを割り当てる。光のexp(-t/τ)とパルス音のsetTargetAtTimeの時定数τを共有。ただし音のアタック、フィルタ、残響・ディレイと人の知覚は一致しない。Canvas上の疑似深度であり実深度バッファやTAAではない。",
+      "bodyEn": "Sort synthetic depth and share the exponential decay constant; wet tails and perception differ.",
+      "links": []
+    },
+    {
+      "title": "明日以降ウォッチする対象",
+      "titleEn": "Watch next",
+      "body": "three.jsの時間履歴、PlayCanvas scene depthのWebGL/WebGPU差、Babylon splatとポインタ操作。実際の遮蔽と履歴破綻を小規模シーンで確認する。",
+      "bodyEn": "Watch temporal history, scene-depth compatibility, splat sorting and picking.",
+      "links": []
+    },
+    {
+      "title": "試すならこれ",
+      "titleEn": "Try this",
+      "body": "本命で音を開始し、ゆっくり／速くドラッグ。光の尾と低音の減衰、速度による色ずれと倍音を比較。派生は図形を残したまま視差・ぼけ・大きさを個別に切替え、どれが奥行きに効くか観察する。",
+      "bodyEn": "Compare slow and fast gestures, then isolate depth cues in the companion.",
+      "links": [
+        {
+          "label": "本命：深度の影と低音の余韻",
+          "url": "../outputs/2026-12-27_depth_shadow_bass.html"
+        },
+        {
+          "label": "派生：奥行き手掛かりの個別比較",
+          "url": "../outputs/2026-12-27_depth_cues_isolated.html"
+        }
+      ]
+    },
+    {
+      "title": "進行マップ",
+      "titleEn": "Progress map",
+      "body": "ネタ収集：時間履歴・scene depthを継続。アイデア検討：形別回転と音の残響を継続、手掛かりの個別比較は新規。サンプル実装：2本。結果検証：構文確認予定、実画面・聴感は未検証。短期：A/Bと減衰聴感。寝かせる：実深度、XR、複数観客。",
+      "bodyEn": "Two prototypes; browser and listening validation pending. Defer real depth and XR.",
+      "links": []
+    },
+    {
+      "title": "俯瞰メモ",
+      "titleEn": "Overview",
+      "body": "12/17の色追従、12/18の形別残像、12/22の図形層、12/26の共有減衰を接続。奥行きの手掛かりと時間の尾を独立に調整する方向に価値がある。まず知覚上の効果を検証し、次に実深度へ拡張。",
+      "bodyEn": "Shape trails, depth and shared audio-visual decay converge; perceptual validation comes first.",
+      "links": []
+    },
+    {
+      "title": "今日のミニ試作候補",
+      "titleEn": "Mini prototypes",
+      "body": "本命：2026-12-27_depth_shadow_bass.html。奥行き順に三角・四角・六角形を描き、位置・速度で音程・定位・色ずれを操作。次は実深度遮蔽。派生：2026-12-27_depth_cues_isolated.html。視差・ぼけ・大きさを個別に切替、次は記録した操作の再生。12/17試聴結果の重いドローンと太いパルスを基準に、本命は34Hzサインドローン、下降サインパルス、速い操作時のみ弱い三角波倍音、約0.23〜0.58秒ディレイと4秒残響。12/26の39Hz三角波ドローン・矩形倍音・3秒残響と異なる。音量・停止あり。聴感未検証。",
+      "bodyEn": "Main: 34 Hz sine drone, descending bass pulse, speed-gated triangle overtone, delay and reverb. Companion isolates depth cues. Listening unverified.",
+      "links": [
+        {
+          "label": "本命：深度の影と低音の余韻",
+          "url": "../outputs/2026-12-27_depth_shadow_bass.html"
+        },
+        {
+          "label": "派生：奥行き手掛かりの個別比較",
+          "url": "../outputs/2026-12-27_depth_cues_isolated.html"
+        }
+      ]
+    }
+  ]
+}
