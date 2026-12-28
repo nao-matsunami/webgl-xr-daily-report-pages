@@ -1,0 +1,181 @@
+{
+  "date": "2026-12-28",
+  "headline": "同じ身振りで、光の奥行きと重低音の余韻を比較する",
+  "headlineEn": "Replay one gesture across depth and bass afterglow",
+  "summary": "光の色残像と重低音の減衰を結び、同じ操作で視差・ぼけ・大きさを比べる。",
+  "summaryEn": "Connect color trails and bass decay, and replay gestures to compare depth cues.",
+  "links": [
+    {
+      "label": "three.js #36142：視差遮蔽のシルエット",
+      "url": "https://github.com/mrdoob/three.js/pull/36142"
+    },
+    {
+      "label": "three.js #36135：シェーダー共有案",
+      "url": "https://github.com/mrdoob/three.js/pull/36135"
+    },
+    {
+      "label": "PlayCanvas 2.25",
+      "url": "https://github.com/playcanvas/engine/releases/tag/v2.25.0"
+    },
+    {
+      "label": "Babylon.js 9.40",
+      "url": "https://github.com/BabylonJS/Babylon.js/releases/tag/9.40.0"
+    },
+    {
+      "label": "three.js オーロラ公式デモ（WebGPU）",
+      "url": "https://threejs.org/examples/webgpu_volume_aurora.html"
+    },
+    {
+      "label": "PlayCanvas スプラットの再照明デモ",
+      "url": "https://developer.playcanvas.com/tutorials/gaussian-splat-physics-and-relighting/"
+    },
+    {
+      "label": "本命：深度の残響彫刻",
+      "url": "../outputs/2026-12-28_depth_echo_sculpture.html"
+    },
+    {
+      "label": "派生：奥行きの再生比較",
+      "url": "../outputs/2026-12-28_depth_replay_compare.html"
+    }
+  ],
+  "sections": [
+    {
+      "title": "今日の重要トピック",
+      "titleEn": "Key topics",
+      "body": "①three.js #36142は視差遮蔽デモのシルエット切り抜きを提案中。平面の内側だけでなく輪郭にも奥行きの錯覚を広げる余地がある。②#36135はマップや機能の組み合わせでシェーダーを共有する提案。コンパイル負荷と分岐の交換条件に注目。両方とも未確定のPR。③PlayCanvas 2.25（12/17）はscene depthの公開とWebGPU reverse-Z、probe volumeを追加。④Babylon.js 9.40（12/14）はsplat初回ソートとドラッグ後の遅延ピッキングを改善。日付は公開日であり今日の発表ではない。",
+      "bodyEn": "Two open three.js proposals explore silhouette clipping and shader sharing; PlayCanvas 2.25 and Babylon 9.40 improve depth and interaction.",
+      "links": [
+        {
+          "label": "three.js #36142：視差遮蔽のシルエット",
+          "url": "https://github.com/mrdoob/three.js/pull/36142"
+        },
+        {
+          "label": "three.js #36135：シェーダー共有案",
+          "url": "https://github.com/mrdoob/three.js/pull/36135"
+        },
+        {
+          "label": "PlayCanvas 2.25",
+          "url": "https://github.com/playcanvas/engine/releases/tag/v2.25.0"
+        },
+        {
+          "label": "Babylon.js 9.40",
+          "url": "https://github.com/BabylonJS/Babylon.js/releases/tag/9.40.0"
+        },
+        {
+          "label": "three.js オーロラ公式デモ（WebGPU）",
+          "url": "https://threejs.org/examples/webgpu_volume_aurora.html"
+        },
+        {
+          "label": "PlayCanvas スプラットの再照明デモ",
+          "url": "https://developer.playcanvas.com/tutorials/gaussian-splat-physics-and-relighting/"
+        }
+      ]
+    },
+    {
+      "title": "注目事例と何が面白いか",
+      "titleEn": "Notable examples",
+      "body": "three.jsのオーロラ例は光源なしの発光ボリュームを見せる（WebGPU）。光そのものをオブジェクトとして扱える点が残像彫刻につながる。PlayCanvasの中庭例は撮影したGaussian splatに動的再照明・影・物理を組み合わせ、Nキーで夜に切り替わる。固定された記録を時間帯で読み替えられる。",
+      "bodyEn": "An emissive WebGPU aurora and a relit Gaussian-splat courtyard connect spatial light with temporal interpretation.",
+      "links": [
+        {
+          "label": "three.js #36142：視差遮蔽のシルエット",
+          "url": "https://github.com/mrdoob/three.js/pull/36142"
+        },
+        {
+          "label": "three.js #36135：シェーダー共有案",
+          "url": "https://github.com/mrdoob/three.js/pull/36135"
+        },
+        {
+          "label": "PlayCanvas 2.25",
+          "url": "https://github.com/playcanvas/engine/releases/tag/v2.25.0"
+        },
+        {
+          "label": "Babylon.js 9.40",
+          "url": "https://github.com/BabylonJS/Babylon.js/releases/tag/9.40.0"
+        },
+        {
+          "label": "three.js オーロラ公式デモ（WebGPU）",
+          "url": "https://threejs.org/examples/webgpu_volume_aurora.html"
+        },
+        {
+          "label": "PlayCanvas スプラットの再照明デモ",
+          "url": "https://developer.playcanvas.com/tutorials/gaussian-splat-physics-and-relighting/"
+        }
+      ]
+    },
+    {
+      "title": "表現・インタラクションのアイデア",
+      "titleEn": "Ideas",
+      "body": "継続：12/12の光の雲、12/17の色追従、12/18の形別の線・速度ずれ、12/22の図形層を統合。形ごとの回転と色分離を速度で変え、手前を太く鮮明にする。新規：同じ操作を記録・再生して視差、ぼけ、サイズを個別に比較。中長期では実深度を使い、撮影空間の手前に音の残像を置く。",
+      "bodyEn": "Combine shape-specific afterimages and shared decay; replay the same gesture to isolate depth cues.",
+      "links": []
+    },
+    {
+      "title": "制作に使えそうな技術メモ",
+      "titleEn": "Production notes",
+      "body": "Canvasは奥行き変数を持つ疑似的な多層描画。視差・線幅・ぼけ・サイズを割当てるが、実際の深度バッファやTAAではない。直接音ゲインと光の強度に同じ時定数τを使う。アタック、周波数、ディレイ、残響と聴覚・視覚の知覚差により、尾が完全に同期するとは限らない。録画は座標と時刻だけを保持し同じストロークを再生する。",
+      "bodyEn": "Canvas layers approximate depth; direct audio and brightness share a decay constant, while wet tails and perception differ.",
+      "links": []
+    },
+    {
+      "title": "明日以降ウォッチする対象",
+      "titleEn": "Watch next",
+      "body": "#36142と#36135のレビューと採否、PlayCanvasの公開深度の使用条件、Babylon.jsのsplatとピッキング。深度遮蔽と実際の残像履歴を小さなWebGLシーンで試す。",
+      "bodyEn": "Track both PRs, scene-depth support, splat sorting and picking.",
+      "links": []
+    },
+    {
+      "title": "試すならこれ",
+      "titleEn": "Try this",
+      "body": "本命で音を開始してゆっくり・速くドラッグし、光の消え方と直接低音、残響だけ残る時間を比べる。上下で減衰と音程、左右で定位とディレイが変化。派生では一度記録し、同じ動きを視差のみ・ぼけのみ・大きさのみで再生して比較。次は実機の聴感を記録。",
+      "bodyEn": "Compare slow and fast gestures, then replay one gesture with isolated depth cues.",
+      "links": [
+        {
+          "label": "本命：深度の残響彫刻",
+          "url": "../outputs/2026-12-28_depth_echo_sculpture.html"
+        },
+        {
+          "label": "派生：奥行きの再生比較",
+          "url": "../outputs/2026-12-28_depth_replay_compare.html"
+        }
+      ]
+    },
+    {
+      "title": "進行マップ",
+      "titleEn": "Progress map",
+      "body": "ネタ収集：時間履歴とscene depthを継続、視差遮蔽の輪郭処理は新規。アイデア検討：色残像と重低音の共通減衰を継続、再生比較を新規追加。サンプル実装：本命と派生の２本。結果検証：構文確認、画面表示と聴感は未検証。短期：同一操作による比較と音の減衰聴取。寝かせる：実深度・XR・複数観客。",
+      "bodyEn": "Two prototypes; syntax checked, visual and listening validation pending. Defer actual depth and XR.",
+      "links": []
+    },
+    {
+      "title": "俯瞰メモ",
+      "titleEn": "Overview",
+      "body": "12/17から色の追従、12/18の形別残像、12/22の層、12/26–27の奥行きと共有減衰へ発展。判断材料は見た目の派手さだけでなく、同一操作でどの手掛かりが効くか。再生可能な操作譜を育て、将来の実深度・音反応・空間展示につなぐ。",
+      "bodyEn": "Reusable gesture scores connect the afterimage, depth and sound studies.",
+      "links": []
+    },
+    {
+      "title": "今日のミニ試作候補",
+      "titleEn": "Mini prototypes",
+      "body": "本命：2026-12-28_depth_echo_sculpture.html。三角・四角・六角の色ずれと回転、疑似奥行き、光と直接音の共通減衰。次は実深度で遮蔽。派生：2026-12-28_depth_replay_compare.html。記録した操作を異なる奥行き手掛かりで再生。次は条件ごとの評価を保存。12/17試聴の重いドローンと太いパルスを基準に、36Hz三角波を低域フィルタで包み、31Hzへ落ちるサインパルス、速い動きのみ控えめな三角波倍音、可変0.25–0.60秒ディレイと3秒残響を組み合わせた。12/27の34Hzサインドローン・約4秒残響と差をつけた。開始・停止・音量あり。実機の聴感と画面は未検証。",
+      "bodyEn": "Main: a filtered 36 Hz triangle drone, descending bass pulses, velocity-gated harmonics, delay and reverb. Companion replays depth cues; listening remains unverified.",
+      "links": [
+        {
+          "label": "本命：深度の残響彫刻",
+          "url": "../outputs/2026-12-28_depth_echo_sculpture.html"
+        },
+        {
+          "label": "派生：奥行きの再生比較",
+          "url": "../outputs/2026-12-28_depth_replay_compare.html"
+        }
+      ]
+    },
+    {
+      "title": "サンプルデータの可能性と組み合わせ考察",
+      "titleEn": "Sample data and combinations",
+      "body": "座標・時刻・形を操作譜として保存すれば、展示で同じ動きを別の奥行きや音響で再演できる。次は速度と深度も記録し、WebXRの視線やカメラ入力と組み合わせる。記録は現状ページ内の一時メモリのみ。",
+      "bodyEn": "Recorded gesture coordinates and timing can become a score for spatial installations; persistence is future work.",
+      "links": []
+    }
+  ]
+}

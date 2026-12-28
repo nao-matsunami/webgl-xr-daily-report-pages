@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>同じ身振りで、光の奥行きと重低音の余韻を比較する | 2026-12-28</title>
+  <style>
+    :root {
+      --bg0: #07111a;
+      --bg1: #102338;
+      --panel: rgba(9, 20, 31, 0.84);
+      --panel-2: rgba(255, 255, 255, 0.04);
+      --line: rgba(126, 228, 255, 0.12);
+      --text: #ebf8ff;
+      --muted: #9ab6c8;
+      --accent: #7ce4ff;
+      --accent2: #ffd868;
+      --shadow: rgba(0, 0, 0, 0.32);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Avenir Next", "Hiragino Sans", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 16% 18%, rgba(124, 228, 255, 0.16), transparent 24%),
+        radial-gradient(circle at 84% 10%, rgba(255, 216, 104, 0.12), transparent 20%),
+        linear-gradient(180deg, var(--bg1), var(--bg0));
+    }
+
+    .shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    .hero,
+    .detail-block,
+    .preview,
+    .day-nav {
+      border-radius: 24px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: 0 18px 42px var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .hero {
+      padding: 28px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      line-height: 1.15;
+    }
+
+    .hero p,
+    .detail-block p,
+    .detail-block li {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .en-copy,
+    .heading-pair-secondary,
+    .hero-subtitle {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .heading-pair {
+      display: grid;
+      gap: 4px;
+    }
+
+    .hero-subtitle {
+      margin: 0 0 12px;
+      font-size: 1rem;
+    }
+
+    .date {
+      margin: 0 0 10px;
+      color: var(--accent2);
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .actions,
+    .day-nav {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .actions {
+      margin-top: 18px;
+    }
+
+    .primary,
+    .secondary-link,
+    .day-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 14px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .primary {
+      background: linear-gradient(135deg, var(--accent), #8effc8);
+      color: #062334;
+    }
+
+    .secondary-link,
+    .day-link {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .day-nav {
+      justify-content: space-between;
+      margin-top: 18px;
+      padding: 18px;
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+    .stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .detail-block {
+      padding: 22px;
+    }
+
+    .detail-block h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    .link-list {
+      display: grid;
+      gap: 8px;
+      padding-left: 18px;
+      margin: 12px 0 0;
+    }
+
+    .link-list a {
+      color: var(--accent);
+    }
+
+    .sample-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .sample-item {
+      padding: 16px;
+      border-radius: 18px;
+      background: var(--panel-2);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .sample-item-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sample-item h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .sample-item p {
+      margin: 0;
+    }
+
+    .preview {
+      padding: 18px;
+      position: sticky;
+      top: 20px;
+      height: fit-content;
+    }
+
+    .preview h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    iframe {
+      width: 100%;
+      height: 520px;
+      border: 0;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.25);
+    }
+
+    @media (max-width: 960px) {
+      .content {
+        grid-template-columns: 1fr;
+      }
+
+      .preview {
+        position: static;
+      }
+
+      iframe {
+        height: 420px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <p class="date">2026.12.28</p>
+      <h1>同じ身振りで、光の奥行きと重低音の余韻を比較する</h1>
+      <p class="hero-subtitle">Replay one gesture across depth and bass afterglow</p>
+      <p>光の色残像と重低音の減衰を結び、同じ操作で視差・ぼけ・大きさを比べる。</p>
+      <p class="en-copy">Connect color trails and bass decay, and replay gestures to compare depth cues.</p>
+      <div class="actions">
+        <a class="primary" href="../outputs/2026-12-28_depth_replay_compare.html">代表サンプルを開く / Open sample</a>
+        <a class="secondary-link" href="../index.html">一覧へ戻る / Back to archive</a>
+      </div>
+    </section>
+
+    <nav class="day-nav" aria-label="日付移動">
+      <a class="day-link" href="../days/2026-12-27.html">← 2026.12.27</a>
+      <span class="day-link">最新日 / Latest</span>
+    </nav>
+
+    <section class="content">
+      <div class="stack">
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">この日のサンプル</span><span class="heading-pair-secondary">Samples for this day</span></span></h2>
+          <div class="sample-list">
+            
+        <article class="sample-item">
+          <div class="sample-item-head">
+            <div>
+              <h3>奥行きの再生比較</h3>
+              <p></p>
+            </div>
+            <a class="secondary-link" href="../outputs/2026-12-28_depth_replay_compare.html">開く / Open</a>
+          </div>
+        </article>
+      
+        <article class="sample-item">
+          <div class="sample-item-head">
+            <div>
+              <h3>深度の残響彫刻</h3>
+              <p></p>
+            </div>
+            <a class="secondary-link" href="../outputs/2026-12-28_depth_echo_sculpture.html">開く / Open</a>
+          </div>
+        </article>
+      
+          </div>
+        </section>
+        
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">今日の重要トピック</span><span class="heading-pair-secondary">Key topics</span></span></h2>
+          <p>①three.js #36142は視差遮蔽デモのシルエット切り抜きを提案中。平面の内側だけでなく輪郭にも奥行きの錯覚を広げる余地がある。②#36135はマップや機能の組み合わせでシェーダーを共有する提案。コンパイル負荷と分岐の交換条件に注目。両方とも未確定のPR。③PlayCanvas 2.25（12/17）はscene depthの公開とWebGPU reverse-Z、probe volumeを追加。④Babylon.js 9.40（12/14）はsplat初回ソートとドラッグ後の遅延ピッキングを改善。日付は公開日であり今日の発表ではない。</p>
+          <p class="en-copy">Two open three.js proposals explore silhouette clipping and shader sharing; PlayCanvas 2.25 and Babylon 9.40 improve depth and interaction.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://github.com/mrdoob/three.js/pull/36142" target="_blank" rel="noreferrer">three.js #36142：視差遮蔽のシルエット</a></li>
+          
+            <li><a href="https://github.com/mrdoob/three.js/pull/36135" target="_blank" rel="noreferrer">three.js #36135：シェーダー共有案</a></li>
+          
+            <li><a href="https://github.com/playcanvas/engine/releases/tag/v2.25.0" target="_blank" rel="noreferrer">PlayCanvas 2.25</a></li>
+          
+            <li><a href="https://github.com/BabylonJS/Babylon.js/releases/tag/9.40.0" target="_blank" rel="noreferrer">Babylon.js 9.40</a></li>
+          
+            <li><a href="https://threejs.org/examples/webgpu_volume_aurora.html" target="_blank" rel="noreferrer">three.js オーロラ公式デモ（WebGPU）</a></li>
+          
+            <li><a href="https://developer.playcanvas.com/tutorials/gaussian-splat-physics-and-relighting/" target="_blank" rel="noreferrer">PlayCanvas スプラットの再照明デモ</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">注目事例と何が面白いか</span><span class="heading-pair-secondary">Notable examples</span></span></h2>
+          <p>three.jsのオーロラ例は光源なしの発光ボリュームを見せる（WebGPU）。光そのものをオブジェクトとして扱える点が残像彫刻につながる。PlayCanvasの中庭例は撮影したGaussian splatに動的再照明・影・物理を組み合わせ、Nキーで夜に切り替わる。固定された記録を時間帯で読み替えられる。</p>
+          <p class="en-copy">An emissive WebGPU aurora and a relit Gaussian-splat courtyard connect spatial light with temporal interpretation.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="https://github.com/mrdoob/three.js/pull/36142" target="_blank" rel="noreferrer">three.js #36142：視差遮蔽のシルエット</a></li>
+          
+            <li><a href="https://github.com/mrdoob/three.js/pull/36135" target="_blank" rel="noreferrer">three.js #36135：シェーダー共有案</a></li>
+          
+            <li><a href="https://github.com/playcanvas/engine/releases/tag/v2.25.0" target="_blank" rel="noreferrer">PlayCanvas 2.25</a></li>
+          
+            <li><a href="https://github.com/BabylonJS/Babylon.js/releases/tag/9.40.0" target="_blank" rel="noreferrer">Babylon.js 9.40</a></li>
+          
+            <li><a href="https://threejs.org/examples/webgpu_volume_aurora.html" target="_blank" rel="noreferrer">three.js オーロラ公式デモ（WebGPU）</a></li>
+          
+            <li><a href="https://developer.playcanvas.com/tutorials/gaussian-splat-physics-and-relighting/" target="_blank" rel="noreferrer">PlayCanvas スプラットの再照明デモ</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">表現・インタラクションのアイデア</span><span class="heading-pair-secondary">Ideas</span></span></h2>
+          <p>継続：12/12の光の雲、12/17の色追従、12/18の形別の線・速度ずれ、12/22の図形層を統合。形ごとの回転と色分離を速度で変え、手前を太く鮮明にする。新規：同じ操作を記録・再生して視差、ぼけ、サイズを個別に比較。中長期では実深度を使い、撮影空間の手前に音の残像を置く。</p>
+          <p class="en-copy">Combine shape-specific afterimages and shared decay; replay the same gesture to isolate depth cues.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">制作に使えそうな技術メモ</span><span class="heading-pair-secondary">Production notes</span></span></h2>
+          <p>Canvasは奥行き変数を持つ疑似的な多層描画。視差・線幅・ぼけ・サイズを割当てるが、実際の深度バッファやTAAではない。直接音ゲインと光の強度に同じ時定数τを使う。アタック、周波数、ディレイ、残響と聴覚・視覚の知覚差により、尾が完全に同期するとは限らない。録画は座標と時刻だけを保持し同じストロークを再生する。</p>
+          <p class="en-copy">Canvas layers approximate depth; direct audio and brightness share a decay constant, while wet tails and perception differ.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">明日以降ウォッチする対象</span><span class="heading-pair-secondary">Watch next</span></span></h2>
+          <p>#36142と#36135のレビューと採否、PlayCanvasの公開深度の使用条件、Babylon.jsのsplatとピッキング。深度遮蔽と実際の残像履歴を小さなWebGLシーンで試す。</p>
+          <p class="en-copy">Track both PRs, scene-depth support, splat sorting and picking.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">試すならこれ</span><span class="heading-pair-secondary">Try this</span></span></h2>
+          <p>本命で音を開始してゆっくり・速くドラッグし、光の消え方と直接低音、残響だけ残る時間を比べる。上下で減衰と音程、左右で定位とディレイが変化。派生では一度記録し、同じ動きを視差のみ・ぼけのみ・大きさのみで再生して比較。次は実機の聴感を記録。</p>
+          <p class="en-copy">Compare slow and fast gestures, then replay one gesture with isolated depth cues.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="../outputs/2026-12-28_depth_echo_sculpture.html" target="_blank" rel="noreferrer">本命：深度の残響彫刻</a></li>
+          
+            <li><a href="../outputs/2026-12-28_depth_replay_compare.html" target="_blank" rel="noreferrer">派生：奥行きの再生比較</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">進行マップ</span><span class="heading-pair-secondary">Progress map</span></span></h2>
+          <p>ネタ収集：時間履歴とscene depthを継続、視差遮蔽の輪郭処理は新規。アイデア検討：色残像と重低音の共通減衰を継続、再生比較を新規追加。サンプル実装：本命と派生の２本。結果検証：構文確認、画面表示と聴感は未検証。短期：同一操作による比較と音の減衰聴取。寝かせる：実深度・XR・複数観客。</p>
+          <p class="en-copy">Two prototypes; syntax checked, visual and listening validation pending. Defer actual depth and XR.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">俯瞰メモ</span><span class="heading-pair-secondary">Overview</span></span></h2>
+          <p>12/17から色の追従、12/18の形別残像、12/22の層、12/26–27の奥行きと共有減衰へ発展。判断材料は見た目の派手さだけでなく、同一操作でどの手掛かりが効くか。再生可能な操作譜を育て、将来の実深度・音反応・空間展示につなぐ。</p>
+          <p class="en-copy">Reusable gesture scores connect the afterimage, depth and sound studies.</p>
+          
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">今日のミニ試作候補</span><span class="heading-pair-secondary">Mini prototypes</span></span></h2>
+          <p>本命：2026-12-28_depth_echo_sculpture.html。三角・四角・六角の色ずれと回転、疑似奥行き、光と直接音の共通減衰。次は実深度で遮蔽。派生：2026-12-28_depth_replay_compare.html。記録した操作を異なる奥行き手掛かりで再生。次は条件ごとの評価を保存。12/17試聴の重いドローンと太いパルスを基準に、36Hz三角波を低域フィルタで包み、31Hzへ落ちるサインパルス、速い動きのみ控えめな三角波倍音、可変0.25–0.60秒ディレイと3秒残響を組み合わせた。12/27の34Hzサインドローン・約4秒残響と差をつけた。開始・停止・音量あり。実機の聴感と画面は未検証。</p>
+          <p class="en-copy">Main: a filtered 36 Hz triangle drone, descending bass pulses, velocity-gated harmonics, delay and reverb. Companion replays depth cues; listening remains unverified.</p>
+          
+    <ul class="link-list">
+      
+            <li><a href="../outputs/2026-12-28_depth_echo_sculpture.html" target="_blank" rel="noreferrer">本命：深度の残響彫刻</a></li>
+          
+            <li><a href="../outputs/2026-12-28_depth_replay_compare.html" target="_blank" rel="noreferrer">派生：奥行きの再生比較</a></li>
+          
+    </ul>
+  
+        </section>
+      
+
+        <section class="detail-block">
+          <h2><span class="heading-pair"><span class="heading-pair-primary">サンプルデータの可能性と組み合わせ考察</span><span class="heading-pair-secondary">Sample data and combinations</span></span></h2>
+          <p>座標・時刻・形を操作譜として保存すれば、展示で同じ動きを別の奥行きや音響で再演できる。次は速度と深度も記録し、WebXRの視線やカメラ入力と組み合わせる。記録は現状ページ内の一時メモリのみ。</p>
+          <p class="en-copy">Recorded gesture coordinates and timing can become a score for spatial installations; persistence is future work.</p>
+          
+        </section>
+      
+        
+              <section class="detail-block">
+                <h2><span class="heading-pair"><span class="heading-pair-primary">参考リンク</span><span class="heading-pair-secondary">Reference links</span></span></h2>
+                
+    <ul class="link-list">
+      
+            <li><a href="https://github.com/mrdoob/three.js/pull/36142" target="_blank" rel="noreferrer">three.js #36142：視差遮蔽のシルエット</a></li>
+          
+            <li><a href="https://github.com/mrdoob/three.js/pull/36135" target="_blank" rel="noreferrer">three.js #36135：シェーダー共有案</a></li>
+          
+            <li><a href="https://github.com/playcanvas/engine/releases/tag/v2.25.0" target="_blank" rel="noreferrer">PlayCanvas 2.25</a></li>
+          
+            <li><a href="https://github.com/BabylonJS/Babylon.js/releases/tag/9.40.0" target="_blank" rel="noreferrer">Babylon.js 9.40</a></li>
+          
+            <li><a href="https://threejs.org/examples/webgpu_volume_aurora.html" target="_blank" rel="noreferrer">three.js オーロラ公式デモ（WebGPU）</a></li>
+          
+            <li><a href="https://developer.playcanvas.com/tutorials/gaussian-splat-physics-and-relighting/" target="_blank" rel="noreferrer">PlayCanvas スプラットの再照明デモ</a></li>
+          
+            <li><a href="../outputs/2026-12-28_depth_echo_sculpture.html" target="_blank" rel="noreferrer">本命：深度の残響彫刻</a></li>
+          
+            <li><a href="../outputs/2026-12-28_depth_replay_compare.html" target="_blank" rel="noreferrer">派生：奥行きの再生比較</a></li>
+          
+    </ul>
+  
+              </section>
+            
+      </div>
+
+      <aside class="preview">
+        <h2><span class="heading-pair"><span class="heading-pair-primary">サンプルプレビュー</span><span class="heading-pair-secondary">Sample preview</span></span></h2>
+        <iframe src="../outputs/2026-12-28_depth_replay_compare.html" loading="lazy" title="奥行きの再生比較"></iframe>
+      </aside>
+    </section>
+  </main>
+</body>
+</html>
