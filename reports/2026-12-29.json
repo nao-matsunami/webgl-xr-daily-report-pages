@@ -1,0 +1,169 @@
+{
+  "date": "2026-12-29",
+  "headline": "粒子の流れと光の膜に、重低音の余韻を結ぶ",
+  "headlineEn": "Particle currents and luminous membranes with deep bass",
+  "summary": "粒子流と膜の二試作で共通減衰と奥行きを検討。",
+  "summaryEn": "Two prototypes explore coupled bass decay and depth cues.",
+  "links": [
+    {
+      "label": "PlayCanvas v2.25.0",
+      "url": "https://github.com/playcanvas/engine/releases/tag/v2.25.0"
+    },
+    {
+      "label": "three.js r188",
+      "url": "https://github.com/mrdoob/three.js/releases/tag/r188"
+    },
+    {
+      "label": "Babylon.js 9.40.0",
+      "url": "https://github.com/BabylonJS/Babylon.js/releases/tag/9.40.0"
+    },
+    {
+      "label": "Babylon Lite announcement",
+      "url": "https://forum.babylonjs.com/t/introducing-babylon-lite/63648"
+    },
+    {
+      "label": "three.js GPU water demo",
+      "url": "https://threejs.org/examples/#webgl_gpgpu_water"
+    },
+    {
+      "label": "本命：重低音と粒子の流れ",
+      "url": "../outputs/2026-12-29_subbass_particle_current.html"
+    },
+    {
+      "label": "派生：光の膜の奥行き比較",
+      "url": "../outputs/2026-12-29_depth_membrane_compare.html"
+    }
+  ],
+  "sections": [
+    {
+      "title": "今日の重要トピック",
+      "titleEn": "Key topics today",
+      "body": "① PlayCanvas 2.25.0 は間接光の probe volumes、シーン深度公開、WebGPU reverse-Z を追加。深度に応じて光の密度を変える展示に接続できる。② three.js r188 は現行リリース。実験中の描画機能と運用版を分けて確認する。③ Babylon.js 9.40.0 は splat の初回ソートや WGSL エラー報告を改善。④ Babylon Lite は WebGPU 専用の別エンジンであり、WebGL 対応は別途必要。いずれも本日発表とは限らない。",
+      "bodyEn": "PlayCanvas 2.25 adds probe volumes and depth publishing; three.js r188 is current; Babylon 9.40 improves splat sorting and WGSL errors. Babylon Lite is WebGPU-only.",
+      "links": [
+        {
+          "label": "PlayCanvas v2.25.0",
+          "url": "https://github.com/playcanvas/engine/releases/tag/v2.25.0"
+        },
+        {
+          "label": "three.js r188",
+          "url": "https://github.com/mrdoob/three.js/releases/tag/r188"
+        },
+        {
+          "label": "Babylon.js 9.40.0",
+          "url": "https://github.com/BabylonJS/Babylon.js/releases/tag/9.40.0"
+        },
+        {
+          "label": "Babylon Lite announcement",
+          "url": "https://forum.babylonjs.com/t/introducing-babylon-lite/63648"
+        },
+        {
+          "label": "three.js GPU water demo",
+          "url": "https://threejs.org/examples/#webgl_gpgpu_water"
+        }
+      ]
+    },
+    {
+      "title": "注目事例と何が面白いか",
+      "titleEn": "Notable example",
+      "body": "three.js の GPU water デモは、入力が水面の局所的な変化として伝わる例。クリックの一回性を空間全体の余韻に変える発想を、今日の粒子流と膜へ翻訳した。実際の水シミュレーションを今回実装したわけではない。",
+      "bodyEn": "The three.js GPU water example turns local input into a spatial disturbance; today translates the idea into particles and membranes without implementing fluid simulation.",
+      "links": [
+        {
+          "label": "PlayCanvas v2.25.0",
+          "url": "https://github.com/playcanvas/engine/releases/tag/v2.25.0"
+        },
+        {
+          "label": "three.js r188",
+          "url": "https://github.com/mrdoob/three.js/releases/tag/r188"
+        },
+        {
+          "label": "Babylon.js 9.40.0",
+          "url": "https://github.com/BabylonJS/Babylon.js/releases/tag/9.40.0"
+        },
+        {
+          "label": "Babylon Lite announcement",
+          "url": "https://forum.babylonjs.com/t/introducing-babylon-lite/63648"
+        },
+        {
+          "label": "three.js GPU water demo",
+          "url": "https://threejs.org/examples/#webgl_gpgpu_water"
+        }
+      ]
+    },
+    {
+      "title": "表現・インタラクションのアイデア",
+      "titleEn": "Expression and interaction",
+      "body": "短期：粒子に触れると光が生まれ、重い音と共に同じ時間定数で薄れる。速い操作では控えめな倍音・色ずれ・ディレイが増える。中長期：深度ごとの流速と残像に観客の軌跡を蓄積し、空間全体を演奏可能にする。前回の回転する多角形から、粒子移流と非閉曲線の膜へ構図と生成法を変更。",
+      "bodyEn": "Near term: gestures excite particles and bass with a shared decay; speed changes color, harmonics and delay. Longer term: accumulate audience paths across depth layers.",
+      "links": []
+    },
+    {
+      "title": "制作に使えそうな技術メモ",
+      "titleEn": "Production notes",
+      "body": "粒子は Canvas 2D の500点で疑似奥行きと残像を実装。イベントの exp(-4t/life) を明度に、Web Audio の setTargetAtTime の時定数 life/4 を直接音に使う。音は32Hzサインの持続音、下降パルス、速度に応じた小さな矩形倍音。畳み込み残響と帰還ディレイの尾は一致しない。12/28の36Hz三角波ドローンと形状残像から、サイン持続音と粒子場に変更。開始・停止・音量あり。聴感・画面の実機検証は未実施。",
+      "bodyEn": "Canvas particles and audio share an exponential direct decay; reverb and delay tails differ. A 32 Hz sine drone replaces the prior triangle drone. Listening and visual verification remain pending.",
+      "links": []
+    },
+    {
+      "title": "明日以降ウォッチする対象",
+      "titleEn": "Watch next",
+      "body": "PlayCanvas の公開深度と probe volume の実例、Babylon 9.40 の splat ソート、three.js の水面計算を追う。WebGL と WebGPU の対応差を確認して採用する。",
+      "bodyEn": "Watch published depth/probe examples, splat sorting, and water computation; verify backend compatibility.",
+      "links": []
+    },
+    {
+      "title": "試すならこれ",
+      "titleEn": "Try this first",
+      "body": "本命を開き、音を開始してゆっくり・素早くドラッグ。上下で光と直接音の減衰、左右で音程と定位を比較。派生ではボタンで速度・明るさを切り替え奥行き手掛かりを分離する。次は同一ジェスチャーの記録再生と残響量の独立比較を足す。",
+      "bodyEn": "Start audio, drag slowly and quickly, and compare shared decay and spatial changes. The companion isolates depth cues.",
+      "links": [
+        {
+          "label": "本命：重低音と粒子の流れ",
+          "url": "../outputs/2026-12-29_subbass_particle_current.html"
+        },
+        {
+          "label": "派生：光の膜の奥行き比較",
+          "url": "../outputs/2026-12-29_depth_membrane_compare.html"
+        }
+      ]
+    },
+    {
+      "title": "進行マップ",
+      "titleEn": "Progress map",
+      "body": "ネタ収集：公開深度と GPU 水面。アイデア検討：観客の軌跡が音と光に残る場。サンプル実装：粒子流と薄い膜を新規作成。結果の検証：聴感、画面、性能は未検証。継続：12/12 の光雲と低音の共通減衰、12/22 以降の奥行き比較。寝かせる：本物の深度・モーションベクトル、XR、多人数共有。",
+      "bodyEn": "Collect depth and GPU water; develop a shared gesture score; implement particle current and membrane; validate sight, sound and performance. Defer true depth and XR.",
+      "links": []
+    },
+    {
+      "title": "俯瞰メモ",
+      "titleEn": "Bird’s-eye memo",
+      "body": "12/16〜28 の共通減衰と奥行き比較は継続し、形状反復から流れ場へ方向転換。疑似深度・速度・音量を同じ状態として持てば、将来カメラやXRの入力へ差し替えやすい。残響が直接音より長く残る差を表現として使うか、聴感比較で判断する。",
+      "bodyEn": "Continue shared decay and depth-cue studies while moving from repeated shapes to flow fields. Evaluate whether differing wet tails improve the experience.",
+      "links": []
+    },
+    {
+      "title": "今日のミニ試作候補",
+      "titleEn": "Mini prototypes",
+      "body": "本命：重低音と粒子の流れ。操作で発光、音程、定位、倍音とディレイが変化。次は実際の速度場と音声解析を追加。派生：光の膜の奥行き比較。細い曲線層を動かし速度・明るさを切り替える。次は記録済み操作を再生して比較条件を固定する。両ファイルはリンク欄に掲載。",
+      "bodyEn": "Main: interactive bass particle current; next add a real velocity field and audio analysis. Companion: thin membranes compare depth cues; next replay the same gesture.",
+      "links": [
+        {
+          "label": "本命：重低音と粒子の流れ",
+          "url": "../outputs/2026-12-29_subbass_particle_current.html"
+        },
+        {
+          "label": "派生：光の膜の奥行き比較",
+          "url": "../outputs/2026-12-29_depth_membrane_compare.html"
+        }
+      ]
+    },
+    {
+      "title": "サンプルデータの可能性と組み合わせ考察",
+      "titleEn": "Sample data and combinations",
+      "body": "位置・速度・減衰時間を時系列として記録すれば、展示の来場者の動き、カメラの手の軌跡、WebXR視線へ入力を差し替えられる。粒子と音を同じイベントから再生することで、展示ごとの比較や演出の再現にも使える。",
+      "bodyEn": "Record position, speed and lifetime as events to replay or connect to camera tracking, WebXR gaze, and installations.",
+      "links": []
+    }
+  ]
+}
